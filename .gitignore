@@ -28,3 +28,4 @@ desktop.ini
 # real trainee data must never be committed
 *.coachchch
 !tests/fixtures/**/*.coachchch
+dev-dist/

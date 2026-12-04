@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import { describe, expect, it } from 'vitest';
+import zhTW from './locales/zh-TW.json';
+import en from './locales/en.json';
+import { detectLocale, translate } from './dictionary';
+
+describe('locales', () => {
+  it('en has exactly the same keys as zh-TW', () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(zhTW).sort());
+  });
+});
+
+describe('detectLocale', () => {
+  it('maps zh variants to zh-TW', () => {
+    expect(detectLocale(['zh-Hant-TW'])).toBe('zh-TW');
+    expect(detectLocale(['zh-CN'])).toBe('zh-TW');
+  });
+  it('maps en variants to en', () => {
+    expect(detectLocale(['en-US', 'zh-TW'])).toBe('en');
+  });
+  it('falls back to zh-TW', () => {
+    expect(detectLocale(['ja-JP'])).toBe('zh-TW');
+    expect(detectLocale([])).toBe('zh-TW');
+  });
+});
+
+describe('translate', () => {
+  it('returns the message for the locale', () => {
+    expect(translate('en', 'footer.sourceCode')).toBe('Source code');
+    expect(translate('zh-TW', 'footer.sourceCode')).toBe('原始碼');
+  });
+});

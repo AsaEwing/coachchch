@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+export { I18nProvider } from './I18nProvider';
+export { useI18n } from './context';
+export { detectLocale, translate, type Locale, type MessageKey } from './dictionary';

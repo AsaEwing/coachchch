@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "coachchch",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}
