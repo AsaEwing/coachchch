@@ -31,7 +31,8 @@ const ALLOW = [
   '(MIT OR WTFPL)',
   '(WTFPL OR MIT)',
   '(AFL-2.1 OR BSD-3-Clause)',
-  // Dev-only: spdx-exceptions (data), sharp/libvips binaries pulled in by wrangler.
+  // Dev-only: spdx-exceptions (data); sharp/libvips binaries (per-platform) pulled in by wrangler.
+  'LGPL-3.0-or-later',
   'CC-BY-3.0',
   '(MIT AND CC-BY-3.0)',
   'Apache-2.0 AND LGPL-3.0-or-later',

@@ -6,7 +6,7 @@
 
 ## 開發
 
-需要 Node.js 22 以上。
+需要 Node.js 24 以上。
 
 ```sh
 npm install
