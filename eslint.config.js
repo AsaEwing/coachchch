@@ -27,6 +27,11 @@ export default tseslint.config(
           trailingNewlines: 1,
         },
       ],
+      // Allow `_name` for intentionally unused values (e.g. omitting keys by destructuring).
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
     },
   },
   {

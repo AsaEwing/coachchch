@@ -45,6 +45,13 @@
     "settings": {
       "type": "object",
       "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["coach", "solo"]
+        },
+        "ownerName": {
+          "type": "string"
+        },
         "locale": {
           "type": "string",
           "enum": ["zh-TW", "en"]
@@ -65,9 +72,16 @@
           "type": "boolean"
         },
         "backupReminderDays": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
