@@ -4,12 +4,15 @@ import type { ReactNode } from 'react';
 import { Link, Redirect, Route, Switch, useRoute } from 'wouter';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Settings } from './domain/schema/settings';
+import { BackupBanner } from './features/app/BackupBanner';
 import { Onboarding } from './features/app/Onboarding';
 import { useRepo, useStoredSettings } from './features/app/repo';
+import { ExercisesPage } from './features/exercises/ExercisesPage';
 import { PrintSchedule } from './features/export/PrintSchedule';
 import { scopeFrom } from './features/export/scope';
 import { ExerciseTrend } from './features/progress/ExerciseTrend';
 import { ProgressPage } from './features/progress/ProgressPage';
+import { SettingsPage } from './features/settings/SettingsPage';
 import { OneRmCalculator } from './features/tools/OneRmCalculator';
 import { ProgramEditor } from './features/programs/ProgramEditor';
 import { TemplateList } from './features/programs/TemplateList';
@@ -18,6 +21,7 @@ import { TraineeForm } from './features/trainees/TraineeForm';
 import { TraineeList } from './features/trainees/TraineeList';
 import { TraineePage } from './features/trainees/TraineePage';
 import { useI18n } from './i18n';
+import { IosInstallBanner, IosInstallDialog } from './pwa/IosInstallGuide';
 
 export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
@@ -26,8 +30,10 @@ export default function App() {
   if (settings === undefined) return <div className="min-h-dvh bg-slate-900" />;
   return (
     <div className="flex min-h-dvh flex-col bg-slate-900 text-slate-100">
+      <IosInstallBanner />
       {settings === null ? <Onboarding /> : <Shell settings={settings} />}
       <SourceFooter />
+      <IosInstallDialog />
     </div>
   );
 }
@@ -40,7 +46,7 @@ function SourceFooter() {
         href={SOURCE_CODE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-slate-400 underline underline-offset-4 hover:text-white"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-slate-400 underline underline-offset-4 hover:text-slate-100"
       >
         {t('footer.sourceCode')}
       </a>
@@ -54,7 +60,7 @@ function NavLink({ href, children }: { href: string; children: string }) {
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm ${active ? 'bg-slate-800 text-white' : 'text-slate-300 hover:text-white'}`}
+      className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm whitespace-nowrap ${active ? 'bg-slate-800 font-semibold text-slate-100' : 'text-slate-300 hover:text-slate-100'}`}
     >
       {children}
     </Link>
@@ -64,18 +70,21 @@ function NavLink({ href, children }: { href: string; children: string }) {
 function Shell({ settings }: { settings: Settings }) {
   const { t } = useI18n();
   const coach = settings.mode === 'coach';
+  const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
   return (
     <>
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-slate-800 bg-slate-900/95 px-3 backdrop-blur">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-800 bg-slate-900/95 px-3 py-1 backdrop-blur">
         <Link href="/" className="mr-auto inline-flex min-h-11 items-center">
           <h1 className="text-lg font-bold tracking-tight">{t('app.name')}</h1>
         </Link>
-        <nav aria-label={t('nav.main')} className="flex gap-1">
+        <nav aria-label={t('nav.main')} className="flex flex-wrap gap-1">
           {coach && <NavLink href="/">{t('nav.trainees')}</NavLink>}
           <NavLink href="/templates">{t('nav.templates')}</NavLink>
           <NavLink href="/tools/1rm">{t('nav.calculator')}</NavLink>
+          <NavLink href="/settings">{t('nav.settings')}</NavLink>
         </nav>
       </header>
+      {!isPrint && <BackupBanner settings={settings} />}
       <div className="flex flex-1 flex-col">{coach ? <CoachLayout /> : <SoloRoutes />}</div>
     </>
   );
@@ -105,6 +114,12 @@ function ContentRoutes({ home }: { home: ReactNode }) {
       <Route path="/templates">
         <TemplateList />
       </Route>
+      <Route path="/exercises">
+        <ExercisesPage />
+      </Route>
+      <Route path="/settings">
+        <SettingsPage />
+      </Route>
       <Route>
         <Redirect to="/" />
       </Route>
@@ -118,8 +133,10 @@ function CoachLayout() {
   const [isHome] = useRoute('/');
   const [isTemplates] = useRoute('/templates');
   const [isTools] = useRoute('/tools/*?');
+  const [isSettings] = useRoute('/settings');
+  const [isExercises] = useRoute('/exercises');
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
-  const showList = !isTemplates && !isTools && !isPrint;
+  const showList = !isTemplates && !isTools && !isSettings && !isExercises && !isPrint;
   return (
     <div className="flex flex-1 md:grid md:grid-cols-[20rem_minmax(0,1fr)]">
       {showList && (

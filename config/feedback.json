@@ -1,0 +1,25 @@
+{
+  "exerciseRequest": {
+    "baseUrl": "",
+    "entries": {
+      "nameZh": "",
+      "nameEn": "",
+      "primaryMuscles": "",
+      "equipment": "",
+      "mechanic": "",
+      "loadType": "",
+      "unilateral": "",
+      "appVersion": "",
+      "locale": ""
+    }
+  },
+  "generalFeedback": {
+    "baseUrl": "",
+    "entries": {
+      "appVersion": "",
+      "locale": "",
+      "platform": "",
+      "standalone": ""
+    }
+  }
+}

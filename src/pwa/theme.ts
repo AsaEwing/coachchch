@@ -1,0 +1,73 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type ResolvedTheme = 'light' | 'dark';
+
+export const THEME_STORAGE_KEY = 'coachchch.theme';
+const THEME_COLORS: Record<ResolvedTheme, string> = {
+  dark: '#0f172a',
+  light: '#f8fafc',
+};
+
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+
+function defaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function readThemePreference(
+  storage: Pick<Storage, 'getItem'> | null | undefined = defaultStorage(),
+): ThemePreference {
+  try {
+    const value = storage?.getItem(THEME_STORAGE_KEY);
+    return isThemePreference(value) ? value : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function saveThemePreference(
+  preference: ThemePreference,
+  storage: Pick<Storage, 'setItem'> | null | undefined = defaultStorage(),
+): void {
+  try {
+    storage?.setItem(THEME_STORAGE_KEY, preference);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+export function resolveTheme(preference: ThemePreference, prefersLight: boolean): ResolvedTheme {
+  if (preference === 'light' || preference === 'dark') return preference;
+  return prefersLight ? 'light' : 'dark';
+}
+
+export function systemPrefersLight(
+  matchMedia: ((query: string) => { matches: boolean }) | undefined = typeof window === 'undefined'
+    ? undefined
+    : window.matchMedia?.bind(window),
+): boolean {
+  return matchMedia?.('(prefers-color-scheme: light)').matches === true;
+}
+
+/** Apply light or dark theme to the document root and theme-color meta tag (§5.6 SE-5). */
+export function applyTheme(
+  preference: ThemePreference,
+  doc: Document | undefined = typeof document === 'undefined' ? undefined : document,
+  prefersLight: boolean = systemPrefersLight(),
+): ResolvedTheme {
+  const resolved = resolveTheme(preference, prefersLight);
+  if (doc) {
+    doc.documentElement.dataset.theme = resolved;
+    doc.documentElement.style.colorScheme = resolved;
+    const meta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) meta.content = THEME_COLORS[resolved];
+  }
+  return resolved;
+}
