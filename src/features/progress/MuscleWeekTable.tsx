@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import type { MuscleWeeks } from '../../domain/progress';
-import { useI18n, type MessageKey } from '../../i18n';
+import { formatNumber, formatShortDate, useI18n, type MessageKey } from '../../i18n';
 
 /** Completed working sets per primary muscle per week (§5.5 PR-4). */
 export function MuscleWeekTable({ data }: { data: MuscleWeeks }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const rows = [...data.rows.entries()].sort(
     (a, b) => b[1].reduce((x, y) => x + y, 0) - a[1].reduce((x, y) => x + y, 0),
   );
@@ -17,7 +17,11 @@ export function MuscleWeekTable({ data }: { data: MuscleWeeks }) {
       {rows.length === 0 ? (
         <p className="text-slate-400">{t('progress.noMuscleData')}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          className="overflow-x-auto rounded focus-visible:outline-2 focus-visible:outline-sky-400"
+        >
           <table className="w-full text-sm">
             <thead>
               <tr className="text-slate-400">
@@ -27,7 +31,7 @@ export function MuscleWeekTable({ data }: { data: MuscleWeeks }) {
                 {/* Newest week first, so the current week stays visible on narrow screens. */}
                 {[...data.weeks].reverse().map((w) => (
                   <th key={w} scope="col" className="px-2 py-1 text-right font-normal tabular-nums">
-                    {w.slice(5).replace('-', '/')}
+                    {formatShortDate(w, locale)}
                   </th>
                 ))}
               </tr>
@@ -49,7 +53,7 @@ export function MuscleWeekTable({ data }: { data: MuscleWeeks }) {
                         key={week}
                         className={`px-2 py-1 text-right tabular-nums ${n ? '' : 'text-slate-600'}`}
                       >
-                        {n}
+                        {formatNumber(n, locale, 0)}
                       </td>
                     ))}
                 </tr>

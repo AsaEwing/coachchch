@@ -5,14 +5,14 @@ import { useMemo, useState } from 'react';
 import { Link, useRoute } from 'wouter';
 import { filterAndSortTrainees, lastSessionDates } from '../../domain/trainee-ops';
 import type { Trainee } from '../../domain/schema/trainee';
-import { useI18n } from '../../i18n';
+import { formatDate, useI18n } from '../../i18n';
 import { TextInput } from '../../ui/Field';
 import { useRepo } from '../app/repo';
 import { programsOf, progressLabel, useAllPrograms, useAllSessions } from './hooks';
 
 /** Trainee list with search, recent-first order and program progress (§5.1 ST-3). */
 export function TraineeList() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const repo = useRepo();
   const trainees = useLiveQuery(() => repo.list('trainees'), [repo]);
   const programs = useAllPrograms();
@@ -59,7 +59,9 @@ export function TraineeList() {
             )}
           </span>
           <span className="text-xs text-slate-400">
-            {last ? `${t('trainee.lastSession')} ${last}` : t('trainee.neverTrained')}
+            {last
+              ? `${t('trainee.lastSession')} ${formatDate(last, locale)}`
+              : t('trainee.neverTrained')}
           </span>
         </Link>
       </li>

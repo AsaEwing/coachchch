@@ -166,23 +166,21 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
       </div>
 
       <div className="flex flex-col gap-2">
-        <div
-          role="tablist"
-          aria-label={t('program.weeks')}
-          className="flex gap-1 overflow-x-auto pb-1"
-        >
-          {program.weeks.map((w) => (
-            <button
-              key={w.id}
-              type="button"
-              role="tab"
-              aria-selected={w.id === week?.id}
-              className={tabClass(w.id === week?.id)}
-              onClick={() => selectWeek(w.id)}
-            >
-              {t('program.week', { n: w.index })}
-            </button>
-          ))}
+        <div className="flex items-center gap-1 overflow-x-auto pb-1">
+          <div role="tablist" aria-label={t('program.weeks')} className="flex gap-1">
+            {program.weeks.map((w) => (
+              <button
+                key={w.id}
+                type="button"
+                role="tab"
+                aria-selected={w.id === week?.id}
+                className={tabClass(w.id === week?.id)}
+                onClick={() => selectWeek(w.id)}
+              >
+                {t('program.week', { n: w.index })}
+              </button>
+            ))}
+          </div>
           <Button
             variant="ghost"
             aria-label={t('program.addWeek')}
@@ -230,23 +228,21 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
 
       {week && (
         <div className="flex flex-col gap-3">
-          <div
-            role="tablist"
-            aria-label={t('program.daysPerWeek')}
-            className="flex gap-1 overflow-x-auto pb-1"
-          >
-            {week.days.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                role="tab"
-                aria-selected={d.id === day?.id}
-                className={tabClass(d.id === day?.id)}
-                onClick={() => setDayId(d.id)}
-              >
-                {d.name ? `D${d.index} ${d.name}` : t('program.day', { n: d.index })}
-              </button>
-            ))}
+          <div className="flex items-center gap-1 overflow-x-auto pb-1">
+            <div role="tablist" aria-label={t('program.daysPerWeek')} className="flex gap-1">
+              {week.days.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={d.id === day?.id}
+                  className={tabClass(d.id === day?.id)}
+                  onClick={() => setDayId(d.id)}
+                >
+                  {d.name ? `D${d.index} ${d.name}` : t('program.day', { n: d.index })}
+                </button>
+              ))}
+            </div>
             <Button
               variant="ghost"
               aria-label={t('program.addDay')}

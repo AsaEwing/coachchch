@@ -100,6 +100,18 @@ describe('exerciseName', () => {
     };
     expect(searchExercises([searchable], '自訂')).toHaveLength(1);
   });
+
+  it('displays the original name for single-language custom exercises in the other locale', () => {
+    const customZhOnly = {
+      id: 'custom:01J00000000000000000000001',
+      name: { 'zh-TW': '地雷管單臂推' },
+    };
+    const customEnOnly = { id: 'custom:01J00000000000000000000002', name: { en: 'Sled Push' } };
+    expect(exerciseName(customZhOnly, 'en')).toBe('地雷管單臂推');
+    expect(exerciseName(customZhOnly, 'zh-TW')).toBe('地雷管單臂推');
+    expect(exerciseName(customEnOnly, 'zh-TW')).toBe('Sled Push');
+    expect(exerciseName(customEnOnly, 'en')).toBe('Sled Push');
+  });
 });
 
 describe('LibraryExercise schema', () => {

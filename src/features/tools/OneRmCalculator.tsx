@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { calculate1rm, pctTable } from '../../domain/progress';
 import type { WeightUnit } from '../../domain/units';
-import { useI18n } from '../../i18n';
+import { formatPercent, formatWeight, useI18n } from '../../i18n';
 import { Field, NumberInput, Select } from '../../ui/Field';
 import { useStoredSettings } from '../app/repo';
 
@@ -11,7 +11,7 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Standalone 1RM calculator: both formulas and a 50–100 % table (§7.3). */
 export function OneRmCalculator() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const settings = useStoredSettings();
   const [weight, setWeight] = useState<number | null>(null);
   const [unit, setUnit] = useState<WeightUnit | null>(null);
@@ -26,7 +26,7 @@ export function OneRmCalculator() {
       ? (result.brzycki ?? result.epley)
       : result.epley
     : null;
-  const fmt = (n: number | null) => (n === null ? '—' : `${round1(n)} ${shownUnit}`);
+  const fmt = (n: number | null) => (n === null ? '—' : formatWeight(round1(n), shownUnit, locale));
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 p-4">
@@ -91,7 +91,7 @@ export function OneRmCalculator() {
                 .map((row) => (
                   <tr key={row.pct} className="border-t border-slate-800">
                     <th scope="row" className="px-2 py-1 text-left font-normal">
-                      {row.pct}%
+                      {formatPercent(row.pct, locale)}
                     </th>
                     <td className="px-2 py-1 text-right tabular-nums">{fmt(row.value)}</td>
                   </tr>

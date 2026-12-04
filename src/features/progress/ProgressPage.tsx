@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import { exerciseName, normalizeForSearch } from '../../domain/library';
 import { trainedExercises, weeklyMuscleSets } from '../../domain/progress';
-import { useI18n } from '../../i18n';
+import { formatDate, formatNumber, useI18n } from '../../i18n';
 import { TextInput } from '../../ui/Field';
 import { useLibrary } from '../exercises/library';
 import { todayLocal } from '../trainees/draft';
@@ -18,23 +18,35 @@ export function ProgressPage({ traineeId }: { traineeId: string }) {
   const data = useTraineeData(traineeId);
   const [query, setQuery] = useState('');
 
-  if (data === undefined) return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
-  const { trainee, sessions } = data;
-  if (!trainee) return <p className="p-4 text-slate-400">{t('trainee.notFound')}</p>;
+  const trainee = data?.trainee ?? null;
+  const sessions = data?.sessions;
+  const traineeIdKey = trainee?.id;
 
-  const q = normalizeForSearch(query);
-  const exercises = trainedExercises(sessions, trainee.id)
-    .map((x) => {
+  const allExercises = useMemo(() => {
+    if (!traineeIdKey || !sessions) return [];
+    return trainedExercises(sessions, traineeIdKey).map((x) => {
       const e = byId.get(x.exerciseId);
       return { ...x, name: e ? exerciseName(e, locale) : x.exerciseId };
-    })
-    .filter((x) => !q || normalizeForSearch(x.name).includes(q));
-  const muscles = weeklyMuscleSets(
-    sessions,
-    trainee.id,
-    (id) => byId.get(id)?.primaryMuscles ?? [],
-    todayLocal(),
-  );
+    });
+  }, [sessions, traineeIdKey, byId, locale]);
+
+  const muscles = useMemo(() => {
+    if (!traineeIdKey || !sessions) return { weeks: [], rows: new Map<string, number[]>() };
+    return weeklyMuscleSets(
+      sessions,
+      traineeIdKey,
+      (id) => byId.get(id)?.primaryMuscles ?? [],
+      todayLocal(),
+    );
+  }, [sessions, traineeIdKey, byId]);
+
+  const exercises = useMemo(() => {
+    const q = normalizeForSearch(query);
+    return q ? allExercises.filter((x) => normalizeForSearch(x.name).includes(q)) : allExercises;
+  }, [allExercises, query]);
+
+  if (data === undefined) return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
+  if (!trainee) return <p className="p-4 text-slate-400">{t('trainee.notFound')}</p>;
 
   return (
     <div className="flex flex-col gap-6 p-4">
@@ -67,11 +79,14 @@ export function ProgressPage({ traineeId }: { traineeId: string }) {
               <li key={x.exerciseId}>
                 <Link
                   href={`/trainees/${trainee.id}/progress/${encodeURIComponent(x.exerciseId)}`}
-                  className="flex min-h-12 items-center gap-3 rounded-lg bg-slate-800 px-4 py-2 hover:bg-slate-700"
+                  className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-slate-800 px-4 py-2 hover:bg-slate-700"
                 >
                   <span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
                   <span className="shrink-0 text-sm text-slate-400">
-                    {t('progress.lastTrained', { date: x.lastDate, n: x.sessions })}
+                    {t('progress.lastTrained', {
+                      date: formatDate(x.lastDate, locale),
+                      n: formatNumber(x.sessions, locale, 0),
+                    })}
                   </span>
                 </Link>
               </li>

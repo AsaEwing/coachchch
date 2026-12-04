@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+// Accessibility (axe-core dark & light), keyboard-only flow, and 360px / 44x44 touch target E2E tests (§12).
+// Fictional trainees only.
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'languages', { get: () => ['zh-TW'] });
+    // Dismiss iOS banner so axe and keyboard flows focus on main screens (iOS guide has its own test).
+    localStorage.setItem('coachchch.iosInstallDismissed', '1');
+    if (!localStorage.getItem('coachchch.theme')) {
+      localStorage.setItem('coachchch.theme', 'dark');
+    }
+  });
+});
+
+async function assertNoSeriousA11yViolations(page: Page, contextLabel: string) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const severe = results.violations.filter(
+    (v) => v.impact === 'serious' || v.impact === 'critical',
+  );
+  expect(
+    severe,
+    `Severe a11y violations on ${contextLabel}:\n${severe
+      .map((v) => `[${v.impact}] ${v.id}: ${v.help} (${v.nodes.map((n) => n.html).join(' | ')})`)
+      .join('\n')}`,
+  ).toEqual([]);
+}
+
+async function assert360AndTouchTargets(page: Page, label: string) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(overflow, `Horizontal overflow at 360px on ${label}`).toBe(false);
+
+  const undersized = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll<HTMLElement>('button, nav a')];
+    const bad: string[] = [];
+    for (const el of buttons) {
+      const style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      if (rect.height < 43.5 || rect.width < 43.5) {
+        bad.push(
+          `${el.tagName}:${(el.textContent || el.getAttribute('aria-label') || '').trim()} (${rect.width.toFixed(1)}x${rect.height.toFixed(1)})`,
+        );
+      }
+    }
+    return bad;
+  });
+  expect(undersized, `Touch targets smaller than 44x44 on ${label}`).toEqual([]);
+}
+
+async function seedFullAppData(page: Page) {
+  await page.goto('/');
+  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: '開始使用' }).click();
+  await page.getByRole('link', { name: '新增學生' }).click();
+  await page.getByLabel('暱稱').fill('測試小明');
+  await page.getByRole('button', { name: '儲存' }).click();
+  await expect(page.getByRole('heading', { name: '測試小明', level: 2 })).toBeVisible();
+  const traineeUrl = new URL(page.url()).pathname;
+
+  // Create a 1-week, 1-day program with Barbell Squat
+  await page.getByRole('button', { name: '新增計畫' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('計畫名稱').fill('入門計畫');
+  await dialog.getByLabel('週數').fill('1');
+  await dialog.getByLabel('每週訓練日數').fill('1');
+  await dialog.getByRole('button', { name: '建立' }).click();
+  await expect(page.getByRole('button', { name: '＋ 加入動作' })).toBeVisible();
+  const programUrl = new URL(page.url()).pathname;
+
+  await page.getByRole('button', { name: '＋ 加入動作' }).click();
+  await page.getByRole('dialog').getByRole('searchbox').fill('背蹲');
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /槓鈴背蹲舉/ })
+    .click();
+  await expect(page.getByRole('heading', { name: '槓鈴背蹲舉' })).toBeVisible();
+
+  // Start a session and log one completed set so Progress has real data
+  await page.goto(traineeUrl);
+  await page.getByRole('button', { name: /開始今天的訓練/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '開始訓練' }).click();
+  await expect(page.getByRole('heading', { name: '槓鈴背蹲舉' })).toBeVisible();
+  const sessionUrl = new URL(page.url()).pathname;
+  await page.getByRole('button', { name: '完成這組' }).first().click();
+
+  return { traineeUrl, programUrl, sessionUrl, progressUrl: `${traineeUrl}/progress` };
+}
+
+test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(90_000);
+  // Run the full dark+light axe sweep on Chromium and mobile-webkit-360 (covers WebKit + 360px).
+  const isFullAuditProject =
+    testInfo.project.name === 'chromium' || testInfo.project.name === 'mobile-webkit-360';
+  test.skip(!isFullAuditProject, 'Full 14-page axe matrix runs on chromium and mobile-webkit-360');
+
+  // Check onboarding screen first
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /coachchch/ })).toBeVisible();
+  await assertNoSeriousA11yViolations(page, 'onboarding (dark)');
+
+  const urls = await seedFullAppData(page);
+  const routes: [string, string][] = [
+    ['home', '/'],
+    ['trainee', urls.traineeUrl],
+    ['program', urls.programUrl],
+    ['session', urls.sessionUrl],
+    ['progress', urls.progressUrl],
+    ['settings', '/settings'],
+    ['exercises', '/exercises'],
+  ];
+
+  // Dark theme audit + 360px/touch-target check
+  for (const [name, url] of routes) {
+    await page.goto(url);
+    await expect(page.locator('main')).toBeVisible();
+    await assertNoSeriousA11yViolations(page, `${name} (dark)`);
+    if (testInfo.project.name === 'mobile-webkit-360') {
+      await assert360AndTouchTargets(page, `${name} (360px dark)`);
+    }
+  }
+
+  // Switch to light theme and re-run axe across all 7 pages
+  await page.goto('/settings');
+  await page.getByLabel('外觀主題').selectOption('light');
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+    .toBe('light');
+
+  for (const [name, url] of routes) {
+    await page.goto(url);
+    await expect(page.locator('main')).toBeVisible();
+    await assertNoSeriousA11yViolations(page, `${name} (light)`);
+  }
+
+  // Verify Dialog closes with Escape key
+  await page.goto(urls.traineeUrl);
+  await page.getByRole('button', { name: '新增計畫' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('desktop keyboard-only flow: add a trainee and log one set', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'mobile-webkit-360', 'Desktop keyboard test');
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /coachchch/ })).toBeVisible();
+
+  // Tab to owner name input and submit Onboarding with Enter
+  await page.getByLabel(/你的名字/).focus();
+  await page.keyboard.type('鍵盤教練');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '學生清單' })).toBeVisible();
+
+  // Navigate to Add trainee via keyboard focus + Enter
+  await page.getByRole('link', { name: '新增學生' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByLabel('暱稱')).toBeVisible();
+  await page.getByLabel('暱稱').focus();
+  await page.keyboard.type('鍵盤小明');
+  await page.getByRole('button', { name: '儲存' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '鍵盤小明', level: 2 })).toBeVisible();
+
+  // Start a free session via keyboard
+  await page.getByRole('button', { name: /開始今天的訓練/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: '開始訓練' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: '＋ 加入動作' })).toBeVisible();
+
+  // Add an exercise via keyboard
+  await page.getByRole('button', { name: '＋ 加入動作' }).focus();
+  await page.keyboard.press('Enter');
+  const search = page.getByRole('dialog').getByRole('searchbox');
+  await search.focus();
+  await page.keyboard.type('背蹲');
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /槓鈴背蹲舉/ })
+    .focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: '槓鈴背蹲舉' })).toBeVisible();
+
+  // Complete the first set via keyboard Space/Enter
+  await page.getByRole('button', { name: '完成這組' }).first().focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: '取消完成' }).first()).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});

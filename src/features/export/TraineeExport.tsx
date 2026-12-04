@@ -5,10 +5,8 @@ import type { Program } from '../../domain/schema/program';
 import type { Session } from '../../domain/schema/session';
 import type { Settings } from '../../domain/schema/settings';
 import type { Trainee } from '../../domain/schema/trainee';
-import { sessionsToCsv, type ExerciseLabels } from '../../export/csv';
+import type { ExerciseLabels } from '../../export/csv';
 import { exportFileName } from '../../export/filename';
-import { toAiMarkdown } from '../../export/markdown-ai';
-import { aiPrompt } from '../../export/prompt';
 import { useI18n } from '../../i18n';
 import {
   encrypt,
@@ -49,8 +47,9 @@ export function TraineeExport({
   };
   const options = { formula: settings.e1rmFormula, useRpe: settings.e1rmUseRpe };
   const today = todayLocal();
-  const markdown = () =>
-    toAiMarkdown({
+  const markdown = async () => {
+    const { toAiMarkdown } = await import('../../export/markdown-ai');
+    return toAiMarkdown({
       t,
       trainee,
       sessions,
@@ -60,6 +59,7 @@ export function TraineeExport({
       displayUnit: settings.displayUnit,
       exportedAt: new Date().toISOString(),
     });
+  };
 
   async function save(text: string, type: string, name: string) {
     try {
@@ -70,9 +70,27 @@ export function TraineeExport({
     }
   }
 
+  async function saveCsv() {
+    const { sessionsToCsv } = await import('../../export/csv');
+    await save(
+      sessionsToCsv({ trainee, sessions, programs, exercise, options }),
+      'text/csv',
+      exportFileName([trainee.nickname, today], '.csv'),
+    );
+  }
+
+  async function saveMarkdown() {
+    await save(
+      await markdown(),
+      'text/markdown',
+      exportFileName([trainee.nickname, today], '.ai.md'),
+    );
+  }
+
   async function copyPrompt() {
     try {
-      await navigator.clipboard.writeText(aiPrompt(t, markdown()));
+      const [{ aiPrompt }, md] = await Promise.all([import('../../export/prompt'), markdown()]);
+      await navigator.clipboard.writeText(aiPrompt(t, md));
       setStatus({ ok: true, text: t('export.copied') });
     } catch {
       setStatus({ ok: false, text: t('export.copyFailed') });
@@ -86,24 +104,8 @@ export function TraineeExport({
           label={t('export.menu')}
           text={t('export.menu')}
           items={[
-            {
-              label: t('export.csv'),
-              onSelect: () =>
-                void save(
-                  sessionsToCsv({ trainee, sessions, programs, exercise, options }),
-                  'text/csv',
-                  exportFileName([trainee.nickname, today], '.csv'),
-                ),
-            },
-            {
-              label: t('export.markdown'),
-              onSelect: () =>
-                void save(
-                  markdown(),
-                  'text/markdown',
-                  exportFileName([trainee.nickname, today], '.ai.md'),
-                ),
-            },
+            { label: t('export.csv'), onSelect: () => void saveCsv() },
+            { label: t('export.markdown'), onSelect: () => void saveMarkdown() },
             { label: t('export.copyPrompt'), onSelect: () => void copyPrompt() },
             { label: t('export.traineeFile'), onSelect: () => setFileOpen(true) },
           ]}

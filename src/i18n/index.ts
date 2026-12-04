@@ -3,3 +3,11 @@
 export { I18nProvider } from './I18nProvider';
 export { useI18n } from './context';
 export { detectLocale, translate, type Locale, type MessageKey, type Params } from './dictionary';
+export {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatPercent,
+  formatShortDate,
+  formatWeight,
+} from './format';

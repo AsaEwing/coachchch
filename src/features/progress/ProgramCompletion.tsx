@@ -3,9 +3,7 @@
 import { percent, programCompletion } from '../../domain/progress';
 import type { Program } from '../../domain/schema/program';
 import type { Session } from '../../domain/schema/session';
-import { useI18n } from '../../i18n';
-
-const rate = (value: number | null) => (value === null ? '—' : `${value}%`);
+import { formatPercent, useI18n } from '../../i18n';
 
 /** Days done, completion rate and target rate for each program (§5.5 PR-2). */
 export function ProgramCompletion({
@@ -15,7 +13,8 @@ export function ProgramCompletion({
   programs: readonly Program[];
   sessions: readonly Session[];
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const rate = (value: number | null) => (value === null ? '—' : formatPercent(value, locale));
   if (programs.length === 0) return null;
   return (
     <section aria-labelledby="program-completion" className="flex flex-col gap-2">

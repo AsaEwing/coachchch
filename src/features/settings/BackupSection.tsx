@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { ProjectFile } from '../../domain/schema/project';
 import type { Settings } from '../../domain/schema/settings';
-import { useI18n } from '../../i18n';
+import { formatDateTime, useI18n } from '../../i18n';
 import {
   encrypt,
   exportProject,
@@ -45,10 +45,7 @@ export function BackupSection({
   const reminderEnabled = settings.backupReminderDays !== null;
 
   const formattedLastExport = backupState?.lastExportAt
-    ? new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(new Date(backupState.lastExportAt))
+    ? formatDateTime(backupState.lastExportAt, locale)
     : t('settings.backup.never');
 
   async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
