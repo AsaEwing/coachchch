@@ -8,6 +8,7 @@ import { Onboarding } from './features/app/Onboarding';
 import { useRepo, useStoredSettings } from './features/app/repo';
 import { ProgramEditor } from './features/programs/ProgramEditor';
 import { TemplateList } from './features/programs/TemplateList';
+import { SessionPage } from './features/sessions/SessionPage';
 import { TraineeForm } from './features/trainees/TraineeForm';
 import { TraineeList } from './features/trainees/TraineeList';
 import { TraineePage } from './features/trainees/TraineePage';
@@ -84,6 +85,7 @@ function ContentRoutes({ home }: { home: ReactNode }) {
       <Route path="/trainees/:id/edit">{(p) => <TraineeForm traineeId={p.id} />}</Route>
       <Route path="/trainees/:id">{(p) => <TraineePage traineeId={p.id} />}</Route>
       <Route path="/programs/:id">{(p) => <ProgramEditor programId={p.id} />}</Route>
+      <Route path="/sessions/:id">{(p) => <SessionPage sessionId={p.id} />}</Route>
       <Route path="/templates">
         <TemplateList />
       </Route>

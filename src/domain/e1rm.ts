@@ -55,7 +55,10 @@ export function estimate1rm(
 }
 
 /** Bodyweight for a session: the session's own value, else the latest metric on or before its date. */
-export function bodyweightKgFor(session: Session, trainee: Trainee): number | null {
+export function bodyweightKgFor(
+  session: Pick<Session, 'bodyweight' | 'date'>,
+  trainee: Pick<Trainee, 'bodyMetrics'>,
+): number | null {
   if (session.bodyweight) return toKg(session.bodyweight);
   let best: { date: string; kg: number } | null = null;
   for (const m of trainee.bodyMetrics) {

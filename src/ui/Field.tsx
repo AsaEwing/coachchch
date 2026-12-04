@@ -85,3 +85,53 @@ export function NumberInput({
     />
   );
 }
+
+/** Number field with −/+ buttons (44×44) for one-handed adjustment (§5.4 operating principle). */
+export function StepperInput({
+  value,
+  onValueChange,
+  onStep,
+  label,
+  decimal = false,
+  decrementLabel,
+  incrementLabel,
+}: {
+  value: number | null;
+  onValueChange: (value: number | null) => void;
+  /** New value for a step down (−1) or up (+1). */
+  onStep: (direction: 1 | -1) => number;
+  label: string;
+  decimal?: boolean;
+  decrementLabel: string;
+  incrementLabel: string;
+}) {
+  const button =
+    'inline-flex size-11 shrink-0 items-center justify-center rounded-lg bg-slate-700 text-lg text-slate-100 hover:bg-slate-600 focus-visible:outline-2 focus-visible:outline-sky-400';
+  return (
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        className={button}
+        aria-label={decrementLabel}
+        onClick={() => onValueChange(onStep(-1))}
+      >
+        −
+      </button>
+      <NumberInput
+        aria-label={label}
+        decimal={decimal}
+        value={value}
+        onValueChange={onValueChange}
+        className="min-w-0 text-center"
+      />
+      <button
+        type="button"
+        className={button}
+        aria-label={incrementLabel}
+        onClick={() => onValueChange(onStep(1))}
+      >
+        ＋
+      </button>
+    </div>
+  );
+}

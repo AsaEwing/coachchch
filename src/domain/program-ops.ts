@@ -266,7 +266,9 @@ export function unlinkFromNext(slots: readonly Slot[], slotId: string): Slot[] {
 }
 
 /** Display labels: single slots get a letter (A), supersets share one (B1, B2). */
-export function slotLabels(slots: readonly Slot[]): Map<string, string> {
+export function slotLabels(
+  slots: readonly Pick<Slot, 'id' | 'supersetGroup'>[],
+): Map<string, string> {
   const labels = new Map<string, string>();
   let letter = -1;
   let n = 0;

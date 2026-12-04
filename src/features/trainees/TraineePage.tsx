@@ -12,6 +12,7 @@ import { Field, TextInput } from '../../ui/Field';
 import { downloadBackup } from '../app/backup';
 import { useRepo, useStoredSettings } from '../app/repo';
 import { CopyProgramDialog, NewProgramDialog } from '../programs/NewProgramDialog';
+import { StartSessionDialog } from '../sessions/StartSessionDialog';
 import { programsOf, progressLabel, useAllPrograms, useAllSessions } from './hooks';
 
 export function TraineePage({ traineeId }: { traineeId: string }) {
@@ -27,6 +28,7 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
   const [newOpen, setNewOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
 
   if (trainee === undefined) return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
   if (trainee === null) return <p className="p-4 text-slate-400">{t('trainee.notFound')}</p>;
@@ -35,6 +37,11 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
   const own = programsOf(programs ?? [], trainee.id);
   const templates = (programs ?? []).filter((p) => p.isTemplate);
   const weight = latestBodyweight(trainee);
+  const mine = (sessions ?? []).filter((s) => s.traineeId === trainee.id);
+  const ongoing = mine
+    .filter((s) => s.status === 'in_progress')
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const nextLabel = own[0] ? progressLabel(own[0], mine) : null;
   const details: [string, string][] = [
     [t('trainee.sex'), trainee.sex ? t(`trainee.sex.${trainee.sex}`) : '—'],
     [t('trainee.birthYear'), trainee.birthYear ? String(trainee.birthYear) : '—'],
@@ -75,6 +82,27 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
           </>
         )}
       </div>
+
+      <section aria-label={t('session.today')} className="flex flex-col gap-2">
+        {ongoing ? (
+          <Link
+            href={`/sessions/${ongoing.id}`}
+            className="inline-flex min-h-14 items-center justify-center rounded-xl bg-sky-500 px-4 text-lg font-semibold text-slate-950 hover:bg-sky-400"
+          >
+            {t('session.resume')}（{ongoing.date}）
+          </Link>
+        ) : (
+          <Button
+            variant="primary"
+            className="min-h-14 rounded-xl text-lg"
+            disabled={!settings}
+            onClick={() => setStartOpen(true)}
+          >
+            {t('session.start')}
+            {nextLabel && `（${nextLabel}）`}
+          </Button>
+        )}
+      </section>
 
       <section aria-labelledby="trainee-details" className="flex flex-col gap-2">
         <h3 id="trainee-details" className="text-sm font-semibold text-slate-400">
@@ -135,6 +163,16 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
         />
       )}
       {deleteOpen && <DeleteTraineeDialog trainee={trainee} onOpenChange={setDeleteOpen} />}
+      {startOpen && settings && (
+        <StartSessionDialog
+          open
+          onOpenChange={setStartOpen}
+          trainee={trainee}
+          programs={own}
+          sessions={mine}
+          settings={settings}
+        />
+      )}
     </div>
   );
 }

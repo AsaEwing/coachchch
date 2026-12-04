@@ -82,6 +82,24 @@
               "type": "null"
             }
           ]
+        },
+        "restAlert": {
+          "type": "object",
+          "properties": {
+            "vibrate": {
+              "type": "boolean"
+            },
+            "sound": {
+              "type": "boolean"
+            }
+          },
+          "required": ["vibrate", "sound"],
+          "additionalProperties": false
+        },
+        "defaultRestSec": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600
         }
       },
       "required": [
