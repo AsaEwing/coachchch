@@ -7,3 +7,5 @@ LICENSE
 THIRD_PARTY_NOTICES.txt
 docs/
 *.md
+data/exercises/
+public/library.json

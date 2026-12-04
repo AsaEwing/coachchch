@@ -51,7 +51,9 @@
     "wrangler": "^4.171.0"
   },
   "scripts": {
+    "predev": "npm run library",
     "dev": "vite",
+    "prebuild": "npm run library",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
@@ -61,6 +63,8 @@
     "lint": "eslint . && prettier --check . && node tools/check-spdx.mjs",
     "format": "prettier --write .",
     "licenses": "node tools/check-licenses.mjs",
-    "schema": "node tools/gen-schema.mjs"
+    "schema": "node tools/gen-schema.mjs",
+    "library": "node tools/build-library.mjs",
+    "import:exercises": "node tools/import-free-exercise-db/import.mjs"
   }
 }

@@ -29,3 +29,6 @@ desktop.ini
 *.coachchch
 !tests/fixtures/**/*.coachchch
 dev-dist/
+
+# generated exercise library
+public/library.json

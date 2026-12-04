@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import { describe, expect, it } from 'vitest';
+import { exerciseName, normalizeForSearch, searchExercises } from './library';
+import { LibraryExercise } from './schema/library';
+
+const SHA = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
+function ex(over: Partial<LibraryExercise> & { id: string }): LibraryExercise {
+  return {
+    tier: 'more',
+    name: { en: over.id },
+    primaryMuscles: [],
+    secondaryMuscles: [],
+    equipment: [],
+    mechanic: null,
+    force: null,
+    level: 'beginner',
+    category: 'strength',
+    loadType: 'load',
+    defaultEquipmentProfileId: null,
+    unilateral: false,
+    instructions: { en: [] },
+    source: { name: 'free-exercise-db', id: over.id, commit: SHA },
+    ...over,
+  };
+}
+
+const squat = ex({
+  id: 'bb_back_squat',
+  tier: 'default',
+  name: { 'zh-TW': '槓鈴背蹲舉', en: 'Barbell Squat' },
+  primaryMuscles: ['quadriceps'],
+  secondaryMuscles: ['glutes'],
+  equipment: ['barbell'],
+});
+const bench = ex({
+  id: 'db_bench_press',
+  tier: 'default',
+  name: { 'zh-TW': '啞鈴臥推', en: 'Dumbbell Bench Press' },
+  primaryMuscles: ['chest'],
+  equipment: ['dumbbell'],
+});
+const frontSquat = ex({
+  id: 'front_squat',
+  name: { en: 'Front Squat' },
+  primaryMuscles: ['quadriceps'],
+});
+const squatJump = ex({ id: 'squat_jump', name: { en: 'Squat Jump' } });
+const all = [frontSquat, squatJump, squat, bench];
+
+describe('normalizeForSearch', () => {
+  it('folds case, full width and separators', () => {
+    expect(normalizeForSearch('ＤＢ  Bench-Press（窄）')).toBe('dbbenchpress窄');
+  });
+});
+
+describe('searchExercises', () => {
+  it('returns everything, default tier first, for an empty query', () => {
+    expect(searchExercises(all, '').map((e) => e.id)).toEqual([
+      'bb_back_squat',
+      'db_bench_press',
+      'front_squat',
+      'squat_jump',
+    ]);
+  });
+  it('matches partial Chinese and English names', () => {
+    expect(searchExercises(all, '臥推')).toEqual([bench]);
+    expect(searchExercises(all, 'BENCH')).toEqual([bench]);
+    expect(searchExercises(all, 'xyz')).toEqual([]);
+  });
+  it('ranks prefix matches above substring matches within a tier', () => {
+    expect(searchExercises(all, 'squat').map((e) => e.id)).toEqual([
+      'bb_back_squat',
+      'squat_jump',
+      'front_squat',
+    ]);
+  });
+  it('filters by muscle (primary or secondary), equipment and tier', () => {
+    expect(searchExercises(all, '', { muscle: 'glutes' })).toEqual([squat]);
+    expect(searchExercises(all, '', { muscle: 'quadriceps' })).toEqual([squat, frontSquat]);
+    expect(searchExercises(all, '', { equipment: 'dumbbell' })).toEqual([bench]);
+    expect(searchExercises(all, '', { tier: 'more' })).toEqual([frontSquat, squatJump]);
+  });
+});
+
+describe('exerciseName', () => {
+  it('uses zh-TW when present and falls back to English', () => {
+    expect(exerciseName(squat, 'zh-TW')).toBe('槓鈴背蹲舉');
+    expect(exerciseName(squat, 'en')).toBe('Barbell Squat');
+    expect(exerciseName(frontSquat, 'zh-TW')).toBe('Front Squat');
+  });
+});
+
+describe('LibraryExercise schema', () => {
+  it('requires a zh-TW name in the default tier', () => {
+    expect(LibraryExercise.safeParse({ ...frontSquat, tier: 'default' }).success).toBe(false);
+    expect(LibraryExercise.safeParse(squat).success).toBe(true);
+  });
+});
