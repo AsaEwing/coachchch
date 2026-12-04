@@ -1,0 +1,79 @@
+# CLAUDE.md — coachchch
+
+> coachchch — coach, with an echo. 給私人教練用的本地優先訓練紀錄 PWA。
+> 完整規格：`docs/spec.md`（動工前與每個里程碑開始前都要先讀相關章節）。
+
+## 回應語言
+- 與我（書回）溝通一律使用繁體中文（台灣）。
+- 程式碼、註解、commit message、識別字使用英文。
+
+## 核心原則（不可違反）
+1. **沒有後端。** 不呼叫任何自架 API、不加任何分析／追蹤／第三方 Cookie。唯一允許的外部連結是 Google 表單與 GitHub Issue（新分頁開啟）。
+2. **資料只在使用者裝置上：** IndexedDB（Dexie）為工作副本，`.coachchch` 專案檔（JSON）用於備份與搬移（規格 §6）。
+3. **重量一律是 `{ value, unit }`**（unit 為 `"kg" | "lb"`），保存使用者輸入的原始值，絕不改寫；只在計算時於記憶體中換算（規格 §7.4）。
+4. **e1RM 不存檔，**每次由實際紀錄計算（規格 §7）。
+5. 任何破壞性操作（取代匯入、刪除學生、清除資料）前，先自動下載一份備份。
+6. 介面字串不可寫死，一律走 i18n（`src/i18n/locales/zh-TW.json` 為主，`en.json` 為輔）。
+
+## 技術棧
+- TypeScript（strict）＋ React ＋ Vite（SPA，無 SSR）
+- Dexie.js（IndexedDB）、vite-plugin-pwa（Workbox）、Zod（驗證，並產生 JSON Schema）
+- Tailwind CSS、Radix（無樣式元件）
+- 圖表：uPlot 或 Chart.js
+- 測試：Vitest（單元）、Playwright（E2E，必須含 WebKit）
+- 部署：Cloudflare Workers Static Assets（`wrangler.jsonc`，SPA fallback），網址 `https://coachchch.hui.art`
+
+## 目錄慣例
+```
+src/
+  domain/      # 純邏輯：型別、1RM、%換算、器材可用重量、合併、migration（必須 100% 單元測試，不可依賴 React 或 Dexie）
+  storage/     # Dexie 資料表、匯入匯出、加密（Web Crypto）
+  features/    # trainees / programs / logging / progress / exercises / settings
+  export/      # pdf / image / xlsx / csv / markdown-ai
+  i18n/
+  pwa/
+data/exercises/<id>.json      # 一個動作一個檔（CC0）
+public/schema/coachchch.v1.schema.json
+```
+
+## 常用指令
+```
+npm install
+npm run dev
+npm test          # Vitest
+npm run e2e       # Playwright
+npm run lint      # ESLint + Prettier
+npm run build
+```
+（若指令尚未存在，建立專案時依此命名。）
+
+## 程式規範
+- 每個原始碼檔案開頭加 SPDX 標頭：
+  ```ts
+  // SPDX-License-Identifier: AGPL-3.0-or-later
+  // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+  ```
+- 新增相依套件前確認授權與 AGPL-3.0 相容；**禁止**「非商用」類授權。新增後更新 `THIRD_PARTY_NOTICES` 流程。
+- 所有實體使用 UUID v7 作為 `id`，並有 `createdAt`、`updatedAt`，刪除用 `deletedAt` 墓碑（規格 §6.5）。
+- 專案檔結構以規格 §13 為準；修改結構必須提升 `schemaVersion` 並寫 migration 與測試。
+- Commit 使用 Conventional Commits（`feat:`、`fix:`、`docs:`、`data:`、`i18n:`、`chore:`、`test:`）。
+- 測試資料一律使用虛構人物，不可出現真實學員資料。
+- 觸控目標至少 44×44 pt；最小寬度 360 px 也要可用。
+
+## 工作方式
+- 每個里程碑先用 Plan 模式提出計畫，經我確認後才實作。
+- 完成一個里程碑：跑 `npm test`、`npm run lint`、`npm run build` 全部通過，再提出 commit。
+- 不要自行 push 或部署；需要時先問我。
+- 規格不清楚或需要取捨時，停下來問我，不要自行假設。
+
+## 里程碑（0.1.0）
+- [ ] M0 專案骨架：Vite+React+TS、ESLint/Prettier、Vitest、Playwright、Tailwind、PWA、i18n、wrangler.jsonc、SPDX 標頭、CI（GitHub Actions：lint/test/build/license check）
+- [ ] M1 domain 層：型別與 Zod schema（§13）、1RM（§7）、器材設定檔與可用重量（§7.4）、合併規則（§6.5）＋完整單元測試
+- [ ] M2 storage 層：Dexie 資料表、專案檔匯出匯入、學生交換檔、加密（§6.6）、備份提醒（§6.4）
+- [ ] M3 動作庫：free-exercise-db 轉換腳本（`tools/import-free-exercise-db/`）、挑選預設清單、繁中名稱、CI 驗證
+- [ ] M4 學生管理＋課表編輯（§5.1、§5.3）
+- [ ] M5 訓練紀錄（§5.4）：休息倒數、上次表現、超級組
+- [ ] M6 進度與統計（§5.5）、e1RM 趨勢圖
+- [ ] M7 匯出：PDF、PNG、CSV、AI Markdown（§8）
+- [ ] M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）
+- [ ] M9 英文翻譯、無障礙與效能檢查（§12）、部署到 coachchch.hui.art
