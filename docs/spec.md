@@ -739,6 +739,8 @@ CLA.md                        # 個人貢獻者授權協議
                         "pct1RM": 75,
                         "rpe": 8, "rir": null,
                         "restSec": 180,
+                        "durationSec": null,        // time／distance 類動作用，例如棒式 60 秒
+                        "distance": null,           // 例如 { "value": 5, "unit": "km" }
                         "note": ""
                       }
                     }
@@ -781,6 +783,18 @@ CLA.md                        # 個人貢獻者授權協議
               "note": ""
             }
           ]
+        },
+        {
+          "id": "...", "slotId": null, "exerciseId": "run_outdoor",   // distance 類動作範例
+          "substitutedFrom": null, "supersetGroup": null, "equipmentProfileId": null,
+          "sets": [
+            {
+              "id": "...", "plannedSetId": null, "type": "working", "target": null,
+              "actual": { "reps": null, "load": null, "rpe": 6,
+                          "durationSec": 1690, "distance": { "value": 5, "unit": "km" } },
+              "completed": true, "completedAt": "2026-12-02T20:05:00+08:00", "note": ""
+            }
+          ]
         }
       ]
     }
@@ -798,6 +812,11 @@ CLA.md                        # 個人貢獻者授權協議
 - 所有重量（含體重、手動 1RM）都是 `{ value, unit }` 物件，**保存使用者輸入的原始數值與單位，從不改寫**。需要比較或計算時才在記憶體中換算成 kg（§7.4）。
 - 器材設定檔是專案資料的一部分，會跟著專案檔與學生交換檔一起匯出（學生交換檔只包含用到的設定檔）。
 - 內建動作的 ID 是穩定的 snake_case 英文（`bb_back_squat`），永不重複使用。
+- **時間與距離：** 組的 `target`（課表與紀錄快照）和 `actual` 都可以有 `durationSec`（整數秒）與 `distance`（`{ value, unit }`，unit 為 `"m" | "km" | "mi"`）。兩個欄位可省略或為 `null`，與次數、重量並存（例如農夫走路：重量＋距離）。
+  - `time` 類動作（棒式、靜態懸吊）主要記 `durationSec`；`distance` 類動作（跑步、划船機、騎車）記 `distance`，可再加 `durationSec`。
+  - 距離與重量相同：**保存原始數值與單位，從不改寫**，計算時才換算成公尺（1 mi = 1609.344 m）。
+  - 配速（每公里／每英里秒數）與速度不存檔，每次由 `durationSec` 與 `distance` 計算，與 e1RM 相同。
+  - time／distance 類動作不計算 e1RM（§7.2）。
 
 ---
 
