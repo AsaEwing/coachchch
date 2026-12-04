@@ -299,8 +299,10 @@ Rackside(iPhone)  ✅            ✅               ✅             ❌
 - 只有在「有未備份的修改」且「超過 N 天」時，才在首頁頂部顯示橫幅：
   > 📦 距離上次備份已經 9 天，期間有 12 筆新紀錄。［立即備份］［稍後提醒］
 - 「稍後提醒」會延後 24 小時。
+- 「N 筆新紀錄」是上次匯出後有新增或修改的實體數（學生、課表、訓練紀錄等），同一筆修改多次只算 1 筆。從未匯出時，天數從第一次修改起算。
+- `backupReminderDays` 為 `null`（設定為關閉）時不顯示逾期橫幅與結束畫面提示，但下面的「首次備份提示」仍會出現一次。
 - 每次訓練完成後，如果超過 N 天，也會在結束畫面提示一次。
-- 首次建立專案滿 3 筆紀錄時，主動提示第一次備份，並說明「資料只存在這台裝置」。
+- 首次建立專案滿 3 筆紀錄（已完成的訓練）且從未匯出時，主動提示第一次備份，並說明「資料只存在這台裝置」。此提示只出現一次。
 
 ### 6.5 匯入的行為
 
@@ -330,6 +332,7 @@ Rackside(iPhone)  ✅            ✅               ✅             ❌
 }
 ```
 
+- 密碼至少 8 個字元，需輸入兩次確認。
 - 匯出畫面明確警告：**忘記密碼就無法還原，開發者也無法協助。**
 - IndexedDB 中的工作副本不加密（依賴裝置本身的鎖定）。0.2.0 再評估「App 鎖」功能。
 
@@ -663,12 +666,14 @@ CLA.md                        # 個人貢獻者授權協議
   "exportedBy": { "mode": "coach", "name": "呆拿教練" },
 
   "settings": {
+    "mode": "coach",               // "coach" | "solo"（§4.1），匯出時寫入 exportedBy.mode
+    "ownerName": "呆拿教練",        // 選填；匯出時寫入 exportedBy.name，也用於檔名
     "locale": "zh-TW",
     "displayUnit": "kg",           // 統計圖與 e1RM 的顯示單位，不影響原始紀錄
     "pctRounding": "floor",        // %1RM 換算取可用重量："floor"（不超過）| "nearest"
     "e1rmFormula": "epley",        // "epley" | "brzycki"
     "e1rmUseRpe": true,
-    "backupReminderDays": 7
+    "backupReminderDays": 7          // 1–30；null 表示關閉逾期提醒
   },
 
   "equipmentProfiles": [
