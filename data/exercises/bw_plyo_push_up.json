@@ -20,6 +20,7 @@
   "level": "beginner",
   "category": "plyometrics",
   "loadType": "bodyweight",
+  "bodyweightFactor": 0.64,
   "defaultEquipmentProfileId": null,
   "unilateral": false,
   "instructions": {

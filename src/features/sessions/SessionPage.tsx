@@ -3,10 +3,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
-import { bodyweightKgFor, setE1rm, type Estimate } from '../../domain/e1rm';
 import { resolveProfileId, traineeOverrideFor } from '../../domain/equipment';
 import { positionLabel, slotLabels } from '../../domain/program-ops';
-import type { Program } from '../../domain/schema/program';
+import type { PlannedSet, Program } from '../../domain/schema/program';
 import type { LoggedSet, Session } from '../../domain/schema/session';
 import { DEFAULT_REST_ALERT, DEFAULT_REST_SEC, type Settings } from '../../domain/schema/settings';
 import type { Trainee } from '../../domain/schema/trainee';
@@ -14,22 +13,24 @@ import {
   addEntry,
   addSet,
   afterSet,
+  applySessionRestOverride,
   completeSet,
   detectPRs,
   finishSession,
   lastPerformance,
   removeEntry,
-  removeSet,
   replaceExercise,
+  resolveSessionRestSec,
   skipSession,
   uncompleteSet,
   updateSet,
   type SetRef,
 } from '../../domain/session-ops';
-import { formatDate, useI18n } from '../../i18n';
+import { sessionVolume } from '../../domain/volume';
+import { formatNumber, useI18n } from '../../i18n';
 import { Button } from '../../ui/Button';
-import { ConfirmDialog } from '../../ui/Dialog';
-import { NumberInput, TextArea } from '../../ui/Field';
+import { ConfirmDialog, Dialog } from '../../ui/Dialog';
+import { Field, NumberInput, TextArea } from '../../ui/Field';
 import { useEquipmentProfiles, useRepo, useStoredSettings } from '../app/repo';
 import { ExercisePicker } from '../exercises/ExercisePicker';
 import { useLibrary } from '../exercises/library';
@@ -37,6 +38,8 @@ import { beep, primeAudio, vibrate } from './alert';
 import { EntryCard } from './EntryCard';
 import { useRestTimer } from './useRestTimer';
 import { useWakeLock } from './useWakeLock';
+
+const REST_PRESETS = [60, 90, 120, 180] as const;
 
 export function SessionPage({ sessionId }: { sessionId: string }) {
   const { t } = useI18n();
@@ -92,7 +95,7 @@ function Elapsed({ from, to }: { from: string; to: string | null }) {
   return <span className="tabular-nums">{formatClock((end - Date.parse(from)) / 1000)}</span>;
 }
 
-/** The live training screen (§5.4). Every change is saved immediately. */
+/** The live training screen (§5.4, M11 A1–A7). Every change is saved immediately. */
 function Logger({
   initial,
   trainee,
@@ -111,8 +114,17 @@ function Logger({
   const { byId } = useLibrary();
   const [session, setSession] = useState<Session>(initial);
   const [next, setNext] = useState<SetRef | null>(null);
+  const [focusedSetId, setFocusedSetId] = useState<string | null>(null);
   const [picking, setPicking] = useState<null | 'add' | string>(null);
   const [confirm, setConfirm] = useState<null | 'finish' | 'skip'>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [restSheetOpen, setRestSheetOpen] = useState(false);
+  const [restEntryId, setRestEntryId] = useState<string | null>(null);
+  const [restDraftSec, setRestDraftSec] = useState<number>(
+    settings.defaultRestSec ?? DEFAULT_REST_SEC,
+  );
+  const [restScope, setRestScope] = useState<'entry' | 'session'>('entry');
+
   const stored = useLiveQuery(() => repo.sessionsOf(trainee.id), [repo, trainee.id]);
   const history = useMemo(() => stored ?? [], [stored]);
   const alert = settings.restAlert ?? DEFAULT_REST_ALERT;
@@ -133,27 +145,32 @@ function Logger({
     if (alert.sound) beep();
   });
 
-  const plannedRest = useMemo(() => {
-    const map = new Map<string, number | null>();
-    for (const w of program?.weeks ?? [])
-      for (const d of w.days)
-        for (const s of d.slots) for (const p of s.sets) map.set(p.id, p.target.restSec);
-    return map;
-  }, [program]);
-
-  const e1rms = useMemo(() => {
-    const map = new Map<string, Estimate>();
-    const options = { formula: settings.e1rmFormula, useRpe: settings.e1rmUseRpe };
-    const bodyweightKg = bodyweightKgFor(session, trainee);
-    for (const entry of session.entries) {
-      const loadType = byId.get(entry.exerciseId)?.loadType ?? 'load';
-      for (const set of entry.sets) {
-        const e = setE1rm(set, { loadType, bodyweightKg }, options);
-        if (e) map.set(set.id, e);
+  const { plannedRest, plannedSlotSets } = useMemo(() => {
+    const restMap = new Map<string, number | null>();
+    const slotMap = new Map<string, PlannedSet[]>();
+    for (const w of program?.weeks ?? []) {
+      for (const d of w.days) {
+        for (const s of d.slots) {
+          slotMap.set(s.id, s.sets);
+          for (const p of s.sets) restMap.set(p.id, p.target.restSec);
+        }
       }
     }
-    return map;
-  }, [session, trainee, byId, settings.e1rmFormula, settings.e1rmUseRpe]);
+    return { plannedRest: restMap, plannedSlotSets: slotMap };
+  }, [program]);
+
+  const volume = useMemo(
+    () =>
+      sessionVolume(session, {
+        trainee,
+        displayUnit: settings.displayUnit,
+        exercise: (id) => {
+          const ex = byId.get(id);
+          return ex ? { loadType: ex.loadType, bodyweightFactor: ex.bodyweightFactor } : undefined;
+        },
+      }),
+    [session, trainee, settings.displayUnit, byId],
+  );
 
   const prs = useMemo(
     () =>
@@ -173,6 +190,18 @@ function Logger({
       ? `${positionLabel({ weekIndex: week.index, dayIndex: day.index })}${day.name ? ` ${day.name}` : ''}`
       : t('session.free');
 
+  const nextSetNumber = useMemo(() => {
+    if (!next) return null;
+    const entry = session.entries.find((e) => e.id === next.entryId);
+    if (!entry) return null;
+    let workingIdx = 0;
+    for (const s of entry.sets) {
+      if (s.type !== 'warmup') workingIdx += 1;
+      if (s.id === next.setId) return workingIdx || 1;
+    }
+    return null;
+  }, [next, session.entries]);
+
   function toggle(entryId: string, set: LoggedSet) {
     if (set.completed) {
       update((s) => uncompleteSet(s, entryId, set.id));
@@ -180,14 +209,47 @@ function Logger({
     }
     primeAudio();
     const after = update((s) => completeSet(s, entryId, set.id, new Date().toISOString()));
+    const entry = after.entries.find((e) => e.id === entryId);
+    const defaultRest = settings.defaultRestSec ?? DEFAULT_REST_SEC;
     const result = afterSet(
       after,
       { entryId, setId: set.id },
-      (x) => (x.plannedSetId ? (plannedRest.get(x.plannedSetId) ?? null) : null),
-      settings.defaultRestSec ?? DEFAULT_REST_SEC,
+      (x) =>
+        entry
+          ? resolveSessionRestSec({
+              session: after,
+              entry,
+              plannedRestSec: x.plannedSetId ? (plannedRest.get(x.plannedSetId) ?? null) : null,
+              defaultRestSec: defaultRest,
+            })
+          : null,
+      defaultRest,
     );
     setNext(result.next);
-    if (result.restSec) timer.start(result.restSec);
+    if (result.restSec) {
+      setRestEntryId(entryId);
+      setRestDraftSec(result.restSec);
+      timer.start(result.restSec);
+    }
+  }
+
+  function openRestSheet() {
+    const targetEntryId = restEntryId ?? next?.entryId ?? session.entries[0]?.id ?? null;
+    setRestEntryId(targetEntryId);
+    setRestDraftSec(timer.total || (settings.defaultRestSec ?? DEFAULT_REST_SEC));
+    setRestScope('entry');
+    setRestSheetOpen(true);
+  }
+
+  function applyRestSheet() {
+    const entryId = restEntryId ?? session.entries[0]?.id;
+    if (entryId) {
+      update((s) =>
+        applySessionRestOverride(s, { restSec: restDraftSec, scope: restScope, entryId }),
+      );
+    }
+    timer.start(restDraftSec);
+    setRestSheetOpen(false);
   }
 
   async function saveAlert(patch: Partial<typeof alert>) {
@@ -204,141 +266,247 @@ function Logger({
   const bodyweight = session.bodyweight;
 
   return (
-    <div className="flex flex-col gap-4 p-4 pb-28">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex flex-col gap-3 pb-28">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-slate-800 bg-slate-900/95 px-2 py-2 backdrop-blur">
         <Link
           href={`/trainees/${trainee.id}`}
-          className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-slate-300 hover:bg-slate-800"
+          aria-label={`${t('common.back')}：${trainee.nickname}`}
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 text-sm text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
         >
-          ← {trainee.nickname}
+          ←
         </Link>
-        <h2 className="mr-auto text-xl font-semibold">{title}</h2>
-        <span className="text-sm text-slate-400">{formatDate(session.date, locale)}</span>
-        {session.startedAt && (
-          <span className="text-sm text-slate-300">
-            {t('session.elapsed')} <Elapsed from={session.startedAt} to={session.endedAt} />
-          </span>
+        <div className="min-w-0 flex-1 text-center">
+          <h2 className="truncate text-base font-semibold text-slate-100">{title}</h2>
+          <p className="truncate text-xs text-slate-400">
+            {trainee.nickname}
+            {session.startedAt && (
+              <>
+                {' · '}
+                {t('session.elapsed')} <Elapsed from={session.startedAt} to={session.endedAt} />
+              </>
+            )}
+            {' · '}
+            {t('session.totalVolume', {
+              volume: formatNumber(volume.value, locale, 0),
+              unit: volume.unit,
+            })}
+          </p>
+          {volume.missingBodyweightForBw && (
+            <p className="truncate text-[11px] text-amber-200">{t('session.volumeMissingBw')}</p>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          aria-label={t('session.menuSettings')}
+          onClick={() => setMenuOpen(true)}
+          className="shrink-0"
+        >
+          ⋯
+        </Button>
+      </header>
+
+      <div className="flex flex-col gap-3 px-3">
+        {!active && (
+          <p role="status" className="rounded-lg bg-slate-800 p-2 text-sm text-slate-300">
+            {t(`session.status.${session.status}`)}
+          </p>
         )}
-      </div>
-      {!active && (
-        <p role="status" className="rounded-lg bg-slate-800 p-2 text-sm text-slate-300">
-          {t(`session.status.${session.status}`)}
-        </p>
-      )}
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex w-36 flex-col gap-1 text-xs text-slate-400">
-          {t('trainee.bodyweight')}（{bodyweight?.unit ?? settings.displayUnit}）
-          <NumberInput
-            decimal
-            value={bodyweight?.value ?? null}
-            onValueChange={(v) =>
-              update((s) => ({
-                ...s,
-                bodyweight:
-                  v !== null && v > 0
-                    ? { value: v, unit: s.bodyweight?.unit ?? settings.displayUnit }
-                    : null,
-              }))
-            }
+
+        {session.entries.length === 0 && <p className="text-slate-400">{t('program.noSlots')}</p>}
+        <ol className="flex flex-col gap-3">
+          {session.entries.map((entry) => {
+            const exercise = byId.get(entry.exerciseId);
+            const profileId = resolveProfileId({
+              exerciseDefault: exercise?.defaultEquipmentProfileId,
+              traineeOverride: traineeOverrideFor(trainee, entry.exerciseId),
+              slotOverride: entry.equipmentProfileId,
+            });
+            return (
+              <EntryCard
+                key={entry.id}
+                entry={entry}
+                label={labels.get(entry.id) ?? ''}
+                exercise={exercise}
+                original={entry.substitutedFrom ? byId.get(entry.substitutedFrom) : undefined}
+                profile={profiles.find((p) => p.id === profileId) ?? null}
+                defaultUnit={settings.displayUnit}
+                plannedSets={entry.slotId ? plannedSlotSets.get(entry.slotId) : undefined}
+                last={lastPerformance(history, trainee.id, entry.exerciseId, {
+                  before: session.date,
+                  excludeSessionId: session.id,
+                })}
+                next={next}
+                focusedSetId={focusedSetId}
+                prs={prs}
+                onFocusSet={setFocusedSetId}
+                onSetChange={(setId, fn) => update((s) => updateSet(s, entry.id, setId, fn))}
+                onToggle={(set) => toggle(entry.id, set)}
+                onAddSet={() => update((s) => addSet(s, entry.id))}
+                menu={[
+                  { label: t('slot.replace'), onSelect: () => setPicking(entry.id) },
+                  {
+                    label: t('slot.remove'),
+                    danger: true,
+                    onSelect: () => update((s) => removeEntry(s, entry.id)),
+                  },
+                ]}
+              />
+            );
+          })}
+        </ol>
+
+        <Button onClick={() => setPicking('add')}>＋ {t('program.addExercise')}</Button>
+
+        <label className="flex flex-col gap-1 text-sm text-slate-300">
+          {t('session.note')}
+          <TextArea
+            value={session.note}
+            onChange={(e) => update((s) => ({ ...s, note: e.target.value }))}
           />
         </label>
-        <fieldset className="flex gap-3 text-sm">
-          <legend className="sr-only">{t('session.alerts')}</legend>
-          <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-5 accent-sky-400"
-              checked={alert.vibrate}
-              onChange={(e) => void saveAlert({ vibrate: e.target.checked })}
-            />
-            {t('session.vibrate')}
-          </label>
-          <label className="flex min-h-11 items-center gap-2">
-            <input
-              type="checkbox"
-              className="size-5 accent-sky-400"
-              checked={alert.sound}
-              onChange={(e) => void saveAlert({ sound: e.target.checked })}
-            />
-            {t('session.sound')}
-          </label>
-        </fieldset>
+
+        {active && (
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button onClick={() => setConfirm('skip')}>{t('session.skip')}</Button>
+            <Button variant="primary" onClick={() => setConfirm('finish')}>
+              {t('session.finish')}
+            </Button>
+          </div>
+        )}
       </div>
-
-      {session.entries.length === 0 && <p className="text-slate-400">{t('program.noSlots')}</p>}
-      <ol className="flex flex-col gap-3">
-        {session.entries.map((entry) => {
-          const exercise = byId.get(entry.exerciseId);
-          const profileId = resolveProfileId({
-            exerciseDefault: exercise?.defaultEquipmentProfileId,
-            traineeOverride: traineeOverrideFor(trainee, entry.exerciseId),
-            slotOverride: entry.equipmentProfileId,
-          });
-          return (
-            <EntryCard
-              key={entry.id}
-              entry={entry}
-              label={labels.get(entry.id) ?? ''}
-              exercise={exercise}
-              original={entry.substitutedFrom ? byId.get(entry.substitutedFrom) : undefined}
-              profile={profiles.find((p) => p.id === profileId) ?? null}
-              defaultUnit={settings.displayUnit}
-              last={lastPerformance(history, trainee.id, entry.exerciseId, {
-                before: session.date,
-                excludeSessionId: session.id,
-              })}
-              next={next}
-              prs={prs}
-              e1rms={e1rms}
-              onSetChange={(setId, fn) => update((s) => updateSet(s, entry.id, setId, fn))}
-              onToggle={(set) => toggle(entry.id, set)}
-              onRemoveSet={(setId) => update((s) => removeSet(s, entry.id, setId))}
-              onAddSet={() => update((s) => addSet(s, entry.id))}
-              menu={[
-                { label: t('slot.replace'), onSelect: () => setPicking(entry.id) },
-                {
-                  label: t('slot.remove'),
-                  danger: true,
-                  onSelect: () => update((s) => removeEntry(s, entry.id)),
-                },
-              ]}
-            />
-          );
-        })}
-      </ol>
-      <Button onClick={() => setPicking('add')}>＋ {t('program.addExercise')}</Button>
-
-      <label className="flex flex-col gap-1 text-sm text-slate-300">
-        {t('session.note')}
-        <TextArea
-          value={session.note}
-          onChange={(e) => update((s) => ({ ...s, note: e.target.value }))}
-        />
-      </label>
-
-      {active && (
-        <div className="flex flex-wrap justify-end gap-2">
-          <Button onClick={() => setConfirm('skip')}>{t('session.skip')}</Button>
-          <Button variant="primary" onClick={() => setConfirm('finish')}>
-            {t('session.finish')}
-          </Button>
-        </div>
-      )}
 
       {timer.remaining !== null && (
         <div
           role="timer"
           aria-live="off"
           aria-label={t('session.rest')}
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-slate-700 bg-slate-900/95 px-4 py-3 backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-slate-700 bg-slate-900/95 px-3 py-2 backdrop-blur"
         >
-          <span className="text-sm text-slate-300">{t('session.rest')}</span>
-          <span className="text-3xl font-bold tabular-nums">{formatClock(timer.remaining)}</span>
-          <span className="ml-auto" />
-          <Button onClick={() => timer.add(15)}>+15 s</Button>
-          <Button onClick={timer.skip}>{t('session.skipRest')}</Button>
+          <button
+            type="button"
+            onClick={openRestSheet}
+            className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center rounded-lg px-2 py-1 text-left hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
+            <span className="w-full truncate text-xs text-sky-200">
+              {nextSetNumber
+                ? t('session.restingNext', { n: nextSetNumber })
+                : t('session.restingTap')}
+            </span>
+            <span className="text-2xl leading-tight font-bold text-slate-100 tabular-nums">
+              {formatClock(timer.remaining)}
+            </span>
+          </button>
+          <Button onClick={() => timer.add(15)} className="shrink-0">
+            {t('session.add15s')}
+          </Button>
+          <Button onClick={timer.skip} className="shrink-0">
+            {t('session.skipRest')}
+          </Button>
         </div>
       )}
+
+      <Dialog open={menuOpen} onOpenChange={setMenuOpen} title={t('session.menuSettings')}>
+        <div className="flex flex-col gap-4">
+          <Field
+            label={t('session.bodyweightMenu', {
+              unit: bodyweight?.unit ?? settings.displayUnit,
+            })}
+          >
+            {(id) => (
+              <NumberInput
+                id={id}
+                decimal
+                value={bodyweight?.value ?? null}
+                onValueChange={(v) =>
+                  update((s) => ({
+                    ...s,
+                    bodyweight:
+                      v !== null && v > 0
+                        ? { value: v, unit: s.bodyweight?.unit ?? settings.displayUnit }
+                        : null,
+                  }))
+                }
+              />
+            )}
+          </Field>
+          <fieldset className="flex flex-col gap-2 text-sm">
+            <legend className="mb-1 text-xs text-slate-400">{t('session.alerts')}</legend>
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-5 accent-sky-400"
+                checked={alert.vibrate}
+                onChange={(e) => void saveAlert({ vibrate: e.target.checked })}
+              />
+              {t('session.vibrate')}
+            </label>
+            <label className="flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                className="size-5 accent-sky-400"
+                checked={alert.sound}
+                onChange={(e) => void saveAlert({ sound: e.target.checked })}
+              />
+              {t('session.sound')}
+            </label>
+          </fieldset>
+          <div className="flex justify-end">
+            <Button variant="primary" onClick={() => setMenuOpen(false)}>
+              {t('common.close')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={restSheetOpen}
+        onOpenChange={setRestSheetOpen}
+        title={t('session.restAdjustTitle')}
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-xs text-slate-300">{t('session.restAdjustHint')}</p>
+          <div className="grid grid-cols-4 gap-2">
+            {REST_PRESETS.map((sec) => (
+              <Button
+                key={sec}
+                variant={restDraftSec === sec ? 'primary' : 'secondary'}
+                onClick={() => setRestDraftSec(sec)}
+              >
+                {sec}s
+              </Button>
+            ))}
+          </div>
+          <div className="flex items-center justify-center gap-3">
+            <Button onClick={() => setRestDraftSec((s) => Math.max(15, s - 15))}>−15s</Button>
+            <span className="min-w-20 text-center text-xl font-bold tabular-nums">
+              {formatClock(restDraftSec)}
+            </span>
+            <Button onClick={() => setRestDraftSec((s) => s + 15)}>+15s</Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant={restScope === 'entry' ? 'primary' : 'secondary'}
+              aria-pressed={restScope === 'entry'}
+              onClick={() => setRestScope('entry')}
+            >
+              {t('session.restScopeEntry')}
+            </Button>
+            <Button
+              variant={restScope === 'session' ? 'primary' : 'secondary'}
+              aria-pressed={restScope === 'session'}
+              onClick={() => setRestScope('session')}
+            >
+              {t('session.restScopeSession')}
+            </Button>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button onClick={() => setRestSheetOpen(false)}>{t('common.cancel')}</Button>
+            <Button variant="primary" onClick={applyRestSheet}>
+              {t('session.restApply')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
 
       {picking !== null && (
         <ExercisePicker

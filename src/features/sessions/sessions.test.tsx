@@ -27,6 +27,7 @@ async function seeded() {
             ...s.target,
             reps: { min: 5, max: 5 },
             load: { value: 60, unit: 'kg' as const },
+            rpe: 8,
             restSec: 120,
           },
         })),
@@ -44,11 +45,12 @@ async function startFromTraineePage(repo: Awaited<ReturnType<typeof seeded>>['re
 }
 
 describe('sessions', () => {
-  it('starts from the trainee page and rests only after the last superset exercise', async () => {
+  it('starts from the trainee page, updates live volume, and rests only after the last superset exercise', async () => {
     const { repo, trainee, program } = await seeded();
     const dialog = await startFromTraineePage(repo, trainee.id);
     fireEvent.click(within(dialog).getByRole('button', { name: '開始訓練' }));
     expect(await screen.findByRole('heading', { name: '槓鈴背蹲舉' })).toBeInTheDocument();
+    expect(screen.getByText(/總訓練量 0 kg/)).toBeInTheDocument();
 
     const [first, second] = screen.getAllByRole('button', { name: '完成這組' });
     fireEvent.click(first!);
@@ -56,10 +58,12 @@ describe('sessions', () => {
       'aria-pressed',
       'true',
     );
+    expect(screen.getByText(/總訓練量 300 kg/)).toBeInTheDocument();
     expect(screen.queryByRole('timer')).not.toBeInTheDocument();
 
     fireEvent.click(second!);
     expect(await screen.findByRole('timer')).toHaveTextContent('2:00');
+    expect(screen.getByText(/總訓練量 600 kg/)).toBeInTheDocument();
 
     await waitFor(async () => {
       const [session] = await repo.list('sessions');
@@ -79,6 +83,44 @@ describe('sessions', () => {
     await waitFor(() => expect(screen.queryByRole('timer')).not.toBeInTheDocument());
   });
 
+  it('shows focused-row tweak bar, toggles RPE help, and adjusts in-session rest without modifying program', async () => {
+    const { repo, trainee, program } = await seeded();
+    const dialog = await startFromTraineePage(repo, trainee.id);
+    fireEvent.click(within(dialog).getByRole('button', { name: '開始訓練' }));
+    await screen.findByRole('heading', { name: '槓鈴背蹲舉' });
+
+    // Tweak bar is hidden until a row is focused
+    expect(screen.queryByRole('button', { name: '增加重量' })).not.toBeInTheDocument();
+    const firstWeight = screen.getAllByLabelText('重量（kg）')[0]!;
+    fireEvent.focus(firstWeight);
+    expect(screen.getByRole('button', { name: '增加重量' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '增加次數' })).toBeInTheDocument();
+
+    // Click RPE help trigger
+    fireEvent.click(screen.getAllByRole('button', { name: 'RPE 說明' })[0]!);
+    expect(screen.getByText(/RPE ≈ 10 − RIR/)).toBeInTheDocument();
+
+    // Complete superset so rest timer starts, then open rest adjust sheet
+    const [first, second] = screen.getAllByRole('button', { name: '完成這組' });
+    fireEvent.click(first!);
+    fireEvent.click(second!);
+    const timer = await screen.findByRole('timer');
+    fireEvent.click(within(timer).getByRole('button', { name: /休息中/ }));
+
+    const sheet = await screen.findByRole('dialog', { name: '調整這次訓練的休息時間' });
+    expect(within(sheet).getByText('只影響這次訓練，不會改到課表。')).toBeInTheDocument();
+    fireEvent.click(within(sheet).getByRole('button', { name: '180s' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: '今天所有動作' }));
+    fireEvent.click(within(sheet).getByRole('button', { name: '套用' }));
+
+    await waitFor(async () => {
+      const [session] = await repo.list('sessions');
+      expect(session!.restSecOverride).toBe(180);
+      const savedProgram = await repo.get('programs', program.id);
+      expect(savedProgram!.weeks[0]!.days[0]!.slots[0]!.sets[0]!.target.restSec).toBe(120);
+    });
+  });
+
   it('backfills a past date', async () => {
     const { repo, trainee } = await seeded();
     const dialog = await startFromTraineePage(repo, trainee.id);
@@ -92,11 +134,14 @@ describe('sessions', () => {
     expect(session!.date).toBe('2026-01-05');
   });
 
-  it('saves the rest alert switches to settings', async () => {
+  it('saves the rest alert switches from the session settings menu', async () => {
     const { repo, trainee } = await seeded();
     const dialog = await startFromTraineePage(repo, trainee.id);
     fireEvent.click(within(dialog).getByRole('button', { name: '開始訓練' }));
-    fireEvent.click(await screen.findByRole('checkbox', { name: '震動' }));
+    await screen.findByRole('heading', { name: '槓鈴背蹲舉' });
+    fireEvent.click(screen.getByRole('button', { name: '訓練設定' }));
+    const settingsDialog = await screen.findByRole('dialog', { name: '訓練設定' });
+    fireEvent.click(within(settingsDialog).getByRole('checkbox', { name: '震動' }));
     await waitFor(async () =>
       expect((await repo.getSettings())?.restAlert).toEqual({ vibrate: false, sound: true }),
     );

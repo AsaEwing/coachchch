@@ -4,6 +4,10 @@ import { describe, expect, it } from 'vitest';
 import { isUuidV7 } from './ids';
 import {
   addDay,
+  applyBulkRest,
+  applySlotIntensity,
+  applySlotLoadMode,
+  applySlotRest,
   formatRepsRange,
   parseRepsRange,
   addWeek,
@@ -203,5 +207,91 @@ describe('reps range', () => {
     expect(formatRepsRange({ min: 5, max: 5 })).toBe('5');
     expect(formatRepsRange({ min: 8, max: 12 })).toBe('8-12');
     expect(formatRepsRange(null)).toBe('');
+  });
+});
+
+describe('slot defaults and bulk rest', () => {
+  it('applies intensity, load mode, and rest across all sets of a slot', () => {
+    const slot = {
+      ...newSlot(1, 'bb_back_squat'),
+      sets: [newSet(1, 'warmup'), newSet(2, 'working')],
+    };
+
+    const withRpe = applySlotIntensity(slot, 'rpe');
+    expect(withRpe.sets[0]!.target.rpe).toBeNull();
+    expect(withRpe.sets[1]!.target.rpe).toBe(8);
+    expect(applySlotIntensity(withRpe, 'rpe').sets[1]!.target.rpe).toBe(8);
+
+    const withRir = applySlotIntensity(withRpe, 'rir');
+    expect(withRir.sets[0]!.target.rir).toBeNull();
+    expect(withRir.sets[1]!.target).toMatchObject({ rpe: null, rir: 2 });
+    expect(applySlotIntensity(withRir, 'rir').sets[1]!.target.rir).toBe(2);
+
+    const clearedInt = applySlotIntensity(withRir, 'none');
+    expect(clearedInt.sets[1]!.target).toMatchObject({ rpe: null, rir: null });
+
+    const withPct = applySlotLoadMode(slot, 'pct');
+    expect(withPct.sets[0]!.target.pct1RM).toBeNull();
+    expect(withPct.sets[1]!.target.pct1RM).toBe(75);
+    expect(applySlotLoadMode(withPct, 'pct').sets[1]!.target.pct1RM).toBe(75);
+
+    const withKgLoad = {
+      ...withPct,
+      sets: withPct.sets.map((s) => ({
+        ...s,
+        target: { ...s.target, load: { value: 60, unit: 'kg' as const } },
+      })),
+    };
+    const switchedLb = applySlotLoadMode(withKgLoad, 'lb');
+    expect(switchedLb.sets[1]!.target).toMatchObject({
+      pct1RM: null,
+      load: { value: 60, unit: 'lb' },
+    });
+    expect(applySlotLoadMode(slot, 'kg').sets[1]!.target.load).toBeNull();
+    expect(applySlotLoadMode(switchedLb, 'none').sets[1]!.target).toMatchObject({
+      load: null,
+      pct1RM: null,
+    });
+
+    expect(applySlotRest(slot, 120).sets.every((s) => s.target.restSec === 120)).toBe(true);
+    expect(applySlotRest(slot, null).sets.every((s) => s.target.restSec === null)).toBe(true);
+  });
+
+  it('applies bulk rest to a single day or the entire program with optional isolation override', () => {
+    let p = createProgram({ name: 'P', weeks: 2, daysPerWeek: 2, traineeId: 't1' });
+    const d1 = p.weeks[0]!.days[0]!.id;
+    const d2 = p.weeks[0]!.days[1]!.id;
+    const w2d1 = p.weeks[1]!.days[0]!.id;
+    p = updateDay(p, d1, (d) => ({
+      ...d,
+      slots: [newSlot(1, 'bb_back_squat'), newSlot(2, 'db_lateral_raise')],
+    }));
+    p = updateDay(p, d2, (d) => ({ ...d, slots: [newSlot(1, 'bb_bench_press')] }));
+    p = updateDay(p, w2d1, (d) => ({ ...d, slots: [newSlot(1, 'bb_deadlift')] }));
+
+    const isIsolation = (id: string) => id === 'db_lateral_raise';
+
+    const dayOnly = applyBulkRest(p, {
+      restSec: 120,
+      scope: 'day',
+      dayId: d1,
+      isolationRestSec: 60,
+      isIsolation,
+    });
+    expect(dayOnly.weeks[0]!.days[0]!.slots[0]!.sets[0]!.target.restSec).toBe(120);
+    expect(dayOnly.weeks[0]!.days[0]!.slots[1]!.sets[0]!.target.restSec).toBe(60);
+    expect(dayOnly.weeks[0]!.days[1]!.slots[0]!.sets[0]!.target.restSec).toBeNull();
+    expect(dayOnly.weeks[1]!.days[0]!.slots[0]!.sets[0]!.target.restSec).toBeNull();
+
+    const wholeProgram = applyBulkRest(p, {
+      restSec: 180,
+      scope: 'program',
+      isolationRestSec: null,
+      isIsolation,
+    });
+    expect(wholeProgram.weeks[0]!.days[0]!.slots[0]!.sets[0]!.target.restSec).toBe(180);
+    expect(wholeProgram.weeks[0]!.days[0]!.slots[1]!.sets[0]!.target.restSec).toBe(180);
+    expect(wholeProgram.weeks[0]!.days[1]!.slots[0]!.sets[0]!.target.restSec).toBe(180);
+    expect(wholeProgram.weeks[1]!.days[0]!.slots[0]!.sets[0]!.target.restSec).toBe(180);
   });
 });

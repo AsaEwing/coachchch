@@ -7,6 +7,7 @@ import { Link, useLocation } from 'wouter';
 import {
   addDay,
   addWeek,
+  applyBulkRest,
   copyDay,
   copyProgram,
   copyWeek,
@@ -23,9 +24,12 @@ import { ConfirmDialog, Dialog } from '../../ui/Dialog';
 import { Field, Select, TextInput } from '../../ui/Field';
 import { Menu } from '../../ui/Menu';
 import { useEquipmentProfiles, useRepo, useStoredSettings } from '../app/repo';
+import { useLibrary } from '../exercises/library';
 import { todayLocal } from '../trainees/draft';
 import { DayEditor } from './DayEditor';
 import { CopyProgramDialog } from './NewProgramDialog';
+
+const BULK_REST_PRESETS = [60, 90, 120, 180] as const;
 
 export function ProgramEditor({ programId }: { programId: string }) {
   const { t } = useI18n();
@@ -52,12 +56,16 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
   const repo = useRepo();
   const [, navigate] = useLocation();
   const profiles = useEquipmentProfiles();
+  const { byId } = useLibrary();
   const [program, setProgram] = useState<Program>(initial);
   const [weekId, setWeekId] = useState(initial.weeks[0]?.id ?? '');
   const [dayId, setDayId] = useState(initial.weeks[0]?.days[0]?.id ?? '');
   const [notice, setNotice] = useState('');
-  const [dialog, setDialog] = useState<null | 'copyTo' | 'delete' | 'copyDay'>(null);
+  const [dialog, setDialog] = useState<null | 'copyTo' | 'delete' | 'copyDay' | 'bulkRest'>(null);
   const [copyDayTarget, setCopyDayTarget] = useState('');
+  const [bulkRestSec, setBulkRestSec] = useState(90);
+  const [bulkRestScope, setBulkRestScope] = useState<'day' | 'program'>('day');
+  const [bulkRestIso, setBulkRestIso] = useState(true);
   const [exportFormat, setExportFormat] = useState<ExportFormat | null>(null);
 
   const trainee = useLiveQuery(
@@ -167,7 +175,7 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
 
       <div className="flex flex-col gap-2">
         <div className="flex items-center gap-1 overflow-x-auto pb-1">
-          <div role="tablist" aria-label={t('program.weeks')} className="flex gap-1">
+          <div role="tablist" aria-label={t('program.weeks')} className="flex shrink-0 gap-1">
             {program.weeks.map((w) => (
               <button
                 key={w.id}
@@ -183,6 +191,7 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
           </div>
           <Button
             variant="ghost"
+            className="shrink-0"
             aria-label={t('program.addWeek')}
             onClick={() => {
               const next = update((p) => addWeek(p));
@@ -229,7 +238,11 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
       {week && (
         <div className="flex flex-col gap-3">
           <div className="flex items-center gap-1 overflow-x-auto pb-1">
-            <div role="tablist" aria-label={t('program.daysPerWeek')} className="flex gap-1">
+            <div
+              role="tablist"
+              aria-label={t('program.daysPerWeek')}
+              className="flex shrink-0 gap-1"
+            >
               {week.days.map((d) => (
                 <button
                   key={d.id}
@@ -245,6 +258,7 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
             </div>
             <Button
               variant="ghost"
+              className="shrink-0"
               aria-label={t('program.addDay')}
               onClick={() => {
                 const next = update((p) => addDay(p, week.id));
@@ -252,6 +266,18 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
               }}
             >
               ＋
+            </Button>
+            <Button
+              variant="secondary"
+              className="ml-auto shrink-0"
+              onClick={() => {
+                setBulkRestSec(90);
+                setBulkRestScope('day');
+                setBulkRestIso(true);
+                setDialog('bulkRest');
+              }}
+            >
+              {t('program.bulkRest')}
             </Button>
           </div>
           {day && (
@@ -342,6 +368,78 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
             >
               {t('common.copy')}
             </Button>
+          </div>
+        </Dialog>
+      )}
+      {dialog === 'bulkRest' && day && (
+        <Dialog
+          open
+          onOpenChange={(open) => !open && setDialog(null)}
+          title={t('program.bulkRestTitle')}
+        >
+          <div className="flex flex-col gap-4">
+            <div className="grid grid-cols-4 gap-2">
+              {BULK_REST_PRESETS.map((sec) => (
+                <Button
+                  key={sec}
+                  variant={bulkRestSec === sec ? 'primary' : 'secondary'}
+                  aria-pressed={bulkRestSec === sec}
+                  onClick={() => setBulkRestSec(sec)}
+                >
+                  {sec}s
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                variant={bulkRestScope === 'day' ? 'primary' : 'secondary'}
+                aria-pressed={bulkRestScope === 'day'}
+                onClick={() => setBulkRestScope('day')}
+              >
+                {t('program.bulkRestScopeDay')}
+              </Button>
+              <Button
+                variant={bulkRestScope === 'program' ? 'primary' : 'secondary'}
+                aria-pressed={bulkRestScope === 'program'}
+                onClick={() => setBulkRestScope('program')}
+              >
+                {t('program.bulkRestScopeProgram')}
+              </Button>
+            </div>
+            <label className="flex min-h-11 items-center gap-3 text-sm text-slate-200">
+              <input
+                type="checkbox"
+                className="size-5 accent-sky-400"
+                checked={bulkRestIso}
+                onChange={(e) => setBulkRestIso(e.target.checked)}
+              />
+              {t('program.bulkRestIso')}
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button onClick={() => setDialog(null)}>{t('common.cancel')}</Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  update((p) =>
+                    applyBulkRest(p, {
+                      restSec: bulkRestSec,
+                      scope: bulkRestScope,
+                      dayId: day.id,
+                      isolationRestSec: bulkRestIso ? 60 : null,
+                      isIsolation: (exId) => byId.get(exId)?.mechanic === 'isolation',
+                    }),
+                  );
+                  setDialog(null);
+                }}
+              >
+                {t('program.bulkRestApply', {
+                  scope:
+                    bulkRestScope === 'day'
+                      ? t('program.bulkRestScopeDay')
+                      : t('program.bulkRestScopeProgram'),
+                })}
+              </Button>
+            </div>
           </div>
         </Dialog>
       )}

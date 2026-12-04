@@ -20,6 +20,7 @@
   "level": "intermediate",
   "category": "strength",
   "loadType": "bw_plus",
+  "bodyweightFactor": 0.95,
   "defaultEquipmentProfileId": null,
   "unilateral": false,
   "instructions": {

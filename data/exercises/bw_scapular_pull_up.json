@@ -18,6 +18,7 @@
   "level": "beginner",
   "category": "strength",
   "loadType": "bodyweight",
+  "bodyweightFactor": 1,
   "defaultEquipmentProfileId": null,
   "unilateral": false,
   "instructions": {

@@ -77,7 +77,7 @@ export function makeSession(
 export function makeProject(over: Partial<ProjectFile> = {}): ProjectFile {
   return {
     format: 'coachchch',
-    schemaVersion: 1,
+    schemaVersion: 2,
     appVersion: '0.1.0',
     scope: 'project',
     exportedAt: T0,

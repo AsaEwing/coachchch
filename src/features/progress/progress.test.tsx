@@ -122,10 +122,9 @@ describe('progress', () => {
     expect(screen.getByRole('rowheader', { name: '50%' }).nextSibling).toHaveTextContent('58.3 kg');
   });
 
-  it('shows each completed set’s e1RM while logging', async () => {
+  it('shows live total volume for completed sets while logging', async () => {
     const { repo, first } = await seeded();
     renderWithApp(<App />, { repo, path: `/sessions/${first.id}` });
-    expect(await screen.findByText('e1RM 116.7 kg')).toBeInTheDocument();
-    expect(screen.getByText('e1RM 113.3 kg')).toBeInTheDocument();
+    expect(await screen.findByText(/總訓練量 900 kg/)).toBeInTheDocument();
   });
 });

@@ -94,7 +94,7 @@ describe('exportProject', () => {
     await repo.saveSettings({ ...(await repo.getSettings()), ownerName: '測試教練', mode: 'solo' });
     const p = await exportProject(repo, OPTS, NOW);
     expect(p).toMatchObject({
-      $schema: 'https://coachchch.hui.art/schema/coachchch.v1.schema.json',
+      $schema: 'https://coachchch.hui.art/schema/coachchch.v2.schema.json',
       scope: 'project',
       exportedAt: '2026-12-04T13:30:00.000Z',
       exportedBy: { mode: 'solo', name: '測試教練' },
@@ -198,7 +198,7 @@ describe('readProjectFile', () => {
       issues: [],
     });
     expect(await readProjectFile('{"format":"other"}')).toMatchObject({ error: 'unknown_format' });
-    expect(await readProjectFile('{"format":"coachchch","schemaVersion":2}')).toMatchObject({
+    expect(await readProjectFile('{"format":"coachchch","schemaVersion":3}')).toMatchObject({
       error: 'newer_version',
     });
     const bad = await readProjectFile(

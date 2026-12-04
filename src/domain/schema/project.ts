@@ -9,8 +9,8 @@ import { Session } from './session';
 import { Settings } from './settings';
 import { Trainee } from './trainee';
 
-export const CURRENT_SCHEMA_VERSION = 1;
-export const SCHEMA_URL = 'https://coachchch.hui.art/schema/coachchch.v1.schema.json';
+export const CURRENT_SCHEMA_VERSION = 2;
+export const SCHEMA_URL = 'https://coachchch.hui.art/schema/coachchch.v2.schema.json';
 
 export const ProjectFile = z.object({
   $schema: z.string().optional(),

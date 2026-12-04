@@ -69,8 +69,8 @@ test('coach builds a program and it survives a reload', async ({ page }) => {
     .click();
   await expect(page.getByRole('heading', { name: '槓鈴背蹲舉' })).toBeVisible();
   await page.getByLabel('次數').fill('5');
-  await page.getByRole('button', { name: '＋ 加一組' }).click();
-  await expect(page.getByText('第 2 組')).toBeVisible();
+  await page.getByRole('button', { name: '＋ 新增一組（複製上一組）' }).click();
+  await expect(page.getByRole('button', { name: '第 2 組個別設定' })).toBeVisible();
   expect(await noHorizontalOverflow(page)).toBe(true);
 
   // Edits are saved asynchronously; wait until IndexedDB has both sets before reloading.
@@ -78,7 +78,7 @@ test('coach builds a program and it survives a reload', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('heading', { name: '槓鈴背蹲舉' })).toBeVisible();
   await expect(page.getByLabel('次數').first()).toHaveValue('5');
-  await expect(page.getByText('第 2 組')).toBeVisible();
+  await expect(page.getByRole('button', { name: '第 2 組個別設定' })).toBeVisible();
 });
 
 test('solo mode goes straight to your own page', async ({ page }) => {

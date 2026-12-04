@@ -25,7 +25,25 @@ describe('migrate', () => {
   });
 
   it('rejects newer versions', () => {
-    expect(() => migrate({ format: 'coachchch', schemaVersion: 2 })).toThrow(NewerVersionError);
+    expect(() => migrate({ format: 'coachchch', schemaVersion: 3 })).toThrow(NewerVersionError);
+  });
+
+  it('migrates v1 project files to v2 and updates $schema when v1 URL is present', () => {
+    const v1 = {
+      ...makeProject(),
+      $schema: 'https://coachchch.hui.art/schema/coachchch.v1.schema.json',
+      schemaVersion: 1,
+    };
+    const migrated = parseProjectFile(v1);
+    expect(migrated.ok).toBe(true);
+    if (migrated.ok) {
+      expect(migrated.data.schemaVersion).toBe(2);
+      expect(migrated.data.$schema).toBe(
+        'https://coachchch.hui.art/schema/coachchch.v2.schema.json',
+      );
+    }
+    const v1NoSchema = parseProjectFile({ ...makeProject(), schemaVersion: 1 });
+    expect(v1NoSchema.ok).toBe(true);
   });
 
   it('runs migrations step by step', () => {

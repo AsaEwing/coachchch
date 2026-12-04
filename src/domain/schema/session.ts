@@ -19,6 +19,7 @@ const Performance = z.object({
   reps: z.number().int().min(0).nullable(),
   load: Weight.nullable(),
   rpe: Rpe.nullable(),
+  rir: z.number().int().min(0).nullable().optional(),
   durationSec: DurationSec.nullable().optional(),
   distance: Distance.nullable().optional(),
 });
@@ -43,6 +44,7 @@ export const SessionEntry = z.object({
   substitutedFrom: ExerciseId.nullable(),
   supersetGroup: z.string().min(1).nullable(),
   equipmentProfileId: EquipmentProfileId.nullable(),
+  restSecOverride: z.number().int().min(0).nullable().optional(),
   sets: z.array(LoggedSet),
 });
 export type SessionEntry = z.infer<typeof SessionEntry>;
@@ -57,6 +59,7 @@ export const Session = EntityBase.extend({
   endedAt: IsoDateTime.nullable(),
   status: z.enum(['planned', 'in_progress', 'completed', 'skipped']),
   bodyweight: Weight.nullable(),
+  restSecOverride: z.number().int().min(0).nullable().optional(),
   note: z.string(),
   entries: z.array(SessionEntry),
 });

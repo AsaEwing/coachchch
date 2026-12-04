@@ -52,8 +52,8 @@ test('logs a session from a program, resumes after reload and advances progress'
     .getByRole('button', { name: /槓鈴背蹲舉/ })
     .click();
   await page.getByLabel('次數').fill('5');
-  await page.getByRole('button', { name: '＋ 加一組' }).click();
-  await expect(page.getByText('第 2 組')).toBeVisible();
+  await page.getByRole('button', { name: '＋ 新增一組（複製上一組）' }).click();
+  await expect(page.getByRole('button', { name: '第 2 組個別設定' })).toBeVisible();
 
   await page.goBack();
   await page.getByRole('button', { name: /開始今天的訓練（W1D1）/ }).click();

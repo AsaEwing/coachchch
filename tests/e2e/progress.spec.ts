@@ -24,7 +24,7 @@ async function logSquat(page: Page, load: string) {
   await page.getByLabel('重量（kg）', { exact: true }).fill(load);
   await page.getByLabel('次數', { exact: true }).fill('5');
   await page.getByRole('button', { name: '完成這組' }).click();
-  await expect(page.getByText(/^e1RM /)).toBeVisible();
+  await expect(page.getByRole('button', { name: '取消完成' })).toBeVisible();
   await page.getByRole('button', { name: '結束訓練' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: '結束訓練' }).click();
   await expect(page.getByRole('region', { name: '訓練歷史' })).toBeVisible();

@@ -168,13 +168,14 @@ export function resolveTargetLoad(
   return { value: Math.round(fromKg((oneRm.kg * target.pct1RM) / 100, unit) * 2) / 2, unit };
 }
 
-/** Planned target → the snapshot stored on the logged set; RIR becomes RPE (RPE = 10 − RIR). */
+/** Planned target → the snapshot stored on the logged set (schema v2 preserves RIR directly). */
 export function targetSnapshot(planned: PlannedSet, load: Weight | null): Performance {
   const t = planned.target;
   return {
     reps: t.reps ? t.reps.min : null,
     load,
-    rpe: t.rpe ?? (t.rir !== null ? Math.max(1, 10 - t.rir) : null),
+    rpe: t.rpe,
+    ...(t.rir !== null ? { rir: t.rir } : {}),
     ...(t.durationSec != null ? { durationSec: t.durationSec } : {}),
     ...(t.distance ? { distance: t.distance } : {}),
   };
@@ -253,14 +254,31 @@ export function updateSet<S extends SessionDraft>(
   }));
 }
 
-/** One tap: mark the set done (§5.4 LG-3). */
+/**
+ * One tap: mark the set done (§5.4 LG-3).
+ * If the completed set has a load and the immediately following set has none, carry it forward.
+ */
 export function completeSet<S extends SessionDraft>(
   session: S,
   entryId: string,
   setId: string,
   now: string,
 ): S {
-  return updateSet(session, entryId, setId, (s) => ({ ...s, completed: true, completedAt: now }));
+  return updateEntry(session, entryId, (entry) => {
+    const idx = entry.sets.findIndex((s) => s.id === setId);
+    if (idx === -1) return entry;
+    const completedLoad = entry.sets[idx]!.actual.load;
+    return {
+      ...entry,
+      sets: entry.sets.map((s, i) => {
+        if (i === idx) return { ...s, completed: true, completedAt: now };
+        if (i === idx + 1 && completedLoad && s.actual.load === null) {
+          return { ...s, actual: { ...s.actual, load: { ...completedLoad } } };
+        }
+        return s;
+      }),
+    };
+  });
 }
 
 export function uncompleteSet<S extends SessionDraft>(
@@ -384,6 +402,74 @@ export function afterSet(
     if (next) return { restSec, next };
   }
   return { restSec, next: null };
+}
+
+/** Increment displayed on the quick-adjust buttons (§7.4), falling back to 2.5 kg / 5 lb. */
+export function loadStepSize(unit: WeightUnit, profile: EquipmentProfile | null): number {
+  if (profile && profile.unit === unit) {
+    if (profile.mode === 'step') return profile.step;
+    if (profile.mode === 'list' && profile.list.length >= 2) {
+      const sorted = [...profile.list].sort((a, b) => a - b);
+      let best = Infinity;
+      for (let i = 1; i < sorted.length; i++) {
+        const diff = Math.round((sorted[i]! - sorted[i - 1]!) * 1e6) / 1e6;
+        if (diff > 0 && diff < best) best = diff;
+      }
+      if (Number.isFinite(best)) return best;
+    }
+    if (profile.mode === 'plates' && profile.plates.length > 0) {
+      const smallest = Math.min(...profile.plates.map((p) => p.weight));
+      return Math.round(smallest * 2 * 1e6) / 1e6;
+    }
+  }
+  return unit === 'kg' ? 2.5 : 5;
+}
+
+/** Apply an in-session rest override to either one exercise entry or the whole session (never modifies the program). */
+export function applySessionRestOverride<S extends SessionDraft>(
+  session: S,
+  args: { restSec: number; scope: 'entry' | 'session'; entryId: string },
+): S {
+  const restSec = Math.max(0, Math.round(args.restSec));
+  if (args.scope === 'entry') {
+    return updateEntry(session, args.entryId, (e) => ({ ...e, restSecOverride: restSec }));
+  }
+  return {
+    ...session,
+    restSecOverride: restSec,
+    entries: session.entries.map((e) => ({ ...e, restSecOverride: null })),
+  };
+}
+
+/** Resolve rest seconds for a set: entry override -> session override -> planned set rest -> default. */
+export function resolveSessionRestSec(args: {
+  session: Pick<SessionDraft, 'restSecOverride'>;
+  entry: Pick<SessionEntry, 'restSecOverride'>;
+  plannedRestSec: number | null;
+  defaultRestSec: number;
+}): number {
+  return (
+    args.entry.restSecOverride ??
+    args.session.restSecOverride ??
+    args.plannedRestSec ??
+    args.defaultRestSec
+  );
+}
+
+export type IntensityMode = 'none' | 'rpe' | 'rir';
+
+/** Determine whether an exercise entry tracks RPE, RIR, or neither. */
+export function entryIntensityMode(
+  entry: Pick<SessionEntry, 'sets'>,
+  plannedSets?: readonly PlannedSet[],
+): IntensityMode {
+  if (plannedSets) {
+    if (plannedSets.some((p) => p.target.rir !== null)) return 'rir';
+    if (plannedSets.some((p) => p.target.rpe !== null)) return 'rpe';
+  }
+  if (entry.sets.some((s) => s.target?.rir != null || s.actual.rir != null)) return 'rir';
+  if (entry.sets.some((s) => s.target?.rpe != null || s.actual.rpe != null)) return 'rpe';
+  return 'none';
 }
 
 /** The next weight the equipment can produce, up (+1) or down (−1) (§5.4 operating principle). */

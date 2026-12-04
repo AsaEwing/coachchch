@@ -9,6 +9,7 @@ import { LibraryExercise } from '../../domain/schema/library';
 export interface PickerExercise extends SearchableExercise {
   mechanic: Exercise['mechanic'];
   loadType: LoadType;
+  bodyweightFactor?: number;
   defaultEquipmentProfileId: string | null;
   unilateral: boolean;
   custom: boolean;
