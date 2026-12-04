@@ -35,6 +35,7 @@ export const PlannedTarget = z
     message: 'load and pct1RM are mutually exclusive',
     path: ['pct1RM'],
   });
+export type PlannedTarget = z.infer<typeof PlannedTarget>;
 
 export const PlannedSet = z.object({
   id: UuidV7,
@@ -42,6 +43,7 @@ export const PlannedSet = z.object({
   type: SetType,
   target: PlannedTarget,
 });
+export type PlannedSet = z.infer<typeof PlannedSet>;
 
 export const Slot = z.object({
   id: UuidV7,
@@ -60,6 +62,7 @@ export const ProgramDay = z.object({
   name: z.string(),
   slots: z.array(Slot),
 });
+export type ProgramDay = z.infer<typeof ProgramDay>;
 
 export const ProgramWeek = z.object({
   id: UuidV7,
@@ -67,6 +70,7 @@ export const ProgramWeek = z.object({
   note: z.string(),
   days: z.array(ProgramDay),
 });
+export type ProgramWeek = z.infer<typeof ProgramWeek>;
 
 export const Program = EntityBase.extend({
   traineeId: UuidV7.nullable(),

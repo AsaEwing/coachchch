@@ -2,4 +2,4 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 export { I18nProvider } from './I18nProvider';
 export { useI18n } from './context';
-export { detectLocale, translate, type Locale, type MessageKey } from './dictionary';
+export { detectLocale, translate, type Locale, type MessageKey, type Params } from './dictionary';

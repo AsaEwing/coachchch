@@ -88,6 +88,17 @@ describe('exerciseName', () => {
     expect(exerciseName(squat, 'zh-TW')).toBe('槓鈴背蹲舉');
     expect(exerciseName(squat, 'en')).toBe('Barbell Squat');
     expect(exerciseName(frontSquat, 'zh-TW')).toBe('Front Squat');
+    const zhOnly = { id: 'custom:x', name: { 'zh-TW': '自訂動作' } };
+    expect(exerciseName(zhOnly, 'en')).toBe('自訂動作');
+    expect(exerciseName({ id: 'custom:y', name: {} }, 'en')).toBe('custom:y');
+    const searchable = {
+      ...zhOnly,
+      tier: 'default' as const,
+      primaryMuscles: [],
+      secondaryMuscles: [],
+      equipment: [],
+    };
+    expect(searchExercises([searchable], '自訂')).toHaveLength(1);
   });
 });
 

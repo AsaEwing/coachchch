@@ -23,7 +23,13 @@ export function detectLocale(languages: readonly string[]): Locale {
   return DEFAULT_LOCALE;
 }
 
-/** Look up a message; missing keys fall back to zh-TW, then to the key itself. */
-export function translate(locale: Locale, key: MessageKey): string {
-  return dictionaries[locale][key] ?? dictionaries[DEFAULT_LOCALE][key] ?? key;
+export type Params = Record<string, string | number>;
+
+/** Look up a message and fill {placeholders}; missing keys fall back to zh-TW, then to the key. */
+export function translate(locale: Locale, key: MessageKey, params?: Params): string {
+  const text = dictionaries[locale][key] ?? dictionaries[DEFAULT_LOCALE][key] ?? key;
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in params ? String(params[name]) : match,
+  );
 }

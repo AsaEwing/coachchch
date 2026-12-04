@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import type { Equipment, LibraryExercise, LibraryTier, Muscle } from './schema/library';
+import type { LibraryTier } from './schema/library';
+
+/** Anything the picker can search: library exercises and custom exercises alike. */
+export interface SearchableExercise {
+  id: string;
+  tier: LibraryTier;
+  name: { 'zh-TW'?: string; en?: string };
+  primaryMuscles: readonly string[];
+  secondaryMuscles: readonly string[];
+  equipment: readonly string[];
+}
 
 export interface SearchFilters {
-  muscle?: Muscle;
-  equipment?: Equipment;
+  muscle?: string;
+  equipment?: string;
   tier?: LibraryTier;
 }
 
@@ -19,15 +29,15 @@ export function normalizeForSearch(text: string): string {
 /**
  * Search exercises by partial name in either language, plus optional muscle
  * (primary or secondary), equipment and tier filters. Default-tier results and
- * names that start with the query rank first; otherwise library order is kept.
+ * names that start with the query rank first; otherwise input order is kept.
  */
-export function searchExercises(
-  exercises: readonly LibraryExercise[],
+export function searchExercises<T extends SearchableExercise>(
+  exercises: readonly T[],
   query: string,
   filters: SearchFilters = {},
-): LibraryExercise[] {
+): T[] {
   const q = normalizeForSearch(query);
-  const scored: { exercise: LibraryExercise; score: number; index: number }[] = [];
+  const scored: { exercise: T; score: number; index: number }[] = [];
   exercises.forEach((exercise, index) => {
     if (filters.tier && exercise.tier !== filters.tier) return;
     if (filters.equipment && !exercise.equipment.includes(filters.equipment)) return;
@@ -38,7 +48,7 @@ export function searchExercises(
     ) {
       return;
     }
-    const names = [exercise.name['zh-TW'] ?? '', exercise.name.en].map(normalizeForSearch);
+    const names = [exercise.name['zh-TW'] ?? '', exercise.name.en ?? ''].map(normalizeForSearch);
     let score = exercise.tier === 'default' ? 0 : 2;
     if (q) {
       if (!names.some((n) => n.includes(q))) return;
@@ -49,7 +59,12 @@ export function searchExercises(
   return scored.sort((a, b) => a.score - b.score || a.index - b.index).map((s) => s.exercise);
 }
 
-/** Name in the requested language, falling back to English (§10). */
-export function exerciseName(exercise: LibraryExercise, locale: 'zh-TW' | 'en'): string {
-  return (locale === 'zh-TW' ? exercise.name['zh-TW'] : undefined) ?? exercise.name.en;
+/** Name in the requested language, falling back to the other one, then the id (§10). */
+export function exerciseName(
+  exercise: Pick<SearchableExercise, 'id' | 'name'>,
+  locale: 'zh-TW' | 'en',
+): string {
+  const { name } = exercise;
+  const preferred = locale === 'zh-TW' ? (name['zh-TW'] ?? name.en) : (name.en ?? name['zh-TW']);
+  return preferred ?? exercise.id;
 }

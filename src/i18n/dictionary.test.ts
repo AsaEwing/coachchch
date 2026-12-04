@@ -30,4 +30,8 @@ describe('translate', () => {
     expect(translate('en', 'footer.sourceCode')).toBe('Source code');
     expect(translate('zh-TW', 'footer.sourceCode')).toBe('原始碼');
   });
+  it('fills placeholders and leaves unknown ones', () => {
+    expect(translate('en', 'program.week', { n: 3 })).toBe('Week 3');
+    expect(translate('en', 'program.week', { x: 1 })).toBe('Week {n}');
+  });
 });

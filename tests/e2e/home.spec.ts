@@ -2,9 +2,9 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { expect, test } from '@playwright/test';
 
-test('home shows name, tagline and source link', async ({ page }) => {
+test('first launch shows onboarding and the source link', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'coachchch' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /coachchch/ })).toBeVisible();
   const link = page.getByRole('link', { name: /原始碼|Source code/ });
   await expect(link).toHaveAttribute('href', 'https://github.com/AsaEwing/coachchch');
   await expect(link).toHaveAttribute('target', '_blank');
