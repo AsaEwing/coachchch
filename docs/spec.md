@@ -382,7 +382,7 @@ Rackside(iPhone)  ✅            ✅               ✅             ❌
 | `mode` | `step`／`list`／`plates` | 等差刻度、列舉的清單，或用槓片組合計算 |
 | `step` | 5 | `step` 模式：例如每 5 lb 一個啞鈴 |
 | `list` | `[5,10,15,…,100]` | `list` 模式：例如機器配重片的實際刻度 |
-| `bar` + `plates` | 槓 20 kg、槓片 `[25,20,15,10,5,2.5,1.25]` 各 N 對 | `plates` 模式：用來計算可以組出的總重（0.1.x 加上「槓片配置提示」） |
+| `bar` + `plates` | 槓 20 kg、槓片 `[{ weight: 25, pairs: 4 }, { weight: 1.25, pairs: 1 }, …]` | `plates` 模式：用來計算可以組出的總重（0.1.x 加上「槓片配置提示」） |
 
 - 內建幾個預設檔：`kg 槓鈴（2.5 進位）`、`lb 槓鈴（5 進位）`、`kg 啞鈴（2 進位）`、`lb 啞鈴（5 進位）`、`機器（自訂）`。
 - 綁定方式（後者優先）：動作的預設器材 → 學生的覆寫（例如某位學生在另一間健身房） → 課表中個別動作安排的覆寫 → 執行當下臨時切換。
@@ -673,7 +673,9 @@ CLA.md                        # 個人貢獻者授權協議
 
   "equipmentProfiles": [
     { "id": "builtin:kg_barbell", "name": "kg 槓鈴", "unit": "kg", "mode": "plates",
-      "bar": 20, "plates": [25, 20, 15, 10, 5, 2.5, 1.25] },
+      "bar": 20, "plates": [ { "weight": 25, "pairs": 4 }, { "weight": 20, "pairs": 1 }, { "weight": 15, "pairs": 1 },
+                              { "weight": 10, "pairs": 1 }, { "weight": 5, "pairs": 1 }, { "weight": 2.5, "pairs": 1 },
+                              { "weight": 1.25, "pairs": 1 } ] },
     { "id": "01JF...", "name": "A 健身房啞鈴", "unit": "lb", "mode": "step",
       "min": 5, "max": 100, "step": 5 },
     { "id": "01JF...", "name": "A 健身房腿推機", "unit": "lb", "mode": "list",
