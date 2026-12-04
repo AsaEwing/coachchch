@@ -167,16 +167,25 @@ describe('fileName and serialize', () => {
     );
   });
 
-  it('serializes with 2-space indentation and a trailing newline', () => {
+  it('serializes as compact JSON with a trailing newline', () => {
     const text = serialize(makeProject());
-    expect(text.startsWith('{\n  "format"')).toBe(true);
+    expect(text.startsWith('{"format"')).toBe(true);
+    expect(text.includes('\n  ')).toBe(false);
     expect(text.endsWith('}\n')).toBe(true);
   });
 });
 
 describe('readProjectFile', () => {
-  it('reads a plain file', async () => {
+  it('reads a plain compact file', async () => {
     expect(await readProjectFile(serialize(makeProject()))).toMatchObject({
+      ok: true,
+      encrypted: false,
+    });
+  });
+
+  it('reads a legacy 2-space indented file', async () => {
+    const legacyPretty = JSON.stringify(makeProject(), null, 2) + '\n';
+    expect(await readProjectFile(legacyPretty)).toMatchObject({
       ok: true,
       encrypted: false,
     });

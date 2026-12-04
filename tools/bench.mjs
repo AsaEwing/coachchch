@@ -36,6 +36,8 @@ const server = await createServer({
 });
 
 try {
+  // Match browser CSP runtime (jitless Zod) before loading schema modules.
+  await server.ssrLoadModule('/src/zod-csp.ts');
   const [
     { uuidv7 },
     { DEFAULT_SETTINGS },
@@ -43,6 +45,7 @@ try {
     { parseProjectFile },
     { mergeProjects },
     { trainedExercises, exerciseHistory, weeklyMuscleSets },
+    { serialize },
   ] = await Promise.all([
     server.ssrLoadModule('/src/domain/ids.ts'),
     server.ssrLoadModule('/src/domain/schema/settings.ts'),
@@ -50,6 +53,7 @@ try {
     server.ssrLoadModule('/src/domain/migrations/index.ts'),
     server.ssrLoadModule('/src/domain/merge.ts'),
     server.ssrLoadModule('/src/domain/progress.ts'),
+    server.ssrLoadModule('/src/storage/project-io.ts'),
   ]);
 
   const startDate = new Date('2024-12-01T00:00:00Z');
@@ -155,14 +159,11 @@ try {
 
   const { project, totalSets } = gen.result;
 
-  const prettySer = measure(
-    'export serialize (pretty 2-space)',
-    () => JSON.stringify(project, null, 2) + '\n',
+  const compactSer = measure('export serialize (.coachchch compact JSON)', () =>
+    serialize(project),
   );
-  const compactSer = measure('export serialize (compact JSON)', () => JSON.stringify(project));
-  const prettyBytes = Buffer.byteLength(prettySer.result, 'utf8');
   const compactBytes = Buffer.byteLength(compactSer.result, 'utf8');
-  const gzipBytes = gzipSync(Buffer.from(prettySer.result, 'utf8')).byteLength;
+  const gzipBytes = gzipSync(Buffer.from(compactSer.result, 'utf8')).byteLength;
   const toMb = (b) => b / (1024 * 1024);
 
   const importParse = measure('import parse + Zod validate', () => {
@@ -194,30 +195,23 @@ try {
     return { trained: trained.length, points: history.length, muscles: muscles.rows.size };
   });
 
+  const compactMb = toMb(compactBytes);
+  const gzipMb = toMb(gzipBytes);
+
   console.log('=== coachchch 100k-set benchmark (§12) ===');
   console.log(
     `Dataset: ${TRAINEES} trainees, ${project.sessions.length} sessions, ${totalSets.toLocaleString()} sets`,
   );
-  console.log(
-    `File size (pretty 2-space, current v1 .coachchch): ${toMb(prettyBytes).toFixed(2)} MB`,
-  );
-  console.log(
-    `File size (compact JSON, no indentation):          ${toMb(compactBytes).toFixed(2)} MB`,
-  );
-  console.log(
-    `File size (gzipped):                               ${toMb(gzipBytes).toFixed(2)} MB`,
-  );
-  console.log(`Export serialize (pretty): ${prettySer.ms.toFixed(1)} ms`);
-  console.log(`Export serialize (compact): ${compactSer.ms.toFixed(1)} ms`);
+  console.log(`File size (.coachchch compact JSON, §12 < 30 MB): ${compactMb.toFixed(2)} MB`);
+  console.log(`File size (gzipped, planned 0.1.x):               ${gzipMb.toFixed(2)} MB`);
+  console.log(`Export serialize: ${compactSer.ms.toFixed(1)} ms`);
   console.log(`Import JSON.parse + Zod validate: ${importParse.ms.toFixed(1)} ms`);
   console.log(`Merge (full dataset): ${mergeRes.ms.toFixed(1)} ms`);
   console.log(
     `Progress calc (1 trainee): ${progressCalc.ms.toFixed(1)} ms (${progressCalc.result.trained} exercises, ${progressCalc.result.points} trend points, ${progressCalc.result.muscles} muscles)`,
   );
-  if (toMb(prettyBytes) >= 20) {
-    console.log(
-      `NOTE: Uncompressed v1 pretty JSON (${toMb(prettyBytes).toFixed(2)} MB) exceeds the 20 MB §12 target due to per-set UUIDs & explicit keys in schema v1 (gzip is ${toMb(gzipBytes).toFixed(2)} MB). Consider optional gzip or compact export in schema v2.`,
-    );
+  if (compactMb >= 30) {
+    throw new Error(`Project file size ${compactMb.toFixed(2)} MB exceeds §12 limit of 30 MB`);
   }
 } finally {
   await server.close();

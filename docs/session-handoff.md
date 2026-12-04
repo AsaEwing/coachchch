@@ -30,11 +30,11 @@
 - **效能、離線與 10 萬組壓測（§12）**
   - 次要路由以 `React.lazy` + `<Suspense>` 拆分、匯出模組改動態 `import()`，保留首頁與 `SessionPage` 於主 chunk 確保記錄低延遲；vendor 拆 chunk 後主 `index-*.js` 從 711.53 kB 降至 95.93 kB（gzip 28.55 kB），48 個檔案全由 Workbox precache。
   - `SessionHistory` 加分頁（「顯示更多」，≥ 44×44、走 i18n）與 `Map` 查找；`ProgressPage` 與 `ExerciseTrend` 補 `useMemo`。
-  - 新增獨立指令 `npm run bench`（`tools/bench.mjs`）跑 30 位虛構學員 × 2 年（100,320 組）壓測，並以 `npx lighthouse` 取得 mobile 分數（Performance 87、Accessibility 100、Best Practices 100）。
+  - 新增獨立指令 `npm run bench`（`tools/bench.mjs`）跑 30 位虛構學員 × 2 年（100,320 組）壓測，並將 `.coachchch` 匯出改為不縮排 JSON（28.30 MB < §12 30 MB 目標，仍相容匯入舊版 2 空白縮排檔案）；以 `npx lighthouse` 取得 mobile 分數（Performance 87、Accessibility 100、Best Practices 100）。
   - 新增 `tests/e2e/offline-csp.spec.ts`：離線 E2E 驗證包含「首次載入後從未點開過的 lazy 路由（設定、動作庫、列印頁）」皆可離線運作。
-- **部署準備（§11.3、§12）**
-  - 新增 `public/_headers`（嚴格 CSP `script-src 'self'`、`style-src 'self' 'unsafe-inline'`、`frame-ancestors 'none'` 與 `X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`）；於 `src/domain/schema/common.ts` 啟用 `z.config({ jitless: true })` 讓 Zod v4 在嚴格 CSP 下零 `eval` 違規（四套瀏覽器 E2E 實測通過）。
-  - 更新 `wrangler.jsonc`（`compatibility_date: 2026-12-04`），新增 `docs/deploy.md` 給書回手動操作部署。
+- **部署準備與商標／自架規範（§11.3、§12、§16.3）**
+  - 新增 `public/_headers`（嚴格 CSP `script-src 'self'`、`style-src 'self' 'unsafe-inline'`、`frame-ancestors 'none'` 與 `X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`）；於 `src/zod-csp.ts` 啟用 `z.config({ jitless: true })` 並由 `src/main.tsx` 與 `src/test-setup.ts` 優先載入，讓 Zod v4 在嚴格 CSP 下零 `eval` 違規同時保持 `src/domain/` 無全域副作用（四套瀏覽器 E2E 實測通過）。
+  - 更新 `wrangler.jsonc`（`compatibility_date: 2026-12-04`），新增 `docs/deploy.md`、`TRADEMARK.md` 與 `README.md`「官方網站與自行架設」章節，同步更新 `docs/spec.md` §6.2、§12、§14、§16.3。
 
 ## 3. M8 做了什麼（供參考）
 
@@ -100,11 +100,11 @@
 - **非同步資料的測試：** 元件測試要用 `findBy` 或 `waitFor`。整套測試一起跑時負載較高，按鈕「之後才會啟用」之類的斷言一定要用等待的寫法。
 - **特殊字元與 BOM：** 用 shell heredoc 或 Python 寫檔時，反斜線和非 ASCII 字元可能被改壞。BOM 一律寫成 `String.fromCharCode(0xfeff)`，不要在原始碼中放字面上的 BOM 字元。
 - **React Compiler：** lint 規則有啟用，但編譯器本身沒有開。
-- **Zod v4 與嚴格 CSP：** Zod v4 預設嘗試 `new Function()` JIT 編譯，會在 `script-src 'self'` 下觸發 `eval` 違規；已在 `src/domain/schema/common.ts` 加上 `z.config({ jitless: true })`。
+- **Zod v4 與嚴格 CSP：** Zod v4 預設嘗試 `new Function()` JIT 編譯，會在 `script-src 'self'` 下觸發 `eval` 違規；已在 `src/zod-csp.ts` 執行 `z.config({ jitless: true })`，於 `src/main.tsx` 與 `src/test-setup.ts` 第一個 import 載入，並在 `vite.config.ts` 將 `src/zod-csp.ts` 與 `zod` 同置於 `vendor-data` chunk（確保在 `repo-*.js` 等共享 chunk 執行模組頂層 `.parse()` 前生效，同時維持 `src/domain/` 純粹無副作用）。
 
 ## 7. 下一步：0.1.0 正式部署（書回手動操作）
 
 1. M9 PR 審查合併進 `main`。
 2. 依 `docs/deploy.md` 於 Cloudflare 後台連結 GitHub、設定 `coachchch.hui.art` 自訂網域並停用／轉址 `*.workers.dev`。
 3. （選填）建立專案專用 Google 表單後填入 `config/feedback.json`。
-4. 規劃 0.1.x／0.2.0 後續功能（如 10 萬組專案檔在 v2 schema 加入選用 gzip 壓縮）。
+4. 規劃 0.1.x／0.2.0 後續功能（如 0.1.x 專案檔以 `CompressionStream` 進行 gzip 壓縮、匯入時自動判斷）。

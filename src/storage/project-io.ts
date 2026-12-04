@@ -111,9 +111,9 @@ export async function exportTrainee(
   });
 }
 
-/** UTF-8 JSON with 2-space indentation (§6.2). */
+/** Compact UTF-8 JSON with trailing newline (§6.2). */
 export function serialize(value: ProjectFile | EncryptedEnvelope): string {
-  return JSON.stringify(value, null, 2) + '\n';
+  return JSON.stringify(value) + '\n';
 }
 
 /** `coachchch_<owner or trainee>_<YYYY-MM-DD>.coachchch` (§6.2). */

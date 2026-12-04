@@ -1,7 +1,16 @@
 # coachchch 部署指南（Cloudflare Workers Static Assets）
 
 > 規格依據：`docs/spec.md` §11.3、§12。
-> 本專案為純靜態 SPA，託管於 **Cloudflare Workers Static Assets**（設定檔：`wrangler.jsonc`），正式網址為 **`https://coachchch.hui.art`**。
+> 本專案為純靜態 SPA，託管於 **Cloudflare Workers Static Assets**（設定檔：`wrangler.jsonc`），官方正式網址為 **`https://coachchch.hui.art`**。
+
+> ⚠️ **自行架設前請先閱讀 [`TRADEMARK.md`](../TRADEMARK.md)**：任何非官方架設的公開網站（無論是否修改程式）都不得使用 `coachchch` 名稱與官方圖示，必須先改名並更換圖示（可註明「基於 coachchch 開發」或「相容 `.coachchch` 檔案格式」）。
+>
+> **改名與更換圖示時需要修改的位置：**
+> 1. **PWA Manifest**：`vite.config.ts` 中的 `VitePWA({ manifest: { name, short_name, description, icons } })`
+> 2. **HTML 標題**：`index.html` 的 `<title>` 與 `<meta name="description">`
+> 3. **多語系介面名稱**：`src/i18n/locales/zh-TW.json` 與 `src/i18n/locales/en.json` 的 `app.name`（及相關品牌描述字串）
+> 4. **圖示檔案**：替換 `public/` 下的 `favicon.svg`、`apple-touch-icon.png`、`pwa-192.png`、`pwa-512.png`、`maskable-512.png`
+> 5. **原始碼連結（AGPL-3.0 第 13 條）**：若修改了程式碼，請將 `src/App.tsx` 與 `src/features/settings/SettingsPage.tsx` 的 `SOURCE_CODE_URL` 指向你公開修改後原始碼的儲存庫。
 
 ---
 
