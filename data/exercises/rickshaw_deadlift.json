@@ -1,0 +1,39 @@
+{
+  "id": "rickshaw_deadlift",
+  "tier": "more",
+  "name": {
+    "en": "Rickshaw Deadlift"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "forearms",
+    "glutes",
+    "hamstrings",
+    "lower back",
+    "traps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strongman",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Load the frame with the desired weight. Center yourself between the handles. You feet should be about hip width apart. Bend at the hips to grip the handles, allowing your shoulder blades to protract.",
+      "With your feet and your grip set, take a big breath and then lower your hips and flex the knees. Look forward with your head, keep your chest up and your back arched, and begin driving through the heels to move the weight upward. As the weight comes up, pull your shoulder blades together as you drive your hips forward.",
+      "Lower the weight by bending at the hips and guiding it to the ground."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Rickshaw_Deadlift",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "drop_push",
+  "tier": "more",
+  "name": {
+    "en": "Drop Push"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "intermediate",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position low boxes or other platforms 2-3 feet apart.",
+      "Move to a pushup position between them, supporting yourself by placing your hands on the boxes.",
+      "With good posture, drop from the platforms by pressing up and moving your hands to shoulder width, cushioning your landing by absorbing the impact through the arm."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Drop_Push",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

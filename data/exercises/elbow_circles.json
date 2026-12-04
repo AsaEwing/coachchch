@@ -1,0 +1,33 @@
+{
+  "id": "elbow_circles",
+  "tier": "more",
+  "name": {
+    "en": "Elbow Circles"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "traps"
+  ],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Sit or stand with your feet slightly apart.",
+      "Place your hands on your shoulders with your elbows at shoulder level and pointing out.",
+      "Slowly make a circle with your elbows. Breathe out as you start the circle and breathe in as you complete the circle."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Elbow_Circles",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

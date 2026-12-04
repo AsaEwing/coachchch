@@ -1,0 +1,40 @@
+{
+  "id": "decline_close_grip_bench_to_skull_crusher",
+  "tier": "more",
+  "name": {
+    "en": "Decline Close-Grip Bench To Skull Crusher"
+  },
+  "primaryMuscles": [
+    "triceps"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "shoulders"
+  ],
+  "equipment": [
+    "barbell"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_barbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Secure your legs at the end of the decline bench and slowly lay down on the bench.",
+      "Using a close grip (a grip that is slightly less than shoulder width), lift the bar from the rack and hold it straight over you with your arms locked and elbows in. The arms should be perpendicular to the floor. This will be your starting position. Tip: In order to protect your rotator cuff, it is best if you have a spotter help you lift the barbell off the rack.",
+      "Now lower the bar down to your lower chest as you breathe in. Keep the elbows in as you perform this movement.",
+      "Using the triceps to push the bar back up, press it back to the starting position as you exhale.",
+      "As you breathe in and you keep the upper arms stationary, bring the bar down slowly by moving your forearms in a semicircular motion towards you until you feel the bar slightly touch your forehead. Breathe in as you perform this portion of the movement.",
+      "Lift the bar back to the starting position by contracting the triceps and exhaling.",
+      "Repeat steps 3-6 until the recommended amount of repetitions is performed."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Decline_Close-Grip_Bench_To_Skull_Crusher",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

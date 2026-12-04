@@ -1,0 +1,36 @@
+{
+  "id": "iron_cross",
+  "tier": "more",
+  "name": {
+    "en": "Iron Cross"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "glutes",
+    "hamstrings",
+    "lower back",
+    "quadriceps",
+    "traps"
+  ],
+  "equipment": [
+    "dumbbell"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_dumbbell",
+  "unilateral": false,
+  "instructions": {
+    "en": []
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Iron_Cross",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

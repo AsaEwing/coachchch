@@ -1,0 +1,34 @@
+{
+  "id": "cat_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Cat Stretch"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "middle back",
+    "traps"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position yourself on the floor on your hands and knees.",
+      "Pull your belly in and round your spine, lower back, shoulders, and neck, letting your head drop.",
+      "Hold for 15 seconds."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Cat_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

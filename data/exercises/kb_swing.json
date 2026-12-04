@@ -1,0 +1,35 @@
+{
+  "id": "kb_swing",
+  "tier": "default",
+  "name": {
+    "zh-TW": "壺鈴單手擺盪",
+    "en": "One-Arm Kettlebell Swings"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "lower back",
+    "shoulders"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": true,
+  "instructions": {
+    "en": []
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One-Arm_Kettlebell_Swings",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

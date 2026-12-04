@@ -1,0 +1,33 @@
+{
+  "id": "upward_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Upward Stretch"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "lats"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Extend both hands straight above your head, palms touching.",
+      "Slowly push your hands up and back, keeping your back straight."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Upward_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

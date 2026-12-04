@@ -1,0 +1,31 @@
+{
+  "id": "pelvic_tilt_into_bridge",
+  "tier": "more",
+  "name": {
+    "en": "Pelvic Tilt Into Bridge"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "compound",
+  "force": "static",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lie down with your feet on the floor, heels directly under your knees.",
+      "Lift only your tailbone to the ceiling to stretch your lower back. (Don't lift the entire spine yet.) Pull in your stomach.",
+      "To go into a bridge, lift the entire spine except the neck."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Pelvic_Tilt_Into_Bridge",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

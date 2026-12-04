@@ -1,0 +1,35 @@
+{
+  "id": "two_arm_kettlebell_row",
+  "tier": "more",
+  "name": {
+    "en": "Two-Arm Kettlebell Row"
+  },
+  "primaryMuscles": [
+    "middle back"
+  ],
+  "secondaryMuscles": [
+    "biceps",
+    "lats"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place two kettlebells in front of your feet. Bend your knees slightly and then push your butt out as much as possible as you bend over to get in the starting position.",
+      "Grab both kettlebells and pull them to your stomach, retracting your shoulder blades and flexing the elbows. Keep your back straight. Lower and repeat."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Two-Arm_Kettlebell_Row",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "supine_chest_throw",
+  "tier": "more",
+  "name": {
+    "en": "Supine Chest Throw"
+  },
+  "primaryMuscles": [
+    "triceps"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "shoulders"
+  ],
+  "equipment": [
+    "medicine ball"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "This drill is great for chest passes when you lack a partner or a wall of sufficient strength. Lay on the ground on your back with your knees bent.",
+      "Begin with the ball on your chest, held with both hands on the bottom.",
+      "Explode up, extending through the elbow to throw the ball directly above you as high as possible.",
+      "Catch the ball with both hands as it comes down."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Supine_Chest_Throw",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

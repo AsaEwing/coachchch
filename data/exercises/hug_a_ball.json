@@ -1,0 +1,36 @@
+{
+  "id": "hug_a_ball",
+  "tier": "more",
+  "name": {
+    "en": "Hug A Ball"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes"
+  ],
+  "equipment": [
+    "exercise ball"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Seat yourself on the floor.",
+      "Straddle an exercise ball between both legs and lower your hips down toward the floor.",
+      "Hug your arms around the ball to support your body. Adjust your legs so that your feet are flat on the floor and your knees line up over your ankles. Keep a good grip on the ball so it doesn't roll away from you and send you back onto your buttocks."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Hug_A_Ball",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

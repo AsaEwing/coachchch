@@ -1,0 +1,31 @@
+{
+  "id": "ankle_on_the_knee",
+  "tier": "more",
+  "name": {
+    "en": "Ankle On The Knee"
+  },
+  "primaryMuscles": [
+    "glutes"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "From a lying position, bend your knees and keep your feet on the floor.",
+      "Place your ankle of one foot on your opposite knee.",
+      "Grasp the thigh or knee of the bottom leg and pull both of your legs into the chest. Relax your neck and shoulders. Hold for 10-20 seconds and then switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Ankle_On_The_Knee",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

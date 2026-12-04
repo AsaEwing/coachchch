@@ -1,0 +1,32 @@
+{
+  "id": "foot_smr",
+  "tier": "more",
+  "name": {
+    "en": "Foot-SMR"
+  },
+  "primaryMuscles": [
+    "calves"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "This exercise stretches the fascia of the muscles in the feet. Start off seated with your shoes removed. Using a foot roller or a similar object, such as a small section of pvc pipe, place your foot against the roller across the arch of your foot. This will be your starting position.",
+      "Press down firmly, rolling across the arch of your foot. Hold for 10-30 seconds, and then switch feet."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Foot-SMR",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

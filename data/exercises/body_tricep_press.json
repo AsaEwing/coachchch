@@ -1,0 +1,35 @@
+{
+  "id": "body_tricep_press",
+  "tier": "more",
+  "name": {
+    "en": "Body Tricep Press"
+  },
+  "primaryMuscles": [
+    "triceps"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position a bar in a rack at chest height.",
+      "Standing, take a shoulder width grip on the bar and step a yard or two back, feet together and arms extended so that you are leaning on the bar. This will be your starting position.",
+      "Begin by flexing the elbow, lowering yourself towards the bar.",
+      "Pause, and then reverse the motion by extending the elbows.",
+      "Progress from bodyweight by adding chains over your shoulders."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Body_Tricep_Press",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "one_arm_against_wall",
+  "tier": "more",
+  "name": {
+    "en": "One Arm Against Wall"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "From a standing position, place a bent arm against a wall or doorway.",
+      "Slowly lean toward your arm until you feel a stretch in your lats."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One_Arm_Against_Wall",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

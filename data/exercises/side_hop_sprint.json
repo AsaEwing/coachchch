@@ -1,0 +1,38 @@
+{
+  "id": "side_hop_sprint",
+  "tier": "more",
+  "name": {
+    "en": "Side Hop-Sprint"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "abductors",
+    "adductors",
+    "calves",
+    "hamstrings"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand to the side of a cone or hurdle.",
+      "Begin this drill by hopping sideways over the obstacle, rebounding out of your landing to hop back to where you started.",
+      "Hop for a prescribed number or repetitions as quickly as possible, and finish this drill by sprinting a short distance upon landing the last hop."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Side_Hop-Sprint",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

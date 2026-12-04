@@ -1,0 +1,33 @@
+{
+  "id": "chain_handle_extension",
+  "tier": "more",
+  "name": {
+    "en": "Chain Handle Extension"
+  },
+  "primaryMuscles": [
+    "triceps"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "intermediate",
+  "category": "powerlifting",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "You will need two cable handle attachments and a flat bench, as well as chains, for this exercise. Clip the middle of the chains to the handles, and position yourself on the flat bench. Your elbows should be pointing straight up.",
+      "Begin by extending through the elbow, keeping your upper arm still, with your wrists pronated.",
+      "Pause at the lockout, and reverse the motion to return to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Chain_Handle_Extension",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "cable_straight_arm_pulldown",
+  "tier": "default",
+  "name": {
+    "zh-TW": "直臂下拉",
+    "en": "Straight-Arm Pulldown"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "You will start by grabbing the wide bar from the top pulley of a pulldown machine and using a wider than shoulder-width pronated (palms down) grip. Step backwards two feet or so.",
+      "Bend your torso forward at the waist by around 30-degrees with your arms fully extended in front of you and a slight bend at the elbows. If your arms are not fully extended then you need to step a bit more backwards until they are. Once your arms are fully extended and your torso is slightly bent at the waist, tighten the lats and then you are ready to begin.",
+      "While keeping the arms straight, pull the bar down by contracting the lats until your hands are next to the side of the thighs. Breathe out as you perform this step.",
+      "While keeping the arms straight, go back to the starting position while breathing in.",
+      "Repeat for the recommended amount of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Straight-Arm_Pulldown",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

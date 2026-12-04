@@ -1,0 +1,36 @@
+{
+  "id": "bike_outdoor",
+  "tier": "default",
+  "name": {
+    "zh-TW": "戶外騎車",
+    "en": "Bicycling"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": null,
+  "force": null,
+  "level": "beginner",
+  "category": "cardio",
+  "loadType": "distance",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "To begin, seat yourself on the bike and adjust the seat to your height."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Bicycling",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

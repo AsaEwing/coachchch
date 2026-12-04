@@ -1,0 +1,34 @@
+{
+  "id": "band_monster_walk",
+  "tier": "default",
+  "name": {
+    "zh-TW": "彈力帶怪獸走路",
+    "en": "Monster Walk"
+  },
+  "primaryMuscles": [
+    "abductors"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "bands"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place a band around both ankles and another around both knees. There should be enough tension that they are tight when your feet are shoulder width apart.",
+      "To begin, take short steps forward alternating your left and right foot.",
+      "After several steps, do just the opposite and walk backward to where you started."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Monster_Walk",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

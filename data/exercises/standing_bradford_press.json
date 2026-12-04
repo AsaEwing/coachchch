@@ -1,0 +1,38 @@
+{
+  "id": "standing_bradford_press",
+  "tier": "more",
+  "name": {
+    "en": "Standing Bradford Press"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "triceps"
+  ],
+  "equipment": [
+    "barbell"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_barbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place a loaded bar at shoulder level in a rack. With a pronated grip at shoulder width, begin with the bar racked across the front of your shoulders. This is your starting position.",
+      "Initiate the lift by extending the elbows to press the bar overhead. Avoid locking out the elbow as you move the weight behind your head.",
+      "Lower the bar down to the back of the head until your elbow forms a right angle.",
+      "Lift the bar back over your head by extending the elbows",
+      "Lower the bar down to the starting position.",
+      "Alternate in this manner until you complete the recommended amount of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Bradford_Press",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

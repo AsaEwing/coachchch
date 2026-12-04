@@ -1,0 +1,40 @@
+{
+  "id": "rickshaw_carry",
+  "tier": "more",
+  "name": {
+    "en": "Rickshaw Carry"
+  },
+  "primaryMuscles": [
+    "forearms"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "calves",
+    "glutes",
+    "hamstrings",
+    "lower back",
+    "quadriceps",
+    "traps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": null,
+  "level": "intermediate",
+  "category": "strongman",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position the frame at the starting point, and load with the appropriate weight. Standing in the center of the frame, begin by gripping the handles and driving through your heels to lift the frame. Ensure your chest and head are up and your back is straight.",
+      "Immediately begin walking briskly with quick, controlled steps. Keep your chest up and head forward, and make sure you continue breathing. Bring the frame to the ground after you have reached the end point."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Rickshaw_Carry",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

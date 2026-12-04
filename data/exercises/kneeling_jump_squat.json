@@ -1,0 +1,38 @@
+{
+  "id": "kneeling_jump_squat",
+  "tier": "more",
+  "name": {
+    "en": "Kneeling Jump Squat"
+  },
+  "primaryMuscles": [
+    "glutes"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "hamstrings",
+    "quadriceps"
+  ],
+  "equipment": [
+    "barbell"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "expert",
+  "category": "olympic weightlifting",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_barbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin kneeling on the floor with a barbell racked across the back of your shoulders, or you can use your body weight for this exercise. This can be done inside of a power rack to make unracking easier.",
+      "Sit back with your hips until your glutes touch your feet, keeping your head and chest up.",
+      "Explode up with your hips, generating enough power to land with your feet flat on the floor.",
+      "Continue with the squat by driving through your heels and extending the knees to come to a standing position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Kneeling_Jump_Squat",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "kettlebell_pass_between_the_legs",
+  "tier": "more",
+  "name": {
+    "en": "Kettlebell Pass Between The Legs"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [
+    "glutes",
+    "hamstrings",
+    "shoulders"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place one kettlebell between your legs and take a comfortable stance. Bend over by pushing your butt out and keeping your back flat.",
+      "Pick up a kettlebell and pass it to your other hand between your legs, in the fashion of a \"W\". Go back and forth for several repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Kettlebell_Pass_Between_The_Legs",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

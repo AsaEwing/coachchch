@@ -1,0 +1,33 @@
+{
+  "id": "standing_gastrocnemius_calf_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Standing Gastrocnemius Calf Stretch"
+  },
+  "primaryMuscles": [
+    "calves"
+  ],
+  "secondaryMuscles": [
+    "hamstrings"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place your right heel on a step with your knee extended and lean forward to grab your right toe with your right hand. Your left knee should be slightly bent and your back should be straight.",
+      "Support your weight on your left leg and place your left hand on your left thigh.",
+      "Pull your right toes toward your knee until you feel a stretch in your calf."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Gastrocnemius_Calf_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "bw_jump_squat",
+  "tier": "default",
+  "name": {
+    "zh-TW": "徒手跳躍蹲",
+    "en": "Freehand Jump Squat"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Cross your arms over your chest.",
+      "With your head up and your back straight, position your feet at shoulder width.",
+      "Keeping your back straight and chest up, squat down as you inhale until your upper thighs are parallel, or lower, to the floor.",
+      "Now pressing mainly with the ball of your feet, jump straight up in the air as high as possible, using the thighs like springs. Exhale during this portion of the movement.",
+      "When you touch the floor again, immediately squat down and jump again.",
+      "Repeat for the recommended amount of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Freehand_Jump_Squat",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

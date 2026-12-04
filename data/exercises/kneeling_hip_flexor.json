@@ -1,0 +1,32 @@
+{
+  "id": "kneeling_hip_flexor",
+  "tier": "more",
+  "name": {
+    "en": "Kneeling Hip Flexor"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "quadriceps"
+  ],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Kneel on a mat and bring your right knee up so the bottom of your foot is on the floor and extend your left leg out behind you so the top of your foot is on the floor.",
+      "Shift your weight forward until you feel a stretch in your hip. Hold for 15 seconds, then repeat for your other side."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Kneeling_Hip_Flexor",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

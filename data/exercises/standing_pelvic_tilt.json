@@ -1,0 +1,33 @@
+{
+  "id": "standing_pelvic_tilt",
+  "tier": "more",
+  "name": {
+    "en": "Standing Pelvic Tilt"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start off with your feet hip-distance apart.",
+      "Bend your knees slightly to keep them soft and springy.",
+      "You may want to move your pelvis forward and backward and back few times before holding the tailbone forward in this stretch."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Pelvic_Tilt",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

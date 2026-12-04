@@ -1,0 +1,34 @@
+{
+  "id": "hip_flexion_with_band",
+  "tier": "more",
+  "name": {
+    "en": "Hip Flexion with Band"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "bands"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Secure one end of the band to the lower portion of a post and attach the other to one ankle.",
+      "Face away from the attachment point of the band.",
+      "Keeping your head and your chest up, raise your knee up to 90 degrees and pause.",
+      "Return the leg to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Hip_Flexion_with_Band",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

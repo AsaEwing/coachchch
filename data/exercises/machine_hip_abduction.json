@@ -1,0 +1,37 @@
+{
+  "id": "machine_hip_abduction",
+  "tier": "default",
+  "name": {
+    "zh-TW": "髖外展機",
+    "en": "Thigh Abductor"
+  },
+  "primaryMuscles": [
+    "abductors"
+  ],
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "equipment": [
+    "machine"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "To begin, sit down on the abductor machine and select a weight you are comfortable with. When your legs are positioned properly, grip the handles on each side. Your entire upper body (from the waist up) should be stationary. This is the starting position.",
+      "Slowly press against the machine with your legs to move them away from each other while exhaling.",
+      "Feel the contraction for a second and begin to move your legs back to the starting position while breathing in. Note: Remember to keep your upper body stationary to prevent any injuries from occurring.",
+      "Repeat for the recommended amount of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Thigh_Abductor",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

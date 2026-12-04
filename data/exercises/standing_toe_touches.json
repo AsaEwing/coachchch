@@ -1,0 +1,32 @@
+{
+  "id": "standing_toe_touches",
+  "tier": "more",
+  "name": {
+    "en": "Standing Toe Touches"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [
+    "calves"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand with some space in front and behind you.",
+      "Bend at the waist, keeping your legs straight, until you can relax and let your upper body hang down in front of you. Let your arms and hands hang down naturally. Hold for 10 to 20 seconds."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Toe_Touches",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

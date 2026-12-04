@@ -1,0 +1,37 @@
+{
+  "id": "crossover_reverse_lunge",
+  "tier": "more",
+  "name": {
+    "en": "Crossover Reverse Lunge"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "abductors",
+    "glutes",
+    "hamstrings",
+    "quadriceps"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "pull",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand with your feet shoulder width apart. This will be your starting position.",
+      "Perform a rear lunge by stepping back with one foot and flexing the hips and front knee. As you do so, rotate your torso across the front leg.",
+      "After a brief pause, return to the starting position and repeat on the other side, continuing in an alternating fashion."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Crossover_Reverse_Lunge",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

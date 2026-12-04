@@ -1,0 +1,40 @@
+{
+  "id": "lateral_cone_hops",
+  "tier": "more",
+  "name": {
+    "en": "Lateral Cone Hops"
+  },
+  "primaryMuscles": [
+    "adductors"
+  ],
+  "secondaryMuscles": [
+    "abductors",
+    "calves",
+    "glutes",
+    "hamstrings",
+    "quadriceps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position a number of cones in a row several feet apart.",
+      "Stand next to the end of the cones, facing 90 degrees to the direction of travel. This will be your starting position.",
+      "Begin the jump by dipping with the knees to initiate a stretch reflex, and immediately reverse direction to push off the ground, jumping up and sideways over the cone.",
+      "Use your legs to absorb impact upon landing, and rebound into the next jump, continuing down the row of cones."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Lateral_Cone_Hops",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

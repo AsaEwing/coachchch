@@ -1,0 +1,31 @@
+{
+  "id": "shoulder_raise",
+  "tier": "more",
+  "name": {
+    "en": "Shoulder Raise"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "lats"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "pull",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Relax your arms to your sides and raise your shoulders up toward your ears, then back down."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Shoulder_Raise",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

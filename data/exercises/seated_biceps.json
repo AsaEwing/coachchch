@@ -1,0 +1,36 @@
+{
+  "id": "seated_biceps",
+  "tier": "more",
+  "name": {
+    "en": "Seated Biceps"
+  },
+  "primaryMuscles": [
+    "biceps"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "shoulders"
+  ],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "expert",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Sit on the floor with your knees bent and your partner standing behind you. Extend your arms straight behind you with your palms facing each other. Your partner will hold your wrists for you. This will be the starting position.",
+      "Attempt to flex your elbows, while your partner prevents any actual movement.",
+      "After 10-20 seconds, relax your arms while your partner gently pulls your wrists up to stretch your biceps. Be sure to let your partner know when the stretch is appropriate to prevent injury or overstretching."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Seated_Biceps",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

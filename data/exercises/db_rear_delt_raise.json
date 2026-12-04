@@ -1,0 +1,37 @@
+{
+  "id": "db_rear_delt_raise",
+  "tier": "default",
+  "name": {
+    "zh-TW": "坐姿俯身後三角平舉",
+    "en": "Seated Bent-Over Rear Delt Raise"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "dumbbell"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_dumbbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place a couple of dumbbells looking forward in front of a flat bench.",
+      "Sit on the end of the bench with your legs together and the dumbbells behind your calves.",
+      "Bend at the waist while keeping the back straight in order to pick up the dumbbells. The palms of your hands should be facing each other as you pick them. This will be your starting position.",
+      "Keeping your torso forward and stationary, and the arms slightly bent at the elbows, lift the dumbbells straight to the side until both arms are parallel to the floor. Exhale as you lift the weights. (Note: avoid swinging the torso or bringing the arms back as opposed to the side.)",
+      "After a one second contraction at the top, slowly lower the dumbbells back to the starting position.",
+      "Repeat for the recommended amount of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Seated_Bent-Over_Rear_Delt_Raise",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "hang_clean_below_the_knees",
+  "tier": "more",
+  "name": {
+    "en": "Hang Clean - Below the Knees"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "forearms",
+    "glutes",
+    "hamstrings",
+    "lower back",
+    "shoulders",
+    "traps"
+  ],
+  "equipment": [
+    "barbell"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "olympic weightlifting",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_barbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin with a shoulder width, double overhand or hook grip, with the bar hanging just below the knees. Your back should be straight and inclined slightly forward.",
+      "Begin by aggressively extending through the hips, knees and ankles, driving the weight upward. As you do so, shrug your shoulders towards your ears. As full extension is achieved, transition into the third pull by aggressively shrugging and flexing the arms with the elbows up and out.",
+      "At peak extension, aggressively pull yourself down, rotating your elbows under the bar as you do so. Receive the bar in a front squat position, the depth of which is dependent upon the height of the bar at the end of the third pull. The bar should be racked onto the protracted shoulders, lightly touching the throat with the hands relaxed. Continue to descend to the bottom squat position, which will help in the recovery.",
+      "Immediately recover by driving through the heels, keeping the torso upright and elbows up. Continue until you have risen to a standing position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Hang_Clean_-_Below_the_Knees",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

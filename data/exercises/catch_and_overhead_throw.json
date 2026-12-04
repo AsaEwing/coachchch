@@ -1,0 +1,37 @@
+{
+  "id": "catch_and_overhead_throw",
+  "tier": "more",
+  "name": {
+    "en": "Catch and Overhead Throw"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "chest",
+    "shoulders"
+  ],
+  "equipment": [
+    "medicine ball"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin standing while facing a wall or a partner.",
+      "Using both hands, position the ball behind your head, stretching as much as possible, and forcefully throw the ball forward.",
+      "Ensure that you follow your throw through, being prepared to receive your rebound from your throw. If you are throwing against the wall, make sure that you stand close enough to the wall to receive the rebound, and aim a little higher than you would with a partner."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Catch_and_Overhead_Throw",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

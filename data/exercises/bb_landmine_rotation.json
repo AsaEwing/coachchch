@@ -1,0 +1,40 @@
+{
+  "id": "bb_landmine_rotation",
+  "tier": "default",
+  "name": {
+    "zh-TW": "地雷管旋轉",
+    "en": "Landmine 180's"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [
+    "glutes",
+    "lower back",
+    "shoulders"
+  ],
+  "equipment": [
+    "barbell"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_barbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position a bar into a landmine or securely anchor it in a corner. Load the bar to an appropriate weight.",
+      "Raise the bar from the floor, taking it to shoulder height with both hands with your arms extended in front of you. Adopt a wide stance. This will be your starting position.",
+      "Perform the movement by rotating the trunk and hips as you swing the weight all the way down to one side. Keep your arms extended throughout the exercise.",
+      "Reverse the motion to swing the weight all the way to the opposite side.",
+      "Continue alternating the movement until the set is complete."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Landmine_180s",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

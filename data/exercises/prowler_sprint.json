@@ -1,0 +1,39 @@
+{
+  "id": "prowler_sprint",
+  "tier": "more",
+  "name": {
+    "en": "Prowler Sprint"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "chest",
+    "glutes",
+    "quadriceps",
+    "shoulders"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "cardio",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place your sled on an appropriate surface, loaded to a suitable weight. The sled should provide enough resistance to require effort, but not so heavy that you are significantly slowed down.",
+      "You may use the upright or the low handles for this exercise. Place your hands on the handles with your arms extended, leaning into the implement.",
+      "With good posture, drive through the ground with alternating, short steps. Move as fast as you can for a short distance."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Prowler_Sprint",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

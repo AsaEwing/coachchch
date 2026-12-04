@@ -1,0 +1,35 @@
+{
+  "id": "jogging_treadmill",
+  "tier": "more",
+  "name": {
+    "en": "Jogging, Treadmill"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "machine"
+  ],
+  "mechanic": null,
+  "force": null,
+  "level": "beginner",
+  "category": "cardio",
+  "loadType": "time",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
+      "Treadmills offer convenience, cardiovascular benefits, and usually have less impact than jogging outside. A 150 lb person will burn almost 250 calories jogging for 30 minutes, compared to more than 450 calories running. Maintain proper posture as you jog, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Jogging_Treadmill",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

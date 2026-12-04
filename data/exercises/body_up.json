@@ -1,0 +1,37 @@
+{
+  "id": "body_up",
+  "tier": "more",
+  "name": {
+    "en": "Body-Up"
+  },
+  "primaryMuscles": [
+    "triceps"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "forearms"
+  ],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Assume a plank position on the ground. You should be supporting your bodyweight on your toes and forearms, keeping your torso straight. Your forearms should be shoulder-width apart. This will be your starting position.",
+      "Pressing your palms firmly into the ground, extend through the elbows to raise your body from the ground. Keep your torso rigid as you perform the movement.",
+      "Slowly lower your forearms back to the ground by allowing the elbows to flex.",
+      "Repeat."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Body-Up",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

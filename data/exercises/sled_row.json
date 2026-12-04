@@ -1,0 +1,37 @@
+{
+  "id": "sled_row",
+  "tier": "more",
+  "name": {
+    "en": "Sled Row"
+  },
+  "primaryMuscles": [
+    "middle back"
+  ],
+  "secondaryMuscles": [
+    "biceps",
+    "lats"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Attach dual handles to a sled connected by a rope or chain. Load the sled to an appropriate weight. Face the sled, backing up until there is some tension in the line.",
+      "With a handle in each hand, bend the knees slightly, keep your head and chest up, and begin with your arms extended.",
+      "To initiate the movement, flex the elbow as you retract your shoulder blades, pulling the sled towards you.",
+      "Take a step or two back to get tension in the line and repeat."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Sled_Row",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

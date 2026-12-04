@@ -1,0 +1,36 @@
+{
+  "id": "bw_oblique_crunch",
+  "tier": "default",
+  "name": {
+    "zh-TW": "側捲腹",
+    "en": "Oblique Crunches - On The Floor"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start out by lying on your right side with your legs lying on top of each other. Make sure your knees are bent a little bit.",
+      "Place your left hand behind your head.",
+      "Once you are in this set position, begin by moving your left elbow up as you would perform a normal crunch except this time the main emphasis is on your obliques.",
+      "Crunch as high as you can, hold the contraction for a second and then slowly drop back down into the starting position.",
+      "Remember to breathe in during the eccentric (lowering) part of the exercise and to breathe out during the concentric (elevation) part of the exercise."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Oblique_Crunches_-_On_The_Floor",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

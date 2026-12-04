@@ -1,0 +1,30 @@
+{
+  "id": "kneeling_forearm_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Kneeling Forearm Stretch"
+  },
+  "primaryMuscles": [
+    "forearms"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start by kneeling on a mat with your palms flat and your fingers pointing back toward your knees.",
+      "Slowly lean back keeping your palms flat on the floor until you feel a stretch in your wrists and forearms. Hold for 20-30 seconds."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Kneeling_Forearm_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

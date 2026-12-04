@@ -1,0 +1,35 @@
+{
+  "id": "kettlebell_seated_press",
+  "tier": "more",
+  "name": {
+    "en": "Kettlebell Seated Press"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "triceps"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Sit on the floor and spread your legs out comfortably.",
+      "Clean one kettlebell to your shoulder.",
+      "Press the kettlebell up and out until it is locked out overhead. Return to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Kettlebell_Seated_Press",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "depth_jump_leap",
+  "tier": "more",
+  "name": {
+    "en": "Depth Jump Leap"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "abductors",
+    "adductors",
+    "calves",
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "For this drill you will need two boxes or benches, one 12 to 16 inches high and the other 22 to 26 inches high.",
+      "Stand on one of the two boxes with arms at the sides; feet should be together and slightly off the edge as in the depth jump. Place the other box approximately two or three feet in front of and facing the performer.",
+      "Begin by dropping off the initial box, landing and simultaneously taking off with both feet.",
+      "Rebound by driving upward and outward as intensely as possible, using the arms and full extension of the body to jump onto the higher box. Again, allow the legs to absorb the impact."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Depth_Jump_Leap",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "sled_drag",
+  "tier": "default",
+  "name": {
+    "zh-TW": "拖雪橇",
+    "en": "Sled Drag - Harness"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strongman",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "To begin, load the sled with the desired weight and attach the pulling strap. You can pull with handles, use a harness, or attach the pulling strap to a weight belt.",
+      "Whether pulling forwards or backwards, lean in the direction of travel and progress by extending through the hips and knees."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Sled_Drag_-_Harness",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

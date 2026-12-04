@@ -1,0 +1,34 @@
+{
+  "id": "backward_medicine_ball_throw",
+  "tier": "more",
+  "name": {
+    "en": "Backward Medicine Ball Throw"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "medicine ball"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "This exercise is best done with a partner. If you lack a partner, the ball can be thrown and retrieved or thrown against a wall.",
+      "Begin standing a few meters in front of your partner, both facing the same direction. Begin holding the ball between your legs.",
+      "Squat down and then forcefully reverse direction, coming to full extension and you toss the ball over your head to your partner.",
+      "Your partner can then roll the ball back to you. Repeat for the desired number of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Backward_Medicine_Ball_Throw",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

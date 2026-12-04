@@ -1,0 +1,31 @@
+{
+  "id": "ankle_circles",
+  "tier": "more",
+  "name": {
+    "en": "Ankle Circles"
+  },
+  "primaryMuscles": [
+    "calves"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Use a sturdy object like a squat rack to hold yourself.",
+      "Lift the right leg in the air (just around 2 inches from the floor) and perform a circular motion with the big toe. Pretend that you are drawing a big circle with it. Tip: One circle equals 1 repetition. Breathe normally as you perform the movement.",
+      "When you are done with the right foot, then repeat with the left leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Ankle_Circles",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

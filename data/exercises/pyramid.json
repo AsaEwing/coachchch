@@ -1,0 +1,34 @@
+{
+  "id": "pyramid",
+  "tier": "more",
+  "name": {
+    "en": "Pyramid"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "shoulders"
+  ],
+  "equipment": [
+    "exercise ball"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start off by rolling your torso forward onto the ball so your hips rest on top of the ball and become the highest point of your body.",
+      "Rest your hands and feet on the floor. Your arms and legs can be slightly bent or straight, depending on the size of the ball, your flexibility, and the length of your limbs. This also helps develop stabilizing strength in your torso and shoulders."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Pyramid",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

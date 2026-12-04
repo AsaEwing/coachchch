@@ -1,0 +1,33 @@
+{
+  "id": "iliotibial_tract_smr",
+  "tier": "more",
+  "name": {
+    "en": "Iliotibial Tract-SMR"
+  },
+  "primaryMuscles": [
+    "abductors"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "foam roll"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lay on your side, with the bottom leg placed onto a foam roller between the hip and the knee. The other leg can be crossed in front of you.",
+      "Place as much of your weight as is tolerable onto your bottom leg; there is no need to keep your bottom leg in contact with the ground. Be sure to relax the muscles of the leg you are stretching.",
+      "Roll your leg over the foam from you hip to your knee, pausing for 10-30 seconds at points of tension. Repeat with the opposite leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Iliotibial_Tract-SMR",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

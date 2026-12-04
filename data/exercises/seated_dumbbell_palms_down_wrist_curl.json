@@ -1,0 +1,37 @@
+{
+  "id": "seated_dumbbell_palms_down_wrist_curl",
+  "tier": "more",
+  "name": {
+    "en": "Seated Dumbbell Palms-Down Wrist Curl"
+  },
+  "primaryMuscles": [
+    "forearms"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "dumbbell"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_dumbbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start out by placing two dumbbells on the floor in front of a flat bench.",
+      "Sit down on the edge of the flat bench with your legs at about shoulder width apart. Make sure to keep your feet on the floor.",
+      "Use your arms to grab both of the dumbbells and bring them up so that your forearms are resting against your thighs with the palms of the hands facing down. Your wrists should be hanging over the edge of your thighs.",
+      "Start out by curling your wrist upwards and exhaling.",
+      "Slowly lower your wrists back down to the starting position while inhaling. Make sure to inhale during this part of the exercise. Tip: Your forearms should be stationary as your wrist is the only movement needed to perform this exercise.",
+      "Repeat for the recommended amount of repetitions.",
+      "When finished, simply lower the dumbbells to the floor."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Seated_Dumbbell_Palms-Down_Wrist_Curl",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

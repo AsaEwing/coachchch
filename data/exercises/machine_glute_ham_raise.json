@@ -1,0 +1,37 @@
+{
+  "id": "machine_glute_ham_raise",
+  "tier": "default",
+  "name": {
+    "zh-TW": "臀腿抬升（GHR）",
+    "en": "Glute Ham Raise"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes"
+  ],
+  "equipment": [
+    "machine"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "powerlifting",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin by adjusting the equipment to fit your body. Place your feet against the footplate in between the rollers as you lie facedown. Your knees should be just behind the pad.",
+      "Start from the bottom of the movement. Keep your back arched as you begin the movement by flexing the knees. Drive your toes into the foot plate as you do so. Keep your upper body straight, and continue until your body is upright.",
+      "Return to the starting position, keeping your descent under control."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Glute_Ham_Raise",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

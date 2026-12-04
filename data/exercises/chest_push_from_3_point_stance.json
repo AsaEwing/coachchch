@@ -1,0 +1,37 @@
+{
+  "id": "chest_push_from_3_point_stance",
+  "tier": "more",
+  "name": {
+    "en": "Chest Push from 3 point stance"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "medicine ball"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin in a three point stance, squatted down with your back flat and one hand on the ground. Place the medicine ball directly in front of you.",
+      "To begin, take your first step as you pull the ball to your chest, positioning both hands to prepare for the throw.",
+      "As you execute the second step, explosively release the ball forward as hard as possible."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Chest_Push_from_3_point_stance",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

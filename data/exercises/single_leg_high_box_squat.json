@@ -1,0 +1,36 @@
+{
+  "id": "single_leg_high_box_squat",
+  "tier": "more",
+  "name": {
+    "en": "Single-Leg High Box Squat"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Position a box in a rack. Secure a band or rope in place above the box.",
+      "Standing in front of it, step onto the box to a full standing position, letting your other leg remain unsupported. Hold onto the band for balance",
+      ". Continue stepping up and down on the same leg before switching to the opposite side."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Single-Leg_High_Box_Squat",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

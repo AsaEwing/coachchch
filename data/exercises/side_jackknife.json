@@ -1,0 +1,29 @@
+{
+  "id": "side_jackknife",
+  "tier": "more",
+  "name": {
+    "en": "Side Jackknife"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": []
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Side_Jackknife",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

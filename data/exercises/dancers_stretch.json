@@ -1,0 +1,35 @@
+{
+  "id": "dancers_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Dancer's Stretch"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "abductors",
+    "glutes"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Sit up on the floor.",
+      "Cross your right leg over your left, keeping the knee bent. Your left leg is straight and down on the floor.",
+      "Place your left arm on your right leg and your right hand on the floor.",
+      "Rotate your upper body to the right, and hold for 10-20 seconds. Switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Dancers_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

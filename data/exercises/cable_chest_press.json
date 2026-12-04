@@ -1,0 +1,38 @@
+{
+  "id": "cable_chest_press",
+  "tier": "default",
+  "name": {
+    "zh-TW": "繩索胸推",
+    "en": "Cable Chest Press"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 45 degrees to the body, with your head and chest up. The elbows should be bent to about 90 degrees. This will be your starting position.",
+      "Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.",
+      "After pausing at full extension, return to th starting position, keeping tension on the cables.",
+      "You can also execute this movement with your back off the pad, at an incline or decline, or alternate hands."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Cable_Chest_Press",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

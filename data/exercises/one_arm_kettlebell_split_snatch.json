@@ -1,0 +1,37 @@
+{
+  "id": "one_arm_kettlebell_split_snatch",
+  "tier": "more",
+  "name": {
+    "en": "One-Arm Kettlebell Split Snatch"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "hamstrings",
+    "quadriceps"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "expert",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Hold a kettlebell in one hand by the handle.",
+      "Squat towards the floor, and then reverse the motion, extending the hips, knees, and finally the ankles, to raise the kettlebell overhead.",
+      "After fully extending the body, descend into a lunge position to receive the weights overhead, one leg forward and one leg back. Ensure you drive through with your hips and lock the ketttlebells overhead in one uninterrupted motion.",
+      "Return to a standing position, holding the weight overhead, and bring the feet together. Lower the weight to return to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One-Arm_Kettlebell_Split_Snatch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

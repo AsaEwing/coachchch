@@ -1,0 +1,33 @@
+{
+  "id": "one_handed_hang",
+  "tier": "more",
+  "name": {
+    "en": "One Handed Hang"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [
+    "biceps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Grab onto a chinup bar with one hand, using a pronated grip. Keep your feet on the floor or a step. Allow the majority of your weight to hang from that hand, while keeping your feet on the ground. Hold for 10-20 seconds and switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One_Handed_Hang",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "supine_one_arm_overhead_throw",
+  "tier": "more",
+  "name": {
+    "en": "Supine One-Arm Overhead Throw"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "lats",
+    "shoulders"
+  ],
+  "equipment": [
+    "medicine ball"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lay on the ground on your back with your knees bent. Hold the ball with one hand, extending the arm fully behind your head. This will be your starting position.",
+      "Initiate the movement at the shoulder, throwing the ball directly forward of you as you sit up, attempting to go for maximum distance.",
+      "The ball can be thrown to a partner or bounced off of a wall."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Supine_One-Arm_Overhead_Throw",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "all_fours_quad_stretch",
+  "tier": "more",
+  "name": {
+    "en": "All Fours Quad Stretch"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "quadriceps"
+  ],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start off on your hands and knees, then lift your leg off the floor and hold the foot with your hand.",
+      "Use your hand to hold the foot or ankle, keeping the knee fully flexed, stretching the quadriceps and hip flexors.",
+      "Focus on extending your hips, thrusting them towards the floor. Hold for 10-20 seconds and then switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "All_Fours_Quad_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

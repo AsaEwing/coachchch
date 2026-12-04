@@ -1,0 +1,33 @@
+{
+  "id": "elbows_back",
+  "tier": "more",
+  "name": {
+    "en": "Elbows Back"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "shoulders"
+  ],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand up straight.",
+      "Place both hands on your lower back, fingers pointing downward and elbows out.",
+      "Then gently pull your elbows back aiming to touch them together."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Elbows_Back",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

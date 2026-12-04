@@ -1,0 +1,35 @@
+{
+  "id": "alternating_deltoid_raise",
+  "tier": "more",
+  "name": {
+    "en": "Alternating Deltoid Raise"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "dumbbell"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_dumbbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "In a standing position, hold a pair of dumbbells at your side.",
+      "Keeping your elbows slightly bent, raise the weights directly in front of you to shoulder height, avoiding any swinging or cheating.",
+      "Return the weights to your side.",
+      "On the next repetition, raise the weights laterally, raising them out to your side to about shoulder height.",
+      "Return the weights to the starting position and continue alternating to the front and side."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Alternating_Deltoid_Raise",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

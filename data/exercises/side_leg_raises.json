@@ -1,0 +1,33 @@
+{
+  "id": "side_leg_raises",
+  "tier": "more",
+  "name": {
+    "en": "Side Leg Raises"
+  },
+  "primaryMuscles": [
+    "adductors"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": null,
+  "force": "pull",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand next to a chair, which you may hold onto as a support. Stand on one leg. This will be your starting position.",
+      "Keeping your leg straight, raise it as far out to the side as possible, and swing it back down, allowing it to cross the opposite leg.",
+      "Repeat this swinging motion 5-10 times, increasing the range of motion as you do so."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Side_Leg_Raises",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

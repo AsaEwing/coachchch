@@ -1,0 +1,38 @@
+{
+  "id": "svend_press",
+  "tier": "more",
+  "name": {
+    "en": "Svend Press"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "forearms",
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin in a standing position.",
+      "Press two lightweight plates together with your hands. Hold the plates together close to your chest to create an isometric contraction in your chest muscles. Your fingers should be pointed forward. This is your starting position.",
+      "Squeeze the plates between your palms and extend your arms directly out in front of you in a controlled motion.",
+      "Pause at the top of the motion, and then slowly return to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Svend_Press",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

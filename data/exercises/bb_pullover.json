@@ -1,0 +1,41 @@
+{
+  "id": "bb_pullover",
+  "tier": "default",
+  "name": {
+    "zh-TW": "槓鈴仰臥拉舉",
+    "en": "Bent-Arm Barbell Pullover"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "lats",
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "barbell"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_barbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lie on a flat bench with a barbell using a shoulder grip width.",
+      "Hold the bar straight over your chest with a bend in your arms. This will be your starting position.",
+      "While keeping your arms in the bent arm position, lower the weight slowly in an arc behind your head while breathing in until you feel a stretch on the chest.",
+      "At that point, bring the barbell back to the starting position using the arc through which the weight was lowered and exhale as you perform this movement.",
+      "Hold the weight on the initial position for a second and repeat the motion for the prescribed number of repetitions."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Bent-Arm_Barbell_Pullover",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

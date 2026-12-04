@@ -1,0 +1,37 @@
+{
+  "id": "chest_push_single_response",
+  "tier": "more",
+  "name": {
+    "en": "Chest Push (single response)"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "medicine ball"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin in a kneeling position holding the medicine ball with both hands tightly into the chest.",
+      "Execute the pass by exploding forward and outward with the hips while pushing the ball as far as possible.",
+      "Follow through by falling forward, catching yourself with your hands."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Chest_Push_single_response",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

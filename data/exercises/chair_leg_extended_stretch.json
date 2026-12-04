@@ -1,0 +1,36 @@
+{
+  "id": "chair_leg_extended_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Chair Leg Extended Stretch"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [
+    "adductors"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Sit upright in a chair and grip the seat on the sides.",
+      "Raise one leg, extending the knee, flexing the ankle as you do so.",
+      "Slowly move that leg outward as far as you can, and then back to the center and down.",
+      "Repeat for your other leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Chair_Leg_Extended_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "double_kettlebell_snatch",
+  "tier": "more",
+  "name": {
+    "en": "Double Kettlebell Snatch"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "glutes",
+    "hamstrings",
+    "quadriceps"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "expert",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Place two kettlebells behind your feet. Bend your knees and sit back to pick up the kettlebells.",
+      "Swing the kettlebells between your legs forcefully and reverse the direction.",
+      "Drive through with your hips and lock the ketttlebells overhead in one uninterrupted motion."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Double_Kettlebell_Snatch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

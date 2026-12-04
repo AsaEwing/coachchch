@@ -1,0 +1,36 @@
+{
+  "id": "one_arm_pronated_dumbbell_triceps_extension",
+  "tier": "more",
+  "name": {
+    "en": "One Arm Pronated Dumbbell Triceps Extension"
+  },
+  "primaryMuscles": [
+    "triceps"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "dumbbell"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_dumbbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lie flat on a bench while holding a dumbbell at arms length. Your arm should be perpendicular to your body. The palm of your hand should be facing towards your feet as a pronated grip is required to perform this exercise.",
+      "Place your non lifting hand on your bicep for support.",
+      "Slowly begin to lower the dumbbell down as you breathe in.",
+      "Then, begin lifting the dumbbell upward as you contract the triceps. Remember to breathe out during the concentric (lifting part of the exercise).",
+      "Repeat until you have performed your set repetitions.",
+      "Switch arms and repeat the movement."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One_Arm_Pronated_Dumbbell_Triceps_Extension",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

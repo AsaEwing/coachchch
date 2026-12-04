@@ -1,0 +1,32 @@
+{
+  "id": "bw_side_plank",
+  "tier": "default",
+  "name": {
+    "zh-TW": "側棒式",
+    "en": "Side Bridge"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [
+    "shoulders"
+  ],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": true,
+  "instructions": {
+    "en": []
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Side_Bridge",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "hip_extension_with_bands",
+  "tier": "more",
+  "name": {
+    "en": "Hip Extension with Bands"
+  },
+  "primaryMuscles": [
+    "glutes"
+  ],
+  "secondaryMuscles": [
+    "hamstrings"
+  ],
+  "equipment": [
+    "bands"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Secure one end of the band to the lower portion of a post and attach the other to one ankle.",
+      "Facing the attachment point of the band, hold on to the column to stabilize yourself.",
+      "Keeping your head and your chest up, move the resisted leg back as far as you can while keeping the knee straight.",
+      "Return the leg to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Hip_Extension_with_Bands",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "shoulder_circles",
+  "tier": "more",
+  "name": {
+    "en": "Shoulder Circles"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "traps"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "pull",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "With shoulders relaxed and arms resting loosely at your sides (or in your lap if you're seated), gently roll your shoulders forward, up, back, and down.",
+      "Reverse direction. You can do this exercise alternating shoulders or both at the same time."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Shoulder_Circles",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

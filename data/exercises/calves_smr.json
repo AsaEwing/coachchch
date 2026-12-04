@@ -1,0 +1,32 @@
+{
+  "id": "calves_smr",
+  "tier": "more",
+  "name": {
+    "en": "Calves-SMR"
+  },
+  "primaryMuscles": [
+    "calves"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "foam roll"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin seated on the floor. Place a foam roller underneath your lower leg. Your other leg can either be crossed over the opposite or be placed on the floor, supporting some of your weight. This will be your starting position.",
+      "Place your hands to your side or just behind you, and press down to raise your hips off of the floor, placing much of your weight against your calf muscle. Roll from below the knee to above the ankle, pausing at points of tension for 10-30 seconds. Repeat for the other leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Calves-SMR",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

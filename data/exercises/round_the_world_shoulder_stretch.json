@@ -1,0 +1,36 @@
+{
+  "id": "round_the_world_shoulder_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Round The World Shoulder Stretch"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "biceps",
+    "chest"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand up straight with your legs together, holding a bodybar or broomstick.",
+      "Hold the pole behind your hips with a wider than shoulder width grip. Your palms should be down and your thumbs facing out.",
+      "Slowly lift your arms up behind your head. Don't force it if it gets hard to lift further."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Round_The_World_Shoulder_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "prone_manual_hamstring",
+  "tier": "more",
+  "name": {
+    "en": "Prone Manual Hamstring"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "You will need a partner for this exercise. Lay face down with your legs straight. Your assistant will place their hand on your heel.",
+      "To begin, flex the knee to curl your leg up. Your partner should provide resistance, starting light and increasing the pressure as the movement is completed. Communicate with your partner to monitor appropriate resistance levels.",
+      "Pause at the top, returning the leg to the starting position as your partner provides resistance going the other direction."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Prone_Manual_Hamstring",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

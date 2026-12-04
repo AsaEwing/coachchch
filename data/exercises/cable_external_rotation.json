@@ -1,0 +1,35 @@
+{
+  "id": "cable_external_rotation",
+  "tier": "default",
+  "name": {
+    "zh-TW": "繩索肩外旋",
+    "en": "External Rotation with Cable"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": true,
+  "instructions": {
+    "en": [
+      "Adjust the cable to the same height as your elbow. Stand with your left side to the band a couple of feet away.",
+      "Grasp the handle with your right hand, and keep your elbow pressed firmly to your side. We recommend you hold a pad or foam roll in place with your elbow to keep it firmly in position.",
+      "With your upper arm in position, your elbow should be flexed to 90 degrees with your hand reaching across the front of your torso. This will be your starting position.",
+      "Execute the movement by rotating your arm in a backhand motion, keeping your elbow in place."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "External_Rotation_with_Cable",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

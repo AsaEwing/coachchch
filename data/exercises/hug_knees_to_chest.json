@@ -1,0 +1,33 @@
+{
+  "id": "hug_knees_to_chest",
+  "tier": "more",
+  "name": {
+    "en": "Hug Knees To Chest"
+  },
+  "primaryMuscles": [
+    "lower back"
+  ],
+  "secondaryMuscles": [
+    "glutes"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lie down on your back and pull both knees up to your chest.",
+      "Hold your arms under the knees, not over (that would put to much pressure on your knee joints).",
+      "Slowly pull the knees toward your shoulders. This also stretches your buttocks muscles."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Hug_Knees_To_Chest",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

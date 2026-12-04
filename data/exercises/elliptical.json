@@ -1,0 +1,37 @@
+{
+  "id": "elliptical",
+  "tier": "default",
+  "name": {
+    "zh-TW": "滑步機",
+    "en": "Elliptical Trainer"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "hamstrings"
+  ],
+  "equipment": [
+    "machine"
+  ],
+  "mechanic": null,
+  "force": null,
+  "level": "intermediate",
+  "category": "cardio",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "To begin, step onto the elliptical and select the desired option from the menu. Most ellipticals have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
+      "The handles can be used to monitor your heart rate to help you stay at an appropriate intensity."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Elliptical_Trainer",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

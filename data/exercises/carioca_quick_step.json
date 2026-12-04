@@ -1,0 +1,38 @@
+{
+  "id": "carioca_quick_step",
+  "tier": "more",
+  "name": {
+    "en": "Carioca Quick Step"
+  },
+  "primaryMuscles": [
+    "adductors"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "abductors",
+    "calves",
+    "glutes",
+    "hamstrings",
+    "quadriceps"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": null,
+  "level": "beginner",
+  "category": "plyometrics",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Begin with your feet a few inches apart and your left arm up in a relaxed, athletic position.",
+      "With your right foot, quick step behind and pull the knee up.",
+      "Fire your arms back up when you pull the right knee, being sure that your knee goes straight up and down. Avoid turning your feet as you move and continue to look forward as you move to the side."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Carioca_Quick_Step",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

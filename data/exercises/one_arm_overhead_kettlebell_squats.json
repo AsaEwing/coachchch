@@ -1,0 +1,38 @@
+{
+  "id": "one_arm_overhead_kettlebell_squats",
+  "tier": "more",
+  "name": {
+    "en": "One-Arm Overhead Kettlebell Squats"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "calves",
+    "glutes",
+    "hamstrings",
+    "shoulders"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "expert",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Clean and press a kettlebell with one arm. Clean the kettlebell to your shoulder by extending through the legs and hips as you pull the kettlebell towards your shoulder. Rotate your wrist as you do so. Press the weight overhead by extending through the elbow.This will be your starting position.",
+      "Looking straight ahead and keeping a kettlebell locked out above you, flex the knees and hips and lower your torso between your legs, keeping your head and chest up.",
+      "Pause at the bottom position for a second before rising back to the top, driving through the heels of your feet."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One-Arm_Overhead_Kettlebell_Squats",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

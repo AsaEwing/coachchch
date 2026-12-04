@@ -1,0 +1,37 @@
+{
+  "id": "leg_lift",
+  "tier": "more",
+  "name": {
+    "en": "Leg Lift"
+  },
+  "primaryMuscles": [
+    "glutes"
+  ],
+  "secondaryMuscles": [
+    "hamstrings"
+  ],
+  "equipment": [
+    "body only"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "bodyweight",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "While standing up straight with both feet next to each other at around shoulder width, grab a sturdy surface such as the sides of a squat rack or the top of a chair to brace yourself and keep balance.",
+      "With or without an ankle weight, lift one leg behind you as if performing a leg curl but standing up while keeping the other leg straight. Breathe out as you perform this movement.",
+      "Slowly bring the raised leg back to the floor as you breathe in.",
+      "Repeat for the recommended amount of repetitions.",
+      "Repeat the movement with the opposite leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Leg_Lift",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

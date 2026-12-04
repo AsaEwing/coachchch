@@ -1,0 +1,32 @@
+{
+  "id": "standing_lateral_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Standing Lateral Stretch"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Take a slightly wider than hip distance stance with your knees slightly bent.",
+      "Place your right hand on your right hip to support the spine.",
+      "Raise your left arm in a vertical line and place your left hand behind your head. Keep it there as you incline your torso to the right.",
+      "Keep your weight evenly distributed between both legs (don't lean into your left hip). Switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Lateral_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

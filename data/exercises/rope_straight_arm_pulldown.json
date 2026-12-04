@@ -1,0 +1,34 @@
+{
+  "id": "rope_straight_arm_pulldown",
+  "tier": "more",
+  "name": {
+    "en": "Rope Straight-Arm Pulldown"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Attach a rope to a high pulley and make your weight selection. Stand a couple feet back from the pulley with your feet staggered and take the rope with both hands. Lean forward from the hip, keeping your back straight, with your arms extended up in front of you. This will be your starting position.",
+      "Keeping your arms straight, extend the shoulder to pull the rope down to your thighs.",
+      "Pause at the bottom of the motion, squeezing your lats.",
+      "Return to the starting position without allowing the weight to fully rest on the stack."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Rope_Straight-Arm_Pulldown",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

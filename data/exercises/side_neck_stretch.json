@@ -1,0 +1,30 @@
+{
+  "id": "side_neck_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Side Neck Stretch"
+  },
+  "primaryMuscles": [
+    "neck"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start with your shoulders relaxed, gently tilt your head towards your shoulder.",
+      "Assist stretch with a gentle pull on the side of the head."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Side_Neck_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

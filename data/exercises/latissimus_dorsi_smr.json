@@ -1,0 +1,32 @@
+{
+  "id": "latissimus_dorsi_smr",
+  "tier": "more",
+  "name": {
+    "en": "Latissimus Dorsi-SMR"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "foam roll"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "While lying on the floor, place a foam roll under your back and to one side, just behind your arm pit. This will be your starting position.",
+      "Keep the arm of the side being stretched behind and to the side of you as you shift your weight onto your lats, keeping your upper body off of the ground. Hold for 10-30 seconds, and switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Latissimus_Dorsi-SMR",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

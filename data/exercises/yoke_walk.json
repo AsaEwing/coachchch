@@ -1,0 +1,41 @@
+{
+  "id": "yoke_walk",
+  "tier": "more",
+  "name": {
+    "en": "Yoke Walk"
+  },
+  "primaryMuscles": [
+    "quadriceps"
+  ],
+  "secondaryMuscles": [
+    "abdominals",
+    "abductors",
+    "adductors",
+    "calves",
+    "glutes",
+    "hamstrings",
+    "lower back"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": null,
+  "level": "intermediate",
+  "category": "strongman",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "The yoke is usually done with a yoke apparatus, but is sometimes seen with refrigerators or other heavy objects.",
+      "Begin by racking the apparatus across the back of the shoulders. With your head looking forward and back arched, lift the yoke by driving through the heels.",
+      "Begin walking as quickly as possible using short, quick steps. You may hold the side posts of the yoke to help steady it and hold it in position. Continue for the given distance as fast as possible, usually 75-100 feet."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Yoke_Walk",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "london_bridges",
+  "tier": "more",
+  "name": {
+    "en": "London Bridges"
+  },
+  "primaryMuscles": [
+    "lats"
+  ],
+  "secondaryMuscles": [
+    "biceps",
+    "forearms",
+    "middle back"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Attach a climbing rope to a high beam or cross member. Below it, ensure that the smith machine bar is locked in place with the safeties and cannot move. Alternatively, a secure box could also be utilized.",
+      "Stand on the bar, using the rope to balance yourself. This will be your starting position.",
+      "Keeping your body straight, lean back and lower your body by slowly going hand over hand with the rope. Continue until you are perpendicular to the ground.",
+      "Keeping your body straight, reverse the motion, going hand over hand back to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "London_Bridges",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "plate_pinch",
+  "tier": "default",
+  "name": {
+    "zh-TW": "槓片捏握",
+    "en": "Plate Pinch"
+  },
+  "primaryMuscles": [
+    "forearms"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Grab two wide-rimmed plates and put them together with the smooth sides facing outward",
+      "Use your fingers to grip the outside part of the plate and your thumb for the other side thus holding both plates together. This is the starting position.",
+      "Squeeze the plate with your fingers and thumb. Hold this position for as long as you can.",
+      "Repeat for the recommended amount of sets prescribed in your program.",
+      "Switch arms and repeat the movements."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Plate_Pinch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

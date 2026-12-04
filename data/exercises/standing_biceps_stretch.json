@@ -1,0 +1,35 @@
+{
+  "id": "standing_biceps_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Standing Biceps Stretch"
+  },
+  "primaryMuscles": [
+    "biceps"
+  ],
+  "secondaryMuscles": [
+    "chest",
+    "shoulders"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Clasp your hands behind your back with your palms together, straighten arms and then rotate them so your palms face downward.",
+      "Raise your arms up and hold until you feel a stretch in your biceps."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Biceps_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

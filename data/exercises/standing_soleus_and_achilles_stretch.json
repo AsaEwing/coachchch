@@ -1,0 +1,30 @@
+{
+  "id": "standing_soleus_and_achilles_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Standing Soleus And Achilles Stretch"
+  },
+  "primaryMuscles": [
+    "calves"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand with your feet hip-distance apart, one foot slightly in front of the other.",
+      "Bend both knees, keeping your back heel on the floor. Switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Soleus_And_Achilles_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "hamstring_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Hamstring Stretch"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Lie on your back with one leg extended above you, with the hip at ninety degrees. Keep the other leg flat on the floor.",
+      "Loop a belt, band, or rope over the ball of your foot. This will be your starting position.",
+      "Pull on the belt to create tension in the calves and hamstrings. Hold this stretch for 10-30 seconds, and repeat with the other leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Hamstring_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

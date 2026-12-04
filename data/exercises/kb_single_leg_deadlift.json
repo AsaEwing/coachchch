@@ -1,0 +1,37 @@
+{
+  "id": "kb_single_leg_deadlift",
+  "tier": "default",
+  "name": {
+    "zh-TW": "壺鈴單腳硬舉",
+    "en": "Kettlebell One-Legged Deadlift"
+  },
+  "primaryMuscles": [
+    "hamstrings"
+  ],
+  "secondaryMuscles": [
+    "glutes",
+    "lower back"
+  ],
+  "equipment": [
+    "kettlebells"
+  ],
+  "mechanic": "compound",
+  "force": "pull",
+  "level": "intermediate",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": true,
+  "instructions": {
+    "en": [
+      "Hold a kettlebell by the handle in one hand. Stand on one leg, on the same side that you hold the kettlebell.",
+      "Keeping that knee slightly bent, perform a stiff legged deadlift by bending at the hip, extending your free leg behind you for balance.",
+      "Continue lowering the kettlebell until you are parallel to the ground, and then return to the upright position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Kettlebell_One-Legged_Deadlift",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

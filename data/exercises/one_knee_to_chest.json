@@ -1,0 +1,35 @@
+{
+  "id": "one_knee_to_chest",
+  "tier": "more",
+  "name": {
+    "en": "One Knee To Chest"
+  },
+  "primaryMuscles": [
+    "glutes"
+  ],
+  "secondaryMuscles": [
+    "hamstrings",
+    "lower back"
+  ],
+  "equipment": [],
+  "mechanic": "compound",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Start off by lying on the floor.",
+      "Extend one leg straight and pull the other knee to your chest. Hold under the knee joint to protect the kneecap.",
+      "Gently tug that knee toward your nose.",
+      "Switch sides. This stretches the buttocks and lower back of the bent leg and the hip flexor of the straight leg."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One_Knee_To_Chest",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

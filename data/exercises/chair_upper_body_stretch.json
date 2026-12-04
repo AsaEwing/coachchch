@@ -1,0 +1,35 @@
+{
+  "id": "chair_upper_body_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Chair Upper Body Stretch"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [
+    "biceps",
+    "chest"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Sit on the edge of a chair, gripping the back of it.",
+      "Straighten your arms, keeping your back straight, and pull your upper body forward so you feel a stretch. Hold for 20-30 seconds."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Chair_Upper_Body_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

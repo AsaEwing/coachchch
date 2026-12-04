@@ -1,0 +1,35 @@
+{
+  "id": "rope_crunch",
+  "tier": "more",
+  "name": {
+    "en": "Rope Crunch"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Kneel 1-2 feet in front of a cable system with a rope attached.",
+      "After selecting an appropriate weight, grasp the rope with both hands reaching overhead. Your torso should be upright in the starting position.",
+      "To begin, flex at the spine, attempting to bring your rib cage to your legs as you pull the cable down.",
+      "Pause at the bottom of the motion, and then slowly return to the starting position.",
+      "These can be done with twists or to the side to hit the obliques."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Rope_Crunch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

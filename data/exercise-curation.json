@@ -1,0 +1,626 @@
+[
+  { "sourceId": "Barbell_Squat", "id": "bb_back_squat", "zh": "槓鈴背蹲舉" },
+  { "sourceId": "Front_Barbell_Squat", "id": "bb_front_squat", "zh": "槓鈴前蹲舉" },
+  { "sourceId": "Box_Squat", "id": "bb_box_squat", "zh": "槓鈴箱上蹲" },
+  { "sourceId": "Overhead_Squat", "id": "bb_overhead_squat", "zh": "槓鈴過頭蹲" },
+  { "sourceId": "Zercher_Squats", "id": "bb_zercher_squat", "zh": "澤奇蹲舉" },
+  { "sourceId": "Barbell_Lunge", "id": "bb_lunge", "zh": "槓鈴弓箭步", "unilateral": true },
+  {
+    "sourceId": "Barbell_Walking_Lunge",
+    "id": "bb_walking_lunge",
+    "zh": "槓鈴行走弓箭步",
+    "unilateral": true
+  },
+  { "sourceId": "Barbell_Step_Ups", "id": "bb_step_up", "zh": "槓鈴登階", "unilateral": true },
+  { "sourceId": "Barbell_Hip_Thrust", "id": "bb_hip_thrust", "zh": "槓鈴臀推" },
+  { "sourceId": "Barbell_Glute_Bridge", "id": "bb_glute_bridge", "zh": "槓鈴臀橋" },
+  { "sourceId": "Barbell_Deadlift", "id": "bb_deadlift", "zh": "槓鈴硬舉" },
+  { "sourceId": "Sumo_Deadlift", "id": "bb_sumo_deadlift", "zh": "相撲硬舉" },
+  { "sourceId": "Romanian_Deadlift", "id": "bb_romanian_deadlift", "zh": "羅馬尼亞硬舉" },
+  {
+    "sourceId": "Stiff-Legged_Barbell_Deadlift",
+    "id": "bb_stiff_leg_deadlift",
+    "zh": "槓鈴直腿硬舉"
+  },
+  { "sourceId": "Deficit_Deadlift", "id": "bb_deficit_deadlift", "zh": "墊高硬舉" },
+  { "sourceId": "Rack_Pulls", "id": "bb_rack_pull", "zh": "架上拉" },
+  { "sourceId": "Good_Morning", "id": "bb_good_morning", "zh": "槓鈴早安式" },
+  {
+    "sourceId": "Trap_Bar_Deadlift",
+    "id": "trap_bar_deadlift",
+    "zh": "六角槓硬舉",
+    "equipmentProfileId": "builtin:kg_barbell"
+  },
+  {
+    "sourceId": "Standing_Barbell_Calf_Raise",
+    "id": "bb_standing_calf_raise",
+    "zh": "槓鈴站姿提踵"
+  },
+  { "sourceId": "Dumbbell_Squat", "id": "db_squat", "zh": "啞鈴深蹲" },
+  { "sourceId": "Goblet_Squat", "id": "kb_goblet_squat", "zh": "高腳杯深蹲" },
+  { "sourceId": "Dumbbell_Lunges", "id": "db_lunge", "zh": "啞鈴弓箭步", "unilateral": true },
+  {
+    "sourceId": "Dumbbell_Rear_Lunge",
+    "id": "db_reverse_lunge",
+    "zh": "啞鈴後跨弓箭步",
+    "unilateral": true
+  },
+  {
+    "sourceId": "Split_Squat_with_Dumbbells",
+    "id": "db_split_squat",
+    "zh": "啞鈴分腿蹲",
+    "unilateral": true
+  },
+  { "sourceId": "Dumbbell_Step_Ups", "id": "db_step_up", "zh": "啞鈴登階", "unilateral": true },
+  {
+    "sourceId": "Stiff-Legged_Dumbbell_Deadlift",
+    "id": "db_stiff_leg_deadlift",
+    "zh": "啞鈴直腿硬舉"
+  },
+  { "sourceId": "Plie_Dumbbell_Squat", "id": "db_plie_squat", "zh": "啞鈴寬距相撲蹲" },
+  {
+    "sourceId": "Standing_Dumbbell_Calf_Raise",
+    "id": "db_standing_calf_raise",
+    "zh": "啞鈴站姿提踵"
+  },
+  {
+    "sourceId": "Kettlebell_One-Legged_Deadlift",
+    "id": "kb_single_leg_deadlift",
+    "zh": "壺鈴單腳硬舉",
+    "unilateral": true
+  },
+  { "sourceId": "Leg_Press", "id": "machine_leg_press", "zh": "腿推機" },
+  { "sourceId": "Hack_Squat", "id": "machine_hack_squat", "zh": "哈克深蹲機" },
+  { "sourceId": "Leg_Extensions", "id": "machine_leg_extension", "zh": "腿伸展機" },
+  { "sourceId": "Lying_Leg_Curls", "id": "machine_lying_leg_curl", "zh": "俯臥腿彎舉機" },
+  { "sourceId": "Seated_Leg_Curl", "id": "machine_seated_leg_curl", "zh": "坐姿腿彎舉機" },
+  {
+    "sourceId": "Standing_Leg_Curl",
+    "id": "machine_standing_leg_curl",
+    "zh": "站姿腿彎舉機",
+    "unilateral": true
+  },
+  { "sourceId": "Seated_Calf_Raise", "id": "machine_seated_calf_raise", "zh": "坐姿提踵機" },
+  { "sourceId": "Standing_Calf_Raises", "id": "machine_standing_calf_raise", "zh": "站姿提踵機" },
+  {
+    "sourceId": "Calf_Press_On_The_Leg_Press_Machine",
+    "id": "machine_leg_press_calf_raise",
+    "zh": "腿推機提踵"
+  },
+  { "sourceId": "Thigh_Abductor", "id": "machine_hip_abduction", "zh": "髖外展機" },
+  { "sourceId": "Thigh_Adductor", "id": "machine_hip_adduction", "zh": "髖內收機" },
+  {
+    "sourceId": "Glute_Ham_Raise",
+    "id": "machine_glute_ham_raise",
+    "zh": "臀腿抬升（GHR）",
+    "loadType": "bodyweight"
+  },
+  { "sourceId": "Reverse_Hyperextension", "id": "machine_reverse_hyper", "zh": "反向背伸展機" },
+  { "sourceId": "Smith_Machine_Squat", "id": "smith_squat", "zh": "史密斯機深蹲" },
+  {
+    "sourceId": "Smith_Machine_Stiff-Legged_Deadlift",
+    "id": "smith_stiff_leg_deadlift",
+    "zh": "史密斯機直腿硬舉"
+  },
+  {
+    "sourceId": "Smith_Single-Leg_Split_Squat",
+    "id": "smith_split_squat",
+    "zh": "史密斯機分腿蹲",
+    "unilateral": true
+  },
+  { "sourceId": "Pull_Through", "id": "cable_pull_through", "zh": "繩索髖伸（Pull Through）" },
+  {
+    "sourceId": "One-Legged_Cable_Kickback",
+    "id": "cable_glute_kickback",
+    "zh": "繩索後踢腿",
+    "unilateral": true
+  },
+  {
+    "sourceId": "Cable_Hip_Adduction",
+    "id": "cable_hip_adduction",
+    "zh": "繩索髖內收",
+    "unilateral": true
+  },
+  {
+    "sourceId": "Hyperextensions_Back_Extensions",
+    "id": "back_extension",
+    "zh": "背伸展",
+    "loadType": "bw_plus"
+  },
+  { "sourceId": "Bodyweight_Squat", "id": "bw_squat", "zh": "徒手深蹲" },
+  {
+    "sourceId": "Bodyweight_Walking_Lunge",
+    "id": "bw_walking_lunge",
+    "zh": "徒手行走弓箭步",
+    "loadType": "bodyweight",
+    "unilateral": true
+  },
+  { "sourceId": "Butt_Lift_Bridge", "id": "bw_glute_bridge", "zh": "徒手臀橋" },
+  {
+    "sourceId": "Single_Leg_Glute_Bridge",
+    "id": "bw_single_leg_glute_bridge",
+    "zh": "單腳臀橋",
+    "unilateral": true
+  },
+  { "sourceId": "Natural_Glute_Ham_Raise", "id": "bw_nordic_curl", "zh": "北歐腿彎舉" },
+  { "sourceId": "Freehand_Jump_Squat", "id": "bw_jump_squat", "zh": "徒手跳躍蹲" },
+  { "sourceId": "Front_Box_Jump", "id": "box_jump", "zh": "跳箱", "loadType": "bodyweight" },
+  { "sourceId": "Monster_Walk", "id": "band_monster_walk", "zh": "彈力帶怪獸走路" },
+  { "sourceId": "Sled_Push", "id": "sled_push", "zh": "推雪橇" },
+  { "sourceId": "Sled_Drag_-_Harness", "id": "sled_drag", "zh": "拖雪橇" },
+
+  { "sourceId": "Barbell_Bench_Press_-_Medium_Grip", "id": "bb_bench_press", "zh": "槓鈴臥推" },
+  {
+    "sourceId": "Barbell_Incline_Bench_Press_-_Medium_Grip",
+    "id": "bb_incline_bench_press",
+    "zh": "槓鈴上斜臥推"
+  },
+  {
+    "sourceId": "Decline_Barbell_Bench_Press",
+    "id": "bb_decline_bench_press",
+    "zh": "槓鈴下斜臥推"
+  },
+  {
+    "sourceId": "Close-Grip_Barbell_Bench_Press",
+    "id": "bb_close_grip_bench_press",
+    "zh": "槓鈴窄握臥推"
+  },
+  {
+    "sourceId": "Wide-Grip_Barbell_Bench_Press",
+    "id": "bb_wide_grip_bench_press",
+    "zh": "槓鈴寬握臥推"
+  },
+  { "sourceId": "Floor_Press", "id": "bb_floor_press", "zh": "槓鈴地板臥推" },
+  { "sourceId": "Pin_Presses", "id": "bb_pin_press", "zh": "架上臥推" },
+  { "sourceId": "Dumbbell_Bench_Press", "id": "db_bench_press", "zh": "啞鈴臥推" },
+  { "sourceId": "Incline_Dumbbell_Press", "id": "db_incline_bench_press", "zh": "啞鈴上斜臥推" },
+  {
+    "sourceId": "Decline_Dumbbell_Bench_Press",
+    "id": "db_decline_bench_press",
+    "zh": "啞鈴下斜臥推"
+  },
+  {
+    "sourceId": "Dumbbell_Bench_Press_with_Neutral_Grip",
+    "id": "db_neutral_grip_bench_press",
+    "zh": "啞鈴對握臥推"
+  },
+  { "sourceId": "Dumbbell_Floor_Press", "id": "db_floor_press", "zh": "啞鈴地板臥推" },
+  { "sourceId": "Dumbbell_Flyes", "id": "db_fly", "zh": "啞鈴飛鳥" },
+  { "sourceId": "Incline_Dumbbell_Flyes", "id": "db_incline_fly", "zh": "啞鈴上斜飛鳥" },
+  { "sourceId": "Straight-Arm_Dumbbell_Pullover", "id": "db_pullover", "zh": "啞鈴仰臥拉舉" },
+  { "sourceId": "Cable_Crossover", "id": "cable_crossover", "zh": "繩索夾胸" },
+  { "sourceId": "Low_Cable_Crossover", "id": "cable_low_crossover", "zh": "低位繩索夾胸" },
+  { "sourceId": "Incline_Cable_Flye", "id": "cable_incline_fly", "zh": "上斜繩索飛鳥" },
+  { "sourceId": "Cable_Chest_Press", "id": "cable_chest_press", "zh": "繩索胸推" },
+  { "sourceId": "Butterfly", "id": "machine_pec_deck", "zh": "蝴蝶機夾胸" },
+  { "sourceId": "Machine_Bench_Press", "id": "machine_chest_press", "zh": "坐姿胸推機" },
+  {
+    "sourceId": "Leverage_Incline_Chest_Press",
+    "id": "machine_incline_chest_press",
+    "zh": "上斜胸推機"
+  },
+  { "sourceId": "Smith_Machine_Bench_Press", "id": "smith_bench_press", "zh": "史密斯機臥推" },
+  {
+    "sourceId": "Smith_Machine_Incline_Bench_Press",
+    "id": "smith_incline_bench_press",
+    "zh": "史密斯機上斜臥推"
+  },
+  { "sourceId": "Pushups", "id": "bw_push_up", "zh": "伏地挺身" },
+  { "sourceId": "Push-Up_Wide", "id": "bw_wide_push_up", "zh": "寬距伏地挺身" },
+  {
+    "sourceId": "Push-Ups_-_Close_Triceps_Position",
+    "id": "bw_close_push_up",
+    "zh": "窄距伏地挺身"
+  },
+  {
+    "sourceId": "Push-Ups_With_Feet_Elevated",
+    "id": "bw_decline_push_up",
+    "zh": "下斜伏地挺身（腳墊高）"
+  },
+  { "sourceId": "Incline_Push-Up", "id": "bw_incline_push_up", "zh": "上斜伏地挺身" },
+  { "sourceId": "Plyo_Push-up", "id": "bw_plyo_push_up", "zh": "爆發式伏地挺身" },
+  {
+    "sourceId": "Dips_-_Chest_Version",
+    "id": "bw_chest_dip",
+    "zh": "胸部雙槓撐體",
+    "loadType": "bw_plus"
+  },
+
+  { "sourceId": "Bent_Over_Barbell_Row", "id": "bb_bent_over_row", "zh": "槓鈴俯身划船" },
+  {
+    "sourceId": "Reverse_Grip_Bent-Over_Rows",
+    "id": "bb_reverse_grip_row",
+    "zh": "槓鈴反握俯身划船"
+  },
+  { "sourceId": "T-Bar_Row_with_Handle", "id": "bb_t_bar_row", "zh": "T 槓划船" },
+  {
+    "sourceId": "Bent_Over_One-Arm_Long_Bar_Row",
+    "id": "bb_landmine_row",
+    "zh": "地雷管單臂划船",
+    "unilateral": true
+  },
+  { "sourceId": "Bent-Arm_Barbell_Pullover", "id": "bb_pullover", "zh": "槓鈴仰臥拉舉" },
+  { "sourceId": "Barbell_Shrug", "id": "bb_shrug", "zh": "槓鈴聳肩" },
+  {
+    "sourceId": "One-Arm_Dumbbell_Row",
+    "id": "db_one_arm_row",
+    "zh": "啞鈴單臂划船",
+    "unilateral": true
+  },
+  { "sourceId": "Bent_Over_Two-Dumbbell_Row", "id": "db_bent_over_row", "zh": "啞鈴俯身划船" },
+  { "sourceId": "Dumbbell_Incline_Row", "id": "db_chest_supported_row", "zh": "啞鈴上斜俯臥划船" },
+  { "sourceId": "Dumbbell_Shrug", "id": "db_shrug", "zh": "啞鈴聳肩" },
+  { "sourceId": "Wide-Grip_Lat_Pulldown", "id": "cable_lat_pulldown", "zh": "滑輪下拉（寬握）" },
+  {
+    "sourceId": "Close-Grip_Front_Lat_Pulldown",
+    "id": "cable_close_grip_pulldown",
+    "zh": "窄握滑輪下拉"
+  },
+  { "sourceId": "V-Bar_Pulldown", "id": "cable_v_bar_pulldown", "zh": "V 把滑輪下拉" },
+  {
+    "sourceId": "Underhand_Cable_Pulldowns",
+    "id": "cable_underhand_pulldown",
+    "zh": "反握滑輪下拉"
+  },
+  {
+    "sourceId": "One_Arm_Lat_Pulldown",
+    "id": "cable_single_arm_pulldown",
+    "zh": "單臂滑輪下拉",
+    "unilateral": true
+  },
+  { "sourceId": "Seated_Cable_Rows", "id": "cable_seated_row", "zh": "坐姿繩索划船" },
+  {
+    "sourceId": "Seated_One-arm_Cable_Pulley_Rows",
+    "id": "cable_single_arm_row",
+    "zh": "單臂坐姿繩索划船",
+    "unilateral": true
+  },
+  { "sourceId": "Straight-Arm_Pulldown", "id": "cable_straight_arm_pulldown", "zh": "直臂下拉" },
+  { "sourceId": "Face_Pull", "id": "cable_face_pull", "zh": "繩索面拉" },
+  { "sourceId": "Cable_Shrugs", "id": "cable_shrug", "zh": "繩索聳肩" },
+  { "sourceId": "Leverage_High_Row", "id": "machine_high_row", "zh": "高位划船機" },
+  { "sourceId": "Leverage_Iso_Row", "id": "machine_row", "zh": "坐姿划船機" },
+  { "sourceId": "Lying_T-Bar_Row", "id": "machine_t_bar_row", "zh": "俯臥 T 槓划船機" },
+  {
+    "sourceId": "Smith_Machine_Bent_Over_Row",
+    "id": "smith_bent_over_row",
+    "zh": "史密斯機俯身划船"
+  },
+  { "sourceId": "Pullups", "id": "bw_pull_up", "zh": "引體向上" },
+  { "sourceId": "Chin-Up", "id": "bw_chin_up", "zh": "反手引體向上" },
+  {
+    "sourceId": "Weighted_Pull_Ups",
+    "id": "bw_weighted_pull_up",
+    "zh": "負重引體向上",
+    "loadType": "bw_plus"
+  },
+  {
+    "sourceId": "Band_Assisted_Pull-Up",
+    "id": "bw_assisted_pull_up",
+    "zh": "彈力帶輔助引體向上",
+    "loadType": "assisted"
+  },
+  {
+    "sourceId": "Inverted_Row",
+    "id": "bw_inverted_row",
+    "zh": "反向划船",
+    "loadType": "bodyweight"
+  },
+  {
+    "sourceId": "Scapular_Pull-Up",
+    "id": "bw_scapular_pull_up",
+    "zh": "肩胛引體",
+    "loadType": "bodyweight"
+  },
+  { "sourceId": "Muscle_Up", "id": "bw_muscle_up", "zh": "雙力臂", "loadType": "bodyweight" },
+  { "sourceId": "Rope_Climb", "id": "rope_climb", "zh": "爬繩", "loadType": "bodyweight" },
+
+  { "sourceId": "Standing_Military_Press", "id": "bb_overhead_press", "zh": "槓鈴站姿肩推" },
+  {
+    "sourceId": "Seated_Barbell_Military_Press",
+    "id": "bb_seated_overhead_press",
+    "zh": "槓鈴坐姿肩推"
+  },
+  { "sourceId": "Push_Press", "id": "bb_push_press", "zh": "槓鈴借力推" },
+  { "sourceId": "Upright_Barbell_Row", "id": "bb_upright_row", "zh": "槓鈴直立划船" },
+  { "sourceId": "Dumbbell_Shoulder_Press", "id": "db_shoulder_press", "zh": "啞鈴肩推" },
+  {
+    "sourceId": "Standing_Dumbbell_Press",
+    "id": "db_standing_shoulder_press",
+    "zh": "啞鈴站姿肩推"
+  },
+  { "sourceId": "Arnold_Dumbbell_Press", "id": "db_arnold_press", "zh": "阿諾肩推" },
+  { "sourceId": "Side_Lateral_Raise", "id": "db_lateral_raise", "zh": "啞鈴側平舉" },
+  { "sourceId": "Front_Dumbbell_Raise", "id": "db_front_raise", "zh": "啞鈴前平舉" },
+  { "sourceId": "Reverse_Flyes", "id": "db_reverse_fly", "zh": "啞鈴反向飛鳥" },
+  {
+    "sourceId": "Seated_Bent-Over_Rear_Delt_Raise",
+    "id": "db_rear_delt_raise",
+    "zh": "坐姿俯身後三角平舉"
+  },
+  { "sourceId": "Standing_Dumbbell_Upright_Row", "id": "db_upright_row", "zh": "啞鈴直立划船" },
+  {
+    "sourceId": "External_Rotation",
+    "id": "db_external_rotation",
+    "zh": "啞鈴肩外旋",
+    "unilateral": true
+  },
+  { "sourceId": "Cable_Seated_Lateral_Raise", "id": "cable_lateral_raise", "zh": "繩索側平舉" },
+  { "sourceId": "Front_Cable_Raise", "id": "cable_front_raise", "zh": "繩索前平舉" },
+  { "sourceId": "Cable_Rear_Delt_Fly", "id": "cable_rear_delt_fly", "zh": "繩索反向飛鳥" },
+  {
+    "sourceId": "External_Rotation_with_Cable",
+    "id": "cable_external_rotation",
+    "zh": "繩索肩外旋",
+    "unilateral": true
+  },
+  {
+    "sourceId": "Cable_Internal_Rotation",
+    "id": "cable_internal_rotation",
+    "zh": "繩索肩內旋",
+    "unilateral": true
+  },
+  { "sourceId": "Machine_Shoulder_Military_Press", "id": "machine_shoulder_press", "zh": "肩推機" },
+  { "sourceId": "Reverse_Machine_Flyes", "id": "machine_reverse_fly", "zh": "反向蝴蝶機" },
+  {
+    "sourceId": "Smith_Machine_Overhead_Shoulder_Press",
+    "id": "smith_overhead_press",
+    "zh": "史密斯機肩推"
+  },
+  { "sourceId": "Band_Pull_Apart", "id": "band_pull_apart", "zh": "彈力帶拉開" },
+  { "sourceId": "Handstand_Push-Ups", "id": "bw_handstand_push_up", "zh": "倒立伏地挺身" },
+
+  { "sourceId": "Barbell_Curl", "id": "bb_curl", "zh": "槓鈴彎舉" },
+  { "sourceId": "EZ-Bar_Curl", "id": "ez_curl", "zh": "EZ 槓彎舉" },
+  { "sourceId": "Preacher_Curl", "id": "bb_preacher_curl", "zh": "槓鈴牧師椅彎舉" },
+  { "sourceId": "Reverse_Barbell_Curl", "id": "bb_reverse_curl", "zh": "槓鈴反握彎舉" },
+  { "sourceId": "Drag_Curl", "id": "bb_drag_curl", "zh": "槓鈴拖曳彎舉" },
+  { "sourceId": "Dumbbell_Bicep_Curl", "id": "db_curl", "zh": "啞鈴彎舉" },
+  {
+    "sourceId": "Dumbbell_Alternate_Bicep_Curl",
+    "id": "db_alternating_curl",
+    "zh": "啞鈴交替彎舉"
+  },
+  { "sourceId": "Hammer_Curls", "id": "db_hammer_curl", "zh": "啞鈴錘式彎舉" },
+  { "sourceId": "Incline_Dumbbell_Curl", "id": "db_incline_curl", "zh": "啞鈴上斜彎舉" },
+  {
+    "sourceId": "Concentration_Curls",
+    "id": "db_concentration_curl",
+    "zh": "啞鈴集中彎舉",
+    "unilateral": true
+  },
+  {
+    "sourceId": "One_Arm_Dumbbell_Preacher_Curl",
+    "id": "db_preacher_curl",
+    "zh": "啞鈴牧師椅彎舉",
+    "unilateral": true
+  },
+  { "sourceId": "Zottman_Curl", "id": "db_zottman_curl", "zh": "啞鈴佐特曼彎舉" },
+  { "sourceId": "Spider_Curl", "id": "ez_spider_curl", "zh": "EZ 槓蜘蛛彎舉" },
+  { "sourceId": "Standing_Biceps_Cable_Curl", "id": "cable_curl", "zh": "繩索彎舉" },
+  {
+    "sourceId": "Cable_Hammer_Curls_-_Rope_Attachment",
+    "id": "cable_rope_hammer_curl",
+    "zh": "繩索錘式彎舉"
+  },
+  { "sourceId": "Overhead_Cable_Curl", "id": "cable_overhead_curl", "zh": "高位繩索彎舉" },
+  { "sourceId": "Machine_Preacher_Curls", "id": "machine_preacher_curl", "zh": "牧師椅彎舉機" },
+  { "sourceId": "Machine_Bicep_Curl", "id": "machine_curl", "zh": "二頭彎舉機" },
+  { "sourceId": "Triceps_Pushdown", "id": "cable_triceps_pushdown", "zh": "繩索三頭下壓（直槓）" },
+  {
+    "sourceId": "Triceps_Pushdown_-_Rope_Attachment",
+    "id": "cable_rope_pushdown",
+    "zh": "繩索三頭下壓（繩索）"
+  },
+  {
+    "sourceId": "Triceps_Pushdown_-_V-Bar_Attachment",
+    "id": "cable_v_bar_pushdown",
+    "zh": "繩索三頭下壓（V 把）"
+  },
+  {
+    "sourceId": "Reverse_Grip_Triceps_Pushdown",
+    "id": "cable_reverse_grip_pushdown",
+    "zh": "反握三頭下壓"
+  },
+  {
+    "sourceId": "Triceps_Overhead_Extension_with_Rope",
+    "id": "cable_overhead_triceps_extension",
+    "zh": "繩索過頭三頭伸展"
+  },
+  { "sourceId": "EZ-Bar_Skullcrusher", "id": "ez_skull_crusher", "zh": "EZ 槓仰臥三頭伸展" },
+  { "sourceId": "JM_Press", "id": "bb_jm_press", "zh": "JM 推" },
+  {
+    "sourceId": "Standing_Dumbbell_Triceps_Extension",
+    "id": "db_overhead_triceps_extension",
+    "zh": "啞鈴過頭三頭伸展"
+  },
+  {
+    "sourceId": "Lying_Dumbbell_Tricep_Extension",
+    "id": "db_lying_triceps_extension",
+    "zh": "啞鈴仰臥三頭伸展"
+  },
+  { "sourceId": "Tricep_Dumbbell_Kickback", "id": "db_triceps_kickback", "zh": "啞鈴三頭後踢" },
+  { "sourceId": "Tate_Press", "id": "db_tate_press", "zh": "泰特推" },
+  {
+    "sourceId": "Machine_Triceps_Extension",
+    "id": "machine_triceps_extension",
+    "zh": "三頭伸展機"
+  },
+  { "sourceId": "Dip_Machine", "id": "machine_dip", "zh": "坐姿撐體機" },
+  {
+    "sourceId": "Dips_-_Triceps_Version",
+    "id": "bw_triceps_dip",
+    "zh": "三頭雙槓撐體",
+    "loadType": "bw_plus"
+  },
+  { "sourceId": "Bench_Dips", "id": "bw_bench_dip", "zh": "板凳撐體" },
+  {
+    "sourceId": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench",
+    "id": "bb_wrist_curl",
+    "zh": "槓鈴腕彎舉"
+  },
+  {
+    "sourceId": "Palms-Down_Wrist_Curl_Over_A_Bench",
+    "id": "bb_reverse_wrist_curl",
+    "zh": "槓鈴反握腕彎舉"
+  },
+  { "sourceId": "Seated_Dumbbell_Palms-Up_Wrist_Curl", "id": "db_wrist_curl", "zh": "啞鈴腕彎舉" },
+  {
+    "sourceId": "Farmers_Walk",
+    "id": "farmers_walk",
+    "zh": "農夫走路",
+    "equipmentProfileId": "builtin:kg_dumbbell"
+  },
+  { "sourceId": "Wrist_Roller", "id": "wrist_roller", "zh": "捲腕器" },
+  { "sourceId": "Plate_Pinch", "id": "plate_pinch", "zh": "槓片捏握" },
+
+  { "sourceId": "Plank", "id": "bw_plank", "zh": "棒式", "loadType": "time" },
+  {
+    "sourceId": "Side_Bridge",
+    "id": "bw_side_plank",
+    "zh": "側棒式",
+    "loadType": "time",
+    "unilateral": true
+  },
+  { "sourceId": "Crunches", "id": "bw_crunch", "zh": "捲腹" },
+  { "sourceId": "Sit-Up", "id": "bw_sit_up", "zh": "仰臥起坐" },
+  { "sourceId": "Reverse_Crunch", "id": "bw_reverse_crunch", "zh": "反向捲腹" },
+  { "sourceId": "Decline_Crunch", "id": "bw_decline_crunch", "zh": "下斜捲腹" },
+  { "sourceId": "Oblique_Crunches_-_On_The_Floor", "id": "bw_oblique_crunch", "zh": "側捲腹" },
+  { "sourceId": "Hanging_Leg_Raise", "id": "bw_hanging_leg_raise", "zh": "懸垂抬腿" },
+  {
+    "sourceId": "Knee_Hip_Raise_On_Parallel_Bars",
+    "id": "bw_captains_chair_knee_raise",
+    "zh": "雙槓提膝",
+    "loadType": "bodyweight"
+  },
+  { "sourceId": "Flat_Bench_Lying_Leg_Raise", "id": "bw_lying_leg_raise", "zh": "仰臥抬腿" },
+  { "sourceId": "Russian_Twist", "id": "bw_russian_twist", "zh": "俄羅斯轉體" },
+  { "sourceId": "Dead_Bug", "id": "bw_dead_bug", "zh": "死蟲式" },
+  {
+    "sourceId": "Mountain_Climbers",
+    "id": "bw_mountain_climber",
+    "zh": "登山者",
+    "loadType": "bodyweight"
+  },
+  { "sourceId": "Ab_Roller", "id": "ab_wheel_rollout", "zh": "健腹輪", "loadType": "bodyweight" },
+  { "sourceId": "Cable_Crunch", "id": "cable_crunch", "zh": "跪姿繩索捲腹" },
+  { "sourceId": "Pallof_Press", "id": "cable_pallof_press", "zh": "帕洛夫推", "unilateral": true },
+  {
+    "sourceId": "Standing_Cable_Wood_Chop",
+    "id": "cable_wood_chop",
+    "zh": "繩索伐木式",
+    "unilateral": true
+  },
+  { "sourceId": "Ab_Crunch_Machine", "id": "machine_ab_crunch", "zh": "腹部捲腹機" },
+  { "sourceId": "Dumbbell_Side_Bend", "id": "db_side_bend", "zh": "啞鈴側彎", "unilateral": true },
+  {
+    "sourceId": "Exercise_Ball_Crunch",
+    "id": "ball_crunch",
+    "zh": "抗力球捲腹",
+    "loadType": "bodyweight"
+  },
+  { "sourceId": "Landmine_180s", "id": "bb_landmine_rotation", "zh": "地雷管旋轉" },
+
+  {
+    "sourceId": "One-Arm_Kettlebell_Swings",
+    "id": "kb_swing",
+    "zh": "壺鈴單手擺盪",
+    "unilateral": true
+  },
+  {
+    "sourceId": "Kettlebell_Turkish_Get-Up_Squat_style",
+    "id": "kb_turkish_get_up",
+    "zh": "壺鈴土耳其起立",
+    "unilateral": true
+  },
+  { "sourceId": "Kettlebell_Windmill", "id": "kb_windmill", "zh": "壺鈴風車", "unilateral": true },
+  {
+    "sourceId": "Two-Arm_Kettlebell_Military_Press",
+    "id": "kb_overhead_press",
+    "zh": "壺鈴雙手肩推"
+  },
+  {
+    "sourceId": "One-Arm_Kettlebell_Snatch",
+    "id": "kb_snatch",
+    "zh": "壺鈴單手抓舉",
+    "unilateral": true
+  },
+  {
+    "sourceId": "One-Arm_Kettlebell_Clean",
+    "id": "kb_clean",
+    "zh": "壺鈴單手上搏",
+    "unilateral": true
+  },
+  { "sourceId": "Kettlebell_Thruster", "id": "kb_thruster", "zh": "壺鈴火箭推" },
+  {
+    "sourceId": "One-Arm_Kettlebell_Row",
+    "id": "kb_row",
+    "zh": "壺鈴單臂划船",
+    "unilateral": true
+  },
+  { "sourceId": "Power_Clean", "id": "bb_power_clean", "zh": "槓鈴瞬發上搏" },
+  { "sourceId": "Hang_Clean", "id": "bb_hang_clean", "zh": "槓鈴懸垂上搏" },
+  { "sourceId": "Clean", "id": "bb_clean", "zh": "槓鈴上搏" },
+  { "sourceId": "Clean_and_Jerk", "id": "bb_clean_and_jerk", "zh": "挺舉" },
+  { "sourceId": "Snatch", "id": "bb_snatch", "zh": "抓舉" },
+  { "sourceId": "Power_Snatch", "id": "bb_power_snatch", "zh": "瞬發抓舉" },
+  { "sourceId": "Hang_Snatch", "id": "bb_hang_snatch", "zh": "懸垂抓舉" },
+  { "sourceId": "Split_Jerk", "id": "bb_split_jerk", "zh": "分腿上挺" },
+  { "sourceId": "Power_Jerk", "id": "bb_power_jerk", "zh": "瞬發上挺" },
+  { "sourceId": "Clean_Pull", "id": "bb_clean_pull", "zh": "上搏拉" },
+  { "sourceId": "Snatch_Pull", "id": "bb_snatch_pull", "zh": "抓舉拉" },
+  { "sourceId": "Overhead_Slam", "id": "med_ball_slam", "zh": "藥球砸地" },
+  { "sourceId": "Medicine_Ball_Chest_Pass", "id": "med_ball_chest_pass", "zh": "藥球胸前傳" },
+  { "sourceId": "Battling_Ropes", "id": "battle_ropes", "zh": "戰繩", "loadType": "time" },
+  { "sourceId": "Tire_Flip", "id": "tire_flip", "zh": "翻輪胎" },
+
+  {
+    "sourceId": "Trail_Running_Walking",
+    "id": "run_outdoor",
+    "zh": "戶外跑步",
+    "loadType": "distance"
+  },
+  {
+    "sourceId": "Running_Treadmill",
+    "id": "run_treadmill",
+    "zh": "跑步機跑步",
+    "loadType": "distance"
+  },
+  {
+    "sourceId": "Walking_Treadmill",
+    "id": "walk_treadmill",
+    "zh": "跑步機健走",
+    "loadType": "distance"
+  },
+  {
+    "sourceId": "Rowing_Stationary",
+    "id": "row_erg",
+    "zh": "划船機（有氧）",
+    "loadType": "distance",
+    "equipmentProfileId": null
+  },
+  {
+    "sourceId": "Bicycling_Stationary",
+    "id": "bike_stationary",
+    "zh": "室內腳踏車",
+    "loadType": "distance",
+    "equipmentProfileId": null
+  },
+  {
+    "sourceId": "Recumbent_Bike",
+    "id": "bike_recumbent",
+    "zh": "臥式腳踏車",
+    "loadType": "distance",
+    "equipmentProfileId": null
+  },
+  { "sourceId": "Bicycling", "id": "bike_outdoor", "zh": "戶外騎車", "loadType": "distance" },
+  {
+    "sourceId": "Elliptical_Trainer",
+    "id": "elliptical",
+    "zh": "滑步機",
+    "equipmentProfileId": null
+  },
+  { "sourceId": "Stairmaster", "id": "stair_climber", "zh": "踩階機", "equipmentProfileId": null },
+  { "sourceId": "Rope_Jumping", "id": "jump_rope", "zh": "跳繩" }
+]

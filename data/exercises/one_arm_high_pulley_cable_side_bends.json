@@ -1,0 +1,38 @@
+{
+  "id": "one_arm_high_pulley_cable_side_bends",
+  "tier": "more",
+  "name": {
+    "en": "One-Arm High-Pulley Cable Side Bends"
+  },
+  "primaryMuscles": [
+    "abdominals"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Connect a standard handle to a tower. Move cable to highest pulley position.",
+      "Stand with side to cable. With one hand, reach up and grab handle with underhand grip.",
+      "Pull down cable until elbow touches your side and the handle is by your shoulder.",
+      "Position feet hip-width apart. Place free hand on hip to help gauge pivot point.",
+      "Keep arm in static position. Contract oblique to bring the weight down in a side crunch.",
+      "Once you reach maximum contraction, slowly release the weight to the starting position. The weight stack should never be unloaded in a resting position. The aim is constant tension during the set.",
+      "Repeat to failure.",
+      "Then, reposition and repeat the same series of movements on the opposite side."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "One-Arm_High-Pulley_Cable_Side_Bends",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

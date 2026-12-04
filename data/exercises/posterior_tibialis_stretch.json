@@ -1,0 +1,32 @@
+{
+  "id": "posterior_tibialis_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Posterior Tibialis Stretch"
+  },
+  "primaryMuscles": [
+    "calves"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": null,
+  "force": "static",
+  "level": "intermediate",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "In a seated position, loop a belt, rope, or band around one foot. This will be your starting position.",
+      "With the leg extended and the heel off of the ground, pull on the belt so that the foot is everted, with the outside of the foot being pulled towards you. Hold for 10-20 seconds, and then switch sides."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Posterior_Tibialis_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

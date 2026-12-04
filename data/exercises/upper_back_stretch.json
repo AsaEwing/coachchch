@@ -1,0 +1,31 @@
+{
+  "id": "upper_back_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Upper Back Stretch"
+  },
+  "primaryMuscles": [
+    "middle back"
+  ],
+  "secondaryMuscles": [
+    "middle back"
+  ],
+  "equipment": [],
+  "mechanic": null,
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Clasp fingers together with your thumbs pointing down, round your shoulders as you reach your hands forward."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Upper_Back_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

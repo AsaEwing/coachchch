@@ -1,0 +1,36 @@
+{
+  "id": "standing_olympic_plate_hand_squeeze",
+  "tier": "more",
+  "name": {
+    "en": "Standing Olympic Plate Hand Squeeze"
+  },
+  "primaryMuscles": [
+    "forearms"
+  ],
+  "secondaryMuscles": [
+    "biceps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "To begin, stand straight while holding a weight plate by the ridge at arm's length in each hand using a neutral grip (palms facing in). You feet should be shoulder width apart from each other. This will be your starting position.",
+      "Lower the plates until the fingers are nearly extended but can still hold weights. Inhale as you lower the plates.",
+      "Now raise the plates back to the starting position as you exhale by closing your hands.",
+      "Repeat for the recommended amount of repetitions prescribed in your program."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Standing_Olympic_Plate_Hand_Squeeze",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

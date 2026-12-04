@@ -1,0 +1,37 @@
+{
+  "id": "suspended_push_up",
+  "tier": "more",
+  "name": {
+    "en": "Suspended Push-Up"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [
+    "shoulders",
+    "triceps"
+  ],
+  "equipment": [
+    "other"
+  ],
+  "mechanic": "compound",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Anchor your suspension straps securely to the top of a rack or other object.",
+      "Leaning into the straps, take a handle in each hand and move into a push-up plank position. You should be as close to parallel to the ground as you can manage with your arms fully extended, maintaining good posture.",
+      "Maintaining a straight, rigid torso, descend slowly by allowing the elbows to flex.",
+      "Continue until your elbows break 90 degrees, pausing before you extend to return to the starting position."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Suspended_Push-Up",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

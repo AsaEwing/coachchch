@@ -1,0 +1,29 @@
+{
+  "id": "shoulder_stretch",
+  "tier": "more",
+  "name": {
+    "en": "Shoulder Stretch"
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [],
+  "mechanic": null,
+  "force": "pull",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Reach your left arm across your body and hold it straight."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Shoulder_Stretch",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

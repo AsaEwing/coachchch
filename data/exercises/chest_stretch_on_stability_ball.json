@@ -1,0 +1,33 @@
+{
+  "id": "chest_stretch_on_stability_ball",
+  "tier": "more",
+  "name": {
+    "en": "Chest Stretch on Stability Ball"
+  },
+  "primaryMuscles": [
+    "chest"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "exercise ball"
+  ],
+  "mechanic": "isolation",
+  "force": "static",
+  "level": "beginner",
+  "category": "stretching",
+  "loadType": "time",
+  "defaultEquipmentProfileId": null,
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Get on your hands and knees next to an exercise ball.",
+      "Place your elbows on top of the ball, keeping your arm out to your side. This will be your starting position.",
+      "Lower your torso towards the floor, keeping your elbow on top of the ball. Hold the stretch for 20-30 seconds, and repeat with the other arm."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Chest_Stretch_on_Stability_Ball",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}

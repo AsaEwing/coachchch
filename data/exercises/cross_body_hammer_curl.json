@@ -1,0 +1,36 @@
+{
+  "id": "cross_body_hammer_curl",
+  "tier": "more",
+  "name": {
+    "en": "Cross Body Hammer Curl"
+  },
+  "primaryMuscles": [
+    "biceps"
+  ],
+  "secondaryMuscles": [
+    "forearms"
+  ],
+  "equipment": [
+    "dumbbell"
+  ],
+  "mechanic": "isolation",
+  "force": "pull",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:kg_dumbbell",
+  "unilateral": false,
+  "instructions": {
+    "en": [
+      "Stand up straight with a dumbbell in each hand. Your hands should be down at your side with your palms facing in.",
+      "While keeping your palms facing in and without twisting your arm, curl the dumbbell of the right arm up towards your left shoulder as you exhale. Touch the top of the dumbbell to your shoulder and hold the contraction for a second.",
+      "Slowly lower the dumbbell along the same path as you inhale and then repeat the same movement for the left arm.",
+      "Continue alternating in this fashion until the recommended amount of repetitions is performed for each arm."
+    ]
+  },
+  "source": {
+    "name": "free-exercise-db",
+    "id": "Cross_Body_Hammer_Curl",
+    "commit": "f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5"
+  }
+}
