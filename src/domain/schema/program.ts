@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { z } from 'zod';
-import { EntityBase, EquipmentProfileId, ExerciseId, IsoDate, Rpe, UuidV7, Weight } from './common';
+import {
+  Distance,
+  DurationSec,
+  EntityBase,
+  EquipmentProfileId,
+  ExerciseId,
+  IsoDate,
+  Rpe,
+  UuidV7,
+  Weight,
+} from './common';
 
 export const SetType = z.enum(['warmup', 'working', 'drop', 'failure']);
 export type SetType = z.infer<typeof SetType>;
@@ -17,6 +27,8 @@ export const PlannedTarget = z
     rpe: Rpe.nullable(),
     rir: z.number().int().min(0).nullable(),
     restSec: z.number().int().min(0).nullable(),
+    durationSec: DurationSec.nullable().optional(),
+    distance: Distance.nullable().optional(),
     note: z.string(),
   })
   .refine((t) => t.load === null || t.pct1RM === null, {

@@ -36,6 +36,15 @@ export const Weight = z.object({
   unit: WeightUnit,
 });
 
+export const DistanceUnit = z.enum(['m', 'km', 'mi']);
+export const Distance = z.object({
+  value: z.number().finite().nonnegative(),
+  unit: DistanceUnit,
+});
+
+/** Whole seconds, for time and distance exercises. */
+export const DurationSec = z.number().int().min(0);
+
 export const Rpe = z.number().min(1).max(10);
 
 export const Timestamps = {

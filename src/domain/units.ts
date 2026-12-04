@@ -22,3 +22,29 @@ export function fromKg(kg: number, unit: WeightUnit): number {
 export function convert(weight: Weight, unit: WeightUnit): Weight {
   return { value: fromKg(toKg(weight), unit), unit };
 }
+
+export type DistanceUnit = 'm' | 'km' | 'mi';
+
+/** A distance exactly as the user entered it. Never rewrite the stored value. */
+export interface Distance {
+  value: number;
+  unit: DistanceUnit;
+}
+
+export const MI_TO_M = 1609.344;
+
+export function toMeters(distance: Distance): number {
+  if (distance.unit === 'm') return distance.value;
+  return distance.value * (distance.unit === 'km' ? 1000 : MI_TO_M);
+}
+
+/** Seconds per km or per mile; null when there is no distance. Computed, never stored. */
+export function paceSecPer(
+  durationSec: number,
+  distance: Distance,
+  per: 'km' | 'mi',
+): number | null {
+  const meters = toMeters(distance);
+  if (meters <= 0) return null;
+  return (durationSec / meters) * (per === 'km' ? 1000 : MI_TO_M);
+}

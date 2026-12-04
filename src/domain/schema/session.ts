@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { z } from 'zod';
 import {
+  Distance,
+  DurationSec,
   EntityBase,
   EquipmentProfileId,
   ExerciseId,
@@ -17,6 +19,8 @@ const Performance = z.object({
   reps: z.number().int().min(0).nullable(),
   load: Weight.nullable(),
   rpe: Rpe.nullable(),
+  durationSec: DurationSec.nullable().optional(),
+  distance: Distance.nullable().optional(),
 });
 
 export const LoggedSet = z.object({

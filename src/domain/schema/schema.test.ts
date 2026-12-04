@@ -7,6 +7,7 @@ import { EquipmentProfileId, ExerciseId, Weight } from './common';
 import { EquipmentProfile } from './equipment';
 import { Exercise } from './exercise';
 import { PlannedTarget, Program } from './program';
+import { LoggedSet } from './session';
 import { ProjectFile } from './project';
 import { Trainee } from './trainee';
 
@@ -184,5 +185,48 @@ describe('ProjectFile', () => {
   it('accepts the fixture project and rejects other versions', () => {
     expect(ok(ProjectFile, makeProject())).toBe(true);
     expect(ok(ProjectFile, { ...makeProject(), schemaVersion: 2 })).toBe(false);
+  });
+});
+
+describe('time and distance', () => {
+  const set = {
+    id: uuidv7(),
+    plannedSetId: null,
+    type: 'working',
+    target: null,
+    actual: { reps: null, load: null, rpe: 6 },
+    completed: true,
+    completedAt: T0,
+    note: '',
+  };
+  it('fields are optional so existing data stays valid', () => {
+    expect(ok(LoggedSet, set)).toBe(true);
+  });
+  it('accepts a run with distance and duration', () => {
+    const run = {
+      ...set,
+      actual: { ...set.actual, durationSec: 1690, distance: { value: 5, unit: 'km' } },
+    };
+    expect(LoggedSet.parse(run).actual.distance).toEqual({ value: 5, unit: 'km' });
+  });
+  it('rejects unknown distance units and fractional seconds', () => {
+    expect(
+      ok(LoggedSet, { ...set, actual: { ...set.actual, distance: { value: 5, unit: 'yd' } } }),
+    ).toBe(false);
+    expect(ok(LoggedSet, { ...set, actual: { ...set.actual, durationSec: 1.5 } })).toBe(false);
+  });
+  it('planned targets can hold a duration', () => {
+    const target = {
+      reps: null,
+      load: null,
+      pct1RM: null,
+      rpe: null,
+      rir: null,
+      restSec: 60,
+      durationSec: 60,
+      distance: null,
+      note: '',
+    };
+    expect(ok(PlannedTarget, target)).toBe(true);
   });
 });
