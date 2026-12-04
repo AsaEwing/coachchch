@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useMemo, useState } from 'react';
+import { buildExerciseFeedbackUrl, exerciseToFeedbackPayload } from '../../domain/feedback';
 import { exerciseName, searchExercises } from '../../domain/library';
 import { Equipment, Muscle, type LibraryTier } from '../../domain/schema/library';
 import { useI18n } from '../../i18n';
@@ -8,6 +9,8 @@ import { equipmentKey, muscleKey } from '../../i18n/vocabulary';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { Select, TextInput } from '../../ui/Field';
+import { useFeedbackConfig } from '../feedback/context';
+import { FeedbackLink } from '../feedback/FeedbackLink';
 import { CustomExerciseForm } from './CustomExerciseForm';
 import { useLibrary, type PickerExercise } from './library';
 
@@ -24,6 +27,7 @@ export function ExercisePicker({
   onPick: (exercise: PickerExercise) => void;
 }) {
   const { t, locale } = useI18n();
+  const feedbackConfig = useFeedbackConfig();
   const { status, exercises } = useLibrary();
   const [query, setQuery] = useState('');
   const [muscle, setMuscle] = useState('');
@@ -40,6 +44,18 @@ export function ExercisePicker({
       }),
     [exercises, query, muscle, equipment, tier],
   );
+
+  const suggestUrl = buildExerciseFeedbackUrl(feedbackConfig, {
+    ...(query.trim()
+      ? locale === 'zh-TW'
+        ? { nameZh: query.trim() }
+        : { nameEn: query.trim() }
+      : {}),
+    ...(muscle ? { primaryMuscles: [muscle] } : {}),
+    ...(equipment ? { equipment: [equipment] } : {}),
+    appVersion: __APP_VERSION__,
+    locale,
+  });
 
   function pick(e: PickerExercise) {
     onPick(e);
@@ -124,14 +140,20 @@ export function ExercisePicker({
             {results.slice(0, PAGE).map((e) => {
               const main = exerciseName(e, locale);
               const other = locale === 'zh-TW' ? e.name.en : e.name['zh-TW'];
+              const reportUrl = e.custom
+                ? buildExerciseFeedbackUrl(
+                    feedbackConfig,
+                    exerciseToFeedbackPayload(e, { appVersion: __APP_VERSION__, locale }),
+                  )
+                : null;
               return (
-                <li key={e.id}>
+                <li key={e.id} className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => pick(e)}
-                    className="flex min-h-12 w-full flex-col items-start justify-center rounded-lg px-3 py-1 text-left hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-400"
+                    className="flex min-h-12 min-w-0 flex-1 flex-col items-start justify-center rounded-lg px-3 py-1 text-left hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-400"
                   >
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
                       {main}
                       {e.custom && (
                         <span className="rounded bg-amber-500/20 px-1.5 text-xs text-amber-200">
@@ -143,10 +165,23 @@ export function ExercisePicker({
                       <span className="text-xs text-slate-400">{other}</span>
                     )}
                   </button>
+                  {e.custom && (
+                    <FeedbackLink
+                      url={reportUrl}
+                      label={t('feedback.reportShort')}
+                      ariaLabel={t('feedback.reportExerciseAria', { name: main })}
+                      variant="ghost"
+                      className="shrink-0"
+                    />
+                  )}
                 </li>
               );
             })}
           </ul>
+          <div className="mt-2 flex flex-col gap-2 border-t border-slate-700 pt-3">
+            <FeedbackLink url={suggestUrl} label={t('feedback.suggestExercise')} />
+            <p className="text-xs text-slate-400">{t('feedback.cc0Notice')}</p>
+          </div>
         </div>
       )}
     </Dialog>

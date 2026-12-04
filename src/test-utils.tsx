@@ -5,12 +5,17 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { Router } from 'wouter';
 import { memoryLocation } from 'wouter/memory-location';
+import { FEEDBACK_CONFIG, type FeedbackConfig } from './domain/feedback';
 import { uuidv7 } from './domain/ids';
 import type { LibraryExercise } from './domain/schema/library';
 import { DEFAULT_SETTINGS, type Settings } from './domain/schema/settings';
 import { RepoProvider } from './features/app/RepoProvider';
+import { SettingsI18nProvider } from './features/app/SettingsI18nProvider';
 import { LibraryProvider } from './features/exercises/LibraryProvider';
-import { I18nProvider } from './i18n';
+import { FeedbackConfigContext } from './features/feedback/context';
+import type { PersistResult } from './pwa/persist';
+import type { PlatformEnv } from './pwa/platform';
+import { PwaProvider } from './pwa/PwaProvider';
 import { CoachchchDB, Repository } from './storage';
 
 const SHA = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
@@ -67,20 +72,36 @@ export async function withSettings(repo: Repository, over: Partial<Settings> = {
   await repo.saveSettings({ ...DEFAULT_SETTINGS, mode: 'coach', ownerName: '測試教練', ...over });
 }
 
-/** Render with repository, zh-TW strings, a stub library and an in-memory router. */
+/** Render with repository, synced i18n, stub library, PWA provider and an in-memory router. */
 export function renderWithApp(
   ui: ReactNode,
-  { repo = newRepo(), path = '/' }: { repo?: Repository; path?: string } = {},
+  {
+    repo = newRepo(),
+    path = '/',
+    pwaEnv,
+    persist = () => Promise.resolve('granted' as PersistResult),
+    feedbackConfig = FEEDBACK_CONFIG,
+  }: {
+    repo?: Repository;
+    path?: string;
+    pwaEnv?: PlatformEnv;
+    persist?: () => Promise<PersistResult>;
+    feedbackConfig?: FeedbackConfig;
+  } = {},
 ) {
   const location = memoryLocation({ path, record: true });
   const load = () => Promise.resolve(TEST_LIBRARY);
   const result = render(
     <RepoProvider repo={repo}>
-      <I18nProvider locale="zh-TW">
-        <LibraryProvider load={load}>
-          <Router hook={location.hook}>{ui}</Router>
-        </LibraryProvider>
-      </I18nProvider>
+      <SettingsI18nProvider defaultLocale="zh-TW">
+        <PwaProvider persist={persist} env={pwaEnv}>
+          <FeedbackConfigContext.Provider value={feedbackConfig}>
+            <LibraryProvider load={load}>
+              <Router hook={location.hook}>{ui}</Router>
+            </LibraryProvider>
+          </FeedbackConfigContext.Provider>
+        </PwaProvider>
+      </SettingsI18nProvider>
     </RepoProvider>,
   );
   return { ...result, repo, location };

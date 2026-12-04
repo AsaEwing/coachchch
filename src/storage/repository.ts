@@ -120,4 +120,15 @@ export class Repository {
     });
     return value;
   }
+
+  /** Atomically merge a partial patch into stored settings inside one transaction. */
+  async updateSettings(patch: Partial<Settings>): Promise<Settings> {
+    return this.db.transaction('rw', this.db.kv, async () => {
+      const current = await this.getSettings();
+      const value = Settings.parse({ ...current, ...patch });
+      await this.db.kv.put({ key: SETTINGS_KEY, value });
+      await markChanged(this.db, [SETTINGS_KEY], this.clock.now());
+      return value;
+    });
+  }
 }

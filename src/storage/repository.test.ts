@@ -108,4 +108,18 @@ describe('Repository', () => {
     await db.kv.put({ key: 'settings', value: { locale: 'xx' } });
     expect(await repo.getSettings()).toEqual(DEFAULT_SETTINGS);
   });
+
+  it('updateSettings merges concurrent patches atomically', async () => {
+    const { repo } = setup();
+    await Promise.all([
+      repo.updateSettings({ displayUnit: 'lb' }),
+      repo.updateSettings({ e1rmFormula: 'brzycki' }),
+      repo.updateSettings({ defaultRestSec: 120 }),
+    ]);
+    expect(await repo.getSettings()).toMatchObject({
+      displayUnit: 'lb',
+      e1rmFormula: 'brzycki',
+      defaultRestSec: 120,
+    });
+  });
 });

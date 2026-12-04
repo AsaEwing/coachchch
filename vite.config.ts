@@ -44,7 +44,13 @@ export default defineConfig({
     setupFiles: ['src/test-setup.ts'],
     coverage: {
       provider: 'v8',
-      include: ['src/domain/**/*.ts', 'src/storage/**/*.ts', 'src/pwa/persist.ts'],
+      include: [
+        'src/domain/**/*.ts',
+        'src/storage/**/*.ts',
+        'src/pwa/persist.ts',
+        'src/pwa/platform.ts',
+        'src/pwa/theme.ts',
+      ],
       exclude: [
         '**/*.test.ts',
         'src/domain/test-fixtures.ts',

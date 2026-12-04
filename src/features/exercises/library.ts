@@ -7,6 +7,7 @@ import { LibraryExercise } from '../../domain/schema/library';
 
 /** What the picker and editor need from both library and custom exercises. */
 export interface PickerExercise extends SearchableExercise {
+  mechanic: Exercise['mechanic'];
   loadType: LoadType;
   defaultEquipmentProfileId: string | null;
   unilateral: boolean;
@@ -48,6 +49,7 @@ export function customToPicker(e: Exercise): PickerExercise {
     primaryMuscles: e.primaryMuscles,
     secondaryMuscles: e.secondaryMuscles,
     equipment: e.equipment,
+    mechanic: e.mechanic,
     loadType: e.loadType,
     defaultEquipmentProfileId: e.defaultEquipmentProfileId,
     unilateral: e.unilateral,
