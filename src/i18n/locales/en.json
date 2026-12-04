@@ -1,5 +1,10 @@
 {
   "app.name": "coachchch",
   "app.tagline": "Coach, with an echo — your training logs stay on your device",
-  "footer.sourceCode": "Source code"
+  "footer.sourceCode": "Source code",
+  "equipment.builtin.kg_barbell": "Barbell (kg, 2.5 kg steps)",
+  "equipment.builtin.lb_barbell": "Barbell (lb, 5 lb steps)",
+  "equipment.builtin.kg_dumbbell": "Dumbbells (kg, 2 kg steps)",
+  "equipment.builtin.lb_dumbbell": "Dumbbells (lb, 5 lb steps)",
+  "equipment.builtin.machine": "Machine (custom)"
 }

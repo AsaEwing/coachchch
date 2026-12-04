@@ -1,5 +1,10 @@
 {
   "app.name": "coachchch",
   "app.tagline": "教練的回聲：訓練紀錄只留在你的裝置上",
-  "footer.sourceCode": "原始碼"
+  "footer.sourceCode": "原始碼",
+  "equipment.builtin.kg_barbell": "kg 槓鈴（2.5 進位）",
+  "equipment.builtin.lb_barbell": "lb 槓鈴（5 進位）",
+  "equipment.builtin.kg_dumbbell": "kg 啞鈴（2 進位）",
+  "equipment.builtin.lb_dumbbell": "lb 啞鈴（5 進位）",
+  "equipment.builtin.machine": "機器（自訂）"
 }
