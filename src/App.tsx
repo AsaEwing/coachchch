@@ -6,6 +6,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { Settings } from './domain/schema/settings';
 import { Onboarding } from './features/app/Onboarding';
 import { useRepo, useStoredSettings } from './features/app/repo';
+import { PrintSchedule } from './features/export/PrintSchedule';
+import { scopeFrom } from './features/export/scope';
 import { ExerciseTrend } from './features/progress/ExerciseTrend';
 import { ProgressPage } from './features/progress/ProgressPage';
 import { OneRmCalculator } from './features/tools/OneRmCalculator';
@@ -92,6 +94,9 @@ function ContentRoutes({ home }: { home: ReactNode }) {
       </Route>
       <Route path="/trainees/:id/progress">{(p) => <ProgressPage traineeId={p.id} />}</Route>
       <Route path="/trainees/:id">{(p) => <TraineePage traineeId={p.id} />}</Route>
+      <Route path="/programs/:id/print/:kind/:target?">
+        {(p) => <PrintSchedule programId={p.id} scope={scopeFrom(p.kind, p.target)} />}
+      </Route>
       <Route path="/programs/:id">{(p) => <ProgramEditor programId={p.id} />}</Route>
       <Route path="/sessions/:id">{(p) => <SessionPage sessionId={p.id} />}</Route>
       <Route path="/tools/1rm">
@@ -113,7 +118,8 @@ function CoachLayout() {
   const [isHome] = useRoute('/');
   const [isTemplates] = useRoute('/templates');
   const [isTools] = useRoute('/tools/*?');
-  const showList = !isTemplates && !isTools;
+  const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
+  const showList = !isTemplates && !isTools && !isPrint;
   return (
     <div className="flex flex-1 md:grid md:grid-cols-[20rem_minmax(0,1fr)]">
       {showList && (

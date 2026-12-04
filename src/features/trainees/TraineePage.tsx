@@ -12,6 +12,7 @@ import { Field, TextInput } from '../../ui/Field';
 import { downloadBackup } from '../app/backup';
 import { useRepo, useStoredSettings } from '../app/repo';
 import { CopyProgramDialog, NewProgramDialog } from '../programs/NewProgramDialog';
+import { TraineeExport } from '../export/TraineeExport';
 import { ProgramCompletion } from '../progress/ProgramCompletion';
 import { SessionHistory } from '../progress/SessionHistory';
 import { StartSessionDialog } from '../sessions/StartSessionDialog';
@@ -162,6 +163,10 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
       >
         {t('progress.open')}
       </Link>
+
+      {settings && (
+        <TraineeExport trainee={trainee} sessions={mine} programs={own} settings={settings} />
+      )}
 
       <SessionHistory sessions={mine} programs={own} />
 

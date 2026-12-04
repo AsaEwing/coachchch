@@ -30,11 +30,14 @@ export async function saveFile(
   env: SaveEnvironment = { window },
 ): Promise<SaveOutcome> {
   const win = env.window;
+  // The picker's file type follows the blob and the name: .coachchch, .csv, .ai.md, .png …
+  const mime = blob.type || 'application/json';
+  const ext = /\.[^.]+$/.exec(name)?.[0] ?? '.coachchch';
   if (win.showSaveFilePicker) {
     try {
       const handle = await win.showSaveFilePicker({
         suggestedName: name,
-        types: [{ description: 'coachchch', accept: { 'application/json': ['.coachchch'] } }],
+        types: [{ description: 'coachchch', accept: { [mime]: [ext] } }],
       });
       const stream = await handle.createWritable();
       await stream.write(blob);
@@ -46,7 +49,7 @@ export async function saveFile(
     }
   }
 
-  const file = new File([blob], name, { type: blob.type || 'application/json' });
+  const file = new File([blob], name, { type: mime });
   if (win.navigator.canShare?.({ files: [file] })) {
     try {
       await win.navigator.share({ files: [file] });

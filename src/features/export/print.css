@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors */
+
+/*
+ * Print layout for schedules (§8.3): black on white, A4, no app chrome.
+ * The CSS is bundled with the whole app, so every rule is scoped to pages
+ * that contain a .print-sheet; printing any other page stays unchanged.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html:has(.print-sheet),
+  body:has(.print-sheet) {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:has(.print-sheet) *:has(.print-sheet) {
+    display: block !important;
+    background: transparent !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body:has(.print-sheet) *:not(.print-sheet):not(.print-sheet *):not(:has(.print-sheet)) {
+    display: none !important;
+  }
+  body:has(.print-sheet) .print-sheet {
+    position: static;
+    width: 100%;
+    padding: 0 !important;
+    border-radius: 0 !important;
+  }
+  body:has(.print-sheet) .print-day h3 {
+    break-after: avoid;
+  }
+  body:has(.print-sheet) .print-row {
+    break-inside: avoid;
+  }
+  body:has(.print-sheet) .print-sheet * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

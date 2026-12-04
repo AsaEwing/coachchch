@@ -11,13 +11,26 @@ export interface MenuItem {
 }
 
 /** A "⋯" overflow menu for secondary actions, keeping rows usable at 360 px. */
-export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
+export function Menu({
+  label,
+  items,
+  text,
+}: {
+  label: string;
+  items: MenuItem[];
+  /** Visible trigger text instead of "⋯" (the label is then not needed for screen readers). */
+  text?: string;
+}) {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger asChild>
-        <Button variant="ghost" aria-label={label}>
-          ⋯
-        </Button>
+        {text ? (
+          <Button>{text} ▾</Button>
+        ) : (
+          <Button variant="ghost" aria-label={label}>
+            ⋯
+          </Button>
+        )}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

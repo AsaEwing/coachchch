@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import { safeSegment } from '../domain/filename';
 import { mergeProjects, purgeTombstones, type MergeSummary } from '../domain/merge';
 import { parseProjectFile, type ParseIssue } from '../domain/migrations';
 import { BUILTIN_PREFIX, CUSTOM_PREFIX } from '../domain/schema/common';
@@ -113,14 +114,6 @@ export async function exportTrainee(
 /** UTF-8 JSON with 2-space indentation (§6.2). */
 export function serialize(value: ProjectFile | EncryptedEnvelope): string {
   return JSON.stringify(value, null, 2) + '\n';
-}
-
-/** Characters not allowed in file names on Windows/macOS, plus control characters. */
-// eslint-disable-next-line no-control-regex -- stripping control characters is the point
-const UNSAFE_FILENAME_CHARS = /[\\/:*?"<>|\u0000-\u001f]+/g;
-
-function safeSegment(text: string): string {
-  return text.normalize('NFC').replace(UNSAFE_FILENAME_CHARS, '').trim().replace(/\s+/g, '-');
 }
 
 /** `coachchch_<owner or trainee>_<YYYY-MM-DD>.coachchch` (§6.2). */

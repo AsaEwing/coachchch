@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState } from 'react';
+import { ProgramExportDialog, type ExportFormat } from '../export/ProgramExportDialog';
 import { Link, useLocation } from 'wouter';
 import {
   addDay,
@@ -57,6 +58,7 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
   const [notice, setNotice] = useState('');
   const [dialog, setDialog] = useState<null | 'copyTo' | 'delete' | 'copyDay'>(null);
   const [copyDayTarget, setCopyDayTarget] = useState('');
+  const [exportFormat, setExportFormat] = useState<ExportFormat | null>(null);
 
   const trainee = useLiveQuery(
     async () =>
@@ -118,6 +120,8 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
         <Menu
           label={t('common.more')}
           items={[
+            { label: t('export.print'), onSelect: () => setExportFormat('print') },
+            { label: t('export.image'), onSelect: () => setExportFormat('image') },
             ...(program.isTemplate
               ? []
               : [{ label: t('program.saveAsTemplate'), onSelect: () => void saveAsTemplate() }]),
@@ -353,6 +357,15 @@ function Editor({ initial, settings }: { initial: Program; settings: Settings })
         confirmLabel={t('common.delete')}
         onConfirm={() => void deleteProgram()}
       />
+      {exportFormat && (
+        <ProgramExportDialog
+          program={program}
+          weekId={week?.id}
+          dayId={day?.id}
+          format={exportFormat}
+          onOpenChange={(open) => !open && setExportFormat(null)}
+        />
+      )}
     </div>
   );
 }
