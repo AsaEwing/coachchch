@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import type { Estimate } from '../../domain/e1rm';
 import { exerciseName } from '../../domain/library';
 import type { EquipmentProfile } from '../../domain/schema/equipment';
 import type { LoggedSet, SessionEntry } from '../../domain/schema/session';
@@ -26,6 +27,7 @@ export function EntryCard({
   last,
   next,
   prs,
+  e1rms,
   menu,
   onSetChange,
   onToggle,
@@ -41,6 +43,7 @@ export function EntryCard({
   last: LastPerformance | null;
   next: SetRef | null;
   prs: ReadonlyMap<string, PrKind[]>;
+  e1rms: ReadonlyMap<string, Estimate>;
   menu: MenuItem[];
   onSetChange: (setId: string, fn: (set: LoggedSet) => LoggedSet) => void;
   onToggle: (set: LoggedSet) => void;
@@ -85,6 +88,7 @@ export function EntryCard({
             defaultUnit={defaultUnit}
             isNext={next?.entryId === entry.id && next.setId === s.id}
             prs={prs.get(s.id)}
+            e1rm={e1rms.get(s.id)}
             onChange={(fn) => onSetChange(s.id, fn)}
             onToggle={() => onToggle(s)}
             onRemove={() => onRemoveSet(s.id)}

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import type { Estimate } from '../../domain/e1rm';
 import type { EquipmentProfile } from '../../domain/schema/equipment';
 import type { LoadType } from '../../domain/schema/exercise';
 import type { LoggedSet } from '../../domain/schema/session';
 import { stepLoad, summarizeSets, type PrKind } from '../../domain/session-ops';
 import type { WeightUnit } from '../../domain/units';
 import { useI18n } from '../../i18n';
+import { showWeight } from '../progress/format';
 import { Button } from '../../ui/Button';
 import { NumberInput, StepperInput } from '../../ui/Field';
 
@@ -21,6 +23,7 @@ export function LoggedSetRow({
   defaultUnit,
   isNext,
   prs,
+  e1rm,
   onChange,
   onToggle,
   onRemove,
@@ -32,6 +35,8 @@ export function LoggedSetRow({
   defaultUnit: WeightUnit;
   isNext: boolean;
   prs: PrKind[] | undefined;
+  /** e1RM of this set once completed (§7.3). */
+  e1rm?: Estimate;
   onChange: (fn: (set: LoggedSet) => LoggedSet) => void;
   onToggle: () => void;
   onRemove: () => void;
@@ -76,6 +81,12 @@ export function LoggedSetRow({
             </span>
           )}
         <span className="ml-auto" />
+        {e1rm && (
+          <span className="shrink-0 text-xs text-slate-400 tabular-nums">
+            e1RM {e1rm.lowConfidence ? '≈' : ''}
+            {showWeight(e1rm.kg, defaultUnit)}
+          </span>
+        )}
         <Button variant="ghost" aria-label={t('set.remove')} onClick={onRemove}>
           ✕
         </Button>

@@ -6,6 +6,9 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import type { Settings } from './domain/schema/settings';
 import { Onboarding } from './features/app/Onboarding';
 import { useRepo, useStoredSettings } from './features/app/repo';
+import { ExerciseTrend } from './features/progress/ExerciseTrend';
+import { ProgressPage } from './features/progress/ProgressPage';
+import { OneRmCalculator } from './features/tools/OneRmCalculator';
 import { ProgramEditor } from './features/programs/ProgramEditor';
 import { TemplateList } from './features/programs/TemplateList';
 import { SessionPage } from './features/sessions/SessionPage';
@@ -68,6 +71,7 @@ function Shell({ settings }: { settings: Settings }) {
         <nav aria-label={t('nav.main')} className="flex gap-1">
           {coach && <NavLink href="/">{t('nav.trainees')}</NavLink>}
           <NavLink href="/templates">{t('nav.templates')}</NavLink>
+          <NavLink href="/tools/1rm">{t('nav.calculator')}</NavLink>
         </nav>
       </header>
       <div className="flex flex-1 flex-col">{coach ? <CoachLayout /> : <SoloRoutes />}</div>
@@ -83,9 +87,16 @@ function ContentRoutes({ home }: { home: ReactNode }) {
         <TraineeForm />
       </Route>
       <Route path="/trainees/:id/edit">{(p) => <TraineeForm traineeId={p.id} />}</Route>
+      <Route path="/trainees/:id/progress/:exerciseId">
+        {(p) => <ExerciseTrend traineeId={p.id} exerciseId={decodeURIComponent(p.exerciseId)} />}
+      </Route>
+      <Route path="/trainees/:id/progress">{(p) => <ProgressPage traineeId={p.id} />}</Route>
       <Route path="/trainees/:id">{(p) => <TraineePage traineeId={p.id} />}</Route>
       <Route path="/programs/:id">{(p) => <ProgramEditor programId={p.id} />}</Route>
       <Route path="/sessions/:id">{(p) => <SessionPage sessionId={p.id} />}</Route>
+      <Route path="/tools/1rm">
+        <OneRmCalculator />
+      </Route>
       <Route path="/templates">
         <TemplateList />
       </Route>
@@ -101,7 +112,8 @@ function CoachLayout() {
   const { t } = useI18n();
   const [isHome] = useRoute('/');
   const [isTemplates] = useRoute('/templates');
-  const showList = !isTemplates;
+  const [isTools] = useRoute('/tools/*?');
+  const showList = !isTemplates && !isTools;
   return (
     <div className="flex flex-1 md:grid md:grid-cols-[20rem_minmax(0,1fr)]">
       {showList && (

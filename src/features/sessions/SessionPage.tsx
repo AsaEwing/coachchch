@@ -3,6 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'wouter';
+import { bodyweightKgFor, setE1rm, type Estimate } from '../../domain/e1rm';
 import { resolveProfileId, traineeOverrideFor } from '../../domain/equipment';
 import { positionLabel, slotLabels } from '../../domain/program-ops';
 import type { Program } from '../../domain/schema/program';
@@ -140,6 +141,20 @@ function Logger({
     return map;
   }, [program]);
 
+  const e1rms = useMemo(() => {
+    const map = new Map<string, Estimate>();
+    const options = { formula: settings.e1rmFormula, useRpe: settings.e1rmUseRpe };
+    const bodyweightKg = bodyweightKgFor(session, trainee);
+    for (const entry of session.entries) {
+      const loadType = byId.get(entry.exerciseId)?.loadType ?? 'load';
+      for (const set of entry.sets) {
+        const e = setE1rm(set, { loadType, bodyweightKg }, options);
+        if (e) map.set(set.id, e);
+      }
+    }
+    return map;
+  }, [session, trainee, byId, settings.e1rmFormula, settings.e1rmUseRpe]);
+
   const prs = useMemo(
     () =>
       detectPRs(session, history, {
@@ -274,6 +289,7 @@ function Logger({
               })}
               next={next}
               prs={prs}
+              e1rms={e1rms}
               onSetChange={(setId, fn) => update((s) => updateSet(s, entry.id, setId, fn))}
               onToggle={(set) => toggle(entry.id, set)}
               onRemoveSet={(setId) => update((s) => removeSet(s, entry.id, setId))}

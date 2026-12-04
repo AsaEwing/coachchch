@@ -12,6 +12,8 @@ import { Field, TextInput } from '../../ui/Field';
 import { downloadBackup } from '../app/backup';
 import { useRepo, useStoredSettings } from '../app/repo';
 import { CopyProgramDialog, NewProgramDialog } from '../programs/NewProgramDialog';
+import { ProgramCompletion } from '../progress/ProgramCompletion';
+import { SessionHistory } from '../progress/SessionHistory';
 import { StartSessionDialog } from '../sessions/StartSessionDialog';
 import { programsOf, progressLabel, useAllPrograms, useAllSessions } from './hooks';
 
@@ -151,6 +153,17 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
           </ul>
         )}
       </section>
+
+      <ProgramCompletion programs={own} sessions={mine} />
+
+      <Link
+        href={`/trainees/${trainee.id}/progress`}
+        className="inline-flex min-h-12 items-center justify-center rounded-lg bg-slate-700 px-4 font-medium hover:bg-slate-600"
+      >
+        {t('progress.open')}
+      </Link>
+
+      <SessionHistory sessions={mine} programs={own} />
 
       {newOpen && <NewProgramDialog open onOpenChange={setNewOpen} traineeId={trainee.id} />}
       {templateOpen && (
