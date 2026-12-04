@@ -1,27 +1,46 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, Redirect, Route, Switch, useRoute } from 'wouter';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Settings } from './domain/schema/settings';
 import { BackupBanner } from './features/app/BackupBanner';
 import { Onboarding } from './features/app/Onboarding';
 import { useRepo, useStoredSettings } from './features/app/repo';
-import { ExercisesPage } from './features/exercises/ExercisesPage';
-import { PrintSchedule } from './features/export/PrintSchedule';
 import { scopeFrom } from './features/export/scope';
-import { ExerciseTrend } from './features/progress/ExerciseTrend';
-import { ProgressPage } from './features/progress/ProgressPage';
-import { SettingsPage } from './features/settings/SettingsPage';
-import { OneRmCalculator } from './features/tools/OneRmCalculator';
-import { ProgramEditor } from './features/programs/ProgramEditor';
-import { TemplateList } from './features/programs/TemplateList';
 import { SessionPage } from './features/sessions/SessionPage';
 import { TraineeForm } from './features/trainees/TraineeForm';
 import { TraineeList } from './features/trainees/TraineeList';
 import { TraineePage } from './features/trainees/TraineePage';
 import { useI18n } from './i18n';
 import { IosInstallBanner, IosInstallDialog } from './pwa/IosInstallGuide';
+
+// Secondary routes are code-split; home and SessionPage stay eager for <100ms set logging (§12).
+// All chunks are precached by Workbox (globPatterns in vite.config.ts) so offline navigation works.
+const ExercisesPage = lazy(() =>
+  import('./features/exercises/ExercisesPage').then((m) => ({ default: m.ExercisesPage })),
+);
+const PrintSchedule = lazy(() =>
+  import('./features/export/PrintSchedule').then((m) => ({ default: m.PrintSchedule })),
+);
+const ExerciseTrend = lazy(() =>
+  import('./features/progress/ExerciseTrend').then((m) => ({ default: m.ExerciseTrend })),
+);
+const ProgressPage = lazy(() =>
+  import('./features/progress/ProgressPage').then((m) => ({ default: m.ProgressPage })),
+);
+const SettingsPage = lazy(() =>
+  import('./features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
+);
+const OneRmCalculator = lazy(() =>
+  import('./features/tools/OneRmCalculator').then((m) => ({ default: m.OneRmCalculator })),
+);
+const ProgramEditor = lazy(() =>
+  import('./features/programs/ProgramEditor').then((m) => ({ default: m.ProgramEditor })),
+);
+const TemplateList = lazy(() =>
+  import('./features/programs/TemplateList').then((m) => ({ default: m.TemplateList })),
+);
 
 export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
@@ -46,7 +65,7 @@ function SourceFooter() {
         href={SOURCE_CODE_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-slate-400 underline underline-offset-4 hover:text-slate-100"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center px-3 text-slate-400 underline underline-offset-4 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
       >
         {t('footer.sourceCode')}
       </a>
@@ -60,7 +79,7 @@ function NavLink({ href, children }: { href: string; children: string }) {
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm whitespace-nowrap ${active ? 'bg-slate-800 font-semibold text-slate-100' : 'text-slate-300 hover:text-slate-100'}`}
+      className={`inline-flex min-h-11 items-center rounded-lg px-2.5 text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${active ? 'bg-slate-800 font-semibold text-slate-100' : 'text-slate-300 hover:text-slate-100'}`}
     >
       {children}
     </Link>
@@ -74,7 +93,10 @@ function Shell({ settings }: { settings: Settings }) {
   return (
     <>
       <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-800 bg-slate-900/95 px-3 py-1 backdrop-blur">
-        <Link href="/" className="mr-auto inline-flex min-h-11 items-center">
+        <Link
+          href="/"
+          className="mr-auto inline-flex min-h-11 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        >
           <h1 className="text-lg font-bold tracking-tight">{t('app.name')}</h1>
         </Link>
         <nav aria-label={t('nav.main')} className="flex flex-wrap gap-1">
@@ -85,45 +107,48 @@ function Shell({ settings }: { settings: Settings }) {
         </nav>
       </header>
       {!isPrint && <BackupBanner settings={settings} />}
-      <div className="flex flex-1 flex-col">{coach ? <CoachLayout /> : <SoloRoutes />}</div>
+      <main className="flex flex-1 flex-col">{coach ? <CoachLayout /> : <SoloRoutes />}</main>
     </>
   );
 }
 
 function ContentRoutes({ home }: { home: ReactNode }) {
+  const { t } = useI18n();
   return (
-    <Switch>
-      <Route path="/">{home}</Route>
-      <Route path="/trainees/new">
-        <TraineeForm />
-      </Route>
-      <Route path="/trainees/:id/edit">{(p) => <TraineeForm traineeId={p.id} />}</Route>
-      <Route path="/trainees/:id/progress/:exerciseId">
-        {(p) => <ExerciseTrend traineeId={p.id} exerciseId={decodeURIComponent(p.exerciseId)} />}
-      </Route>
-      <Route path="/trainees/:id/progress">{(p) => <ProgressPage traineeId={p.id} />}</Route>
-      <Route path="/trainees/:id">{(p) => <TraineePage traineeId={p.id} />}</Route>
-      <Route path="/programs/:id/print/:kind/:target?">
-        {(p) => <PrintSchedule programId={p.id} scope={scopeFrom(p.kind, p.target)} />}
-      </Route>
-      <Route path="/programs/:id">{(p) => <ProgramEditor programId={p.id} />}</Route>
-      <Route path="/sessions/:id">{(p) => <SessionPage sessionId={p.id} />}</Route>
-      <Route path="/tools/1rm">
-        <OneRmCalculator />
-      </Route>
-      <Route path="/templates">
-        <TemplateList />
-      </Route>
-      <Route path="/exercises">
-        <ExercisesPage />
-      </Route>
-      <Route path="/settings">
-        <SettingsPage />
-      </Route>
-      <Route>
-        <Redirect to="/" />
-      </Route>
-    </Switch>
+    <Suspense fallback={<p className="p-4 text-slate-400">{t('common.loading')}</p>}>
+      <Switch>
+        <Route path="/">{home}</Route>
+        <Route path="/trainees/new">
+          <TraineeForm />
+        </Route>
+        <Route path="/trainees/:id/edit">{(p) => <TraineeForm traineeId={p.id} />}</Route>
+        <Route path="/trainees/:id/progress/:exerciseId">
+          {(p) => <ExerciseTrend traineeId={p.id} exerciseId={decodeURIComponent(p.exerciseId)} />}
+        </Route>
+        <Route path="/trainees/:id/progress">{(p) => <ProgressPage traineeId={p.id} />}</Route>
+        <Route path="/trainees/:id">{(p) => <TraineePage traineeId={p.id} />}</Route>
+        <Route path="/programs/:id/print/:kind/:target?">
+          {(p) => <PrintSchedule programId={p.id} scope={scopeFrom(p.kind, p.target)} />}
+        </Route>
+        <Route path="/programs/:id">{(p) => <ProgramEditor programId={p.id} />}</Route>
+        <Route path="/sessions/:id">{(p) => <SessionPage sessionId={p.id} />}</Route>
+        <Route path="/tools/1rm">
+          <OneRmCalculator />
+        </Route>
+        <Route path="/templates">
+          <TemplateList />
+        </Route>
+        <Route path="/exercises">
+          <ExercisesPage />
+        </Route>
+        <Route path="/settings">
+          <SettingsPage />
+        </Route>
+        <Route>
+          <Redirect to="/" />
+        </Route>
+      </Switch>
+    </Suspense>
   );
 }
 

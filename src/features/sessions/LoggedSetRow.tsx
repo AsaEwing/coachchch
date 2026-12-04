@@ -41,7 +41,7 @@ export function LoggedSetRow({
   onToggle: () => void;
   onRemove: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const a = set.actual;
   const hasLoad = loadType === 'load' || loadType === 'bw_plus' || loadType === 'assisted';
   const hasReps = loadType !== 'time' && loadType !== 'distance';
@@ -84,7 +84,7 @@ export function LoggedSetRow({
         {e1rm && (
           <span className="shrink-0 text-xs text-slate-400 tabular-nums">
             e1RM {e1rm.lowConfidence ? '≈' : ''}
-            {showWeight(e1rm.kg, defaultUnit)}
+            {showWeight(e1rm.kg, defaultUnit, locale)}
           </span>
         )}
         <Button variant="ghost" aria-label={t('set.remove')} onClick={onRemove}>

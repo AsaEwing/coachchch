@@ -38,6 +38,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor-react', test: /node_modules\/(react|react-dom|scheduler|wouter)\// },
+            { name: 'vendor-data', test: /node_modules\/(dexie|dexie-react-hooks|zod)\// },
+            { name: 'vendor-ui', test: /node_modules\/@radix-ui\// },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}', 'tools/**/*.test.ts'],

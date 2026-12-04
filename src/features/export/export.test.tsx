@@ -51,7 +51,7 @@ describe('exports', () => {
     const { repo, trainee } = await seeded();
     const save = vi.spyOn(fileSave, 'saveFile').mockResolvedValue('downloaded');
     renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
-    await screen.findByText('2026-11-02');
+    await screen.findByText('2026年11月2日');
     fireEvent.click(
       within(await openExportMenu()).getByRole('menuitem', { name: '訓練紀錄（CSV）' }),
     );
@@ -69,7 +69,7 @@ describe('exports', () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
-    await screen.findByText('2026-11-02');
+    await screen.findByText('2026年11月2日');
     fireEvent.click(
       within(await openExportMenu()).getByRole('menuitem', { name: '複製 AI 分析提示詞' }),
     );

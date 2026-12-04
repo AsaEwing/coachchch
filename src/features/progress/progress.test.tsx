@@ -55,10 +55,37 @@ describe('progress', () => {
 
     const history = screen.getByRole('region', { name: '訓練歷史' });
     const links = within(history).getAllByRole('link');
-    expect(links[0]).toHaveTextContent('2026-11-09');
+    expect(links[0]).toHaveTextContent('2026年11月9日');
     expect(links[0]).toHaveTextContent('自由訓練');
     expect(links[1]).toHaveTextContent('W1D1');
     expect(links[0]).toHaveAttribute('href', `/sessions/${second.id}`);
+  });
+
+  it('paginates large session histories with a Show more button', async () => {
+    const { repo, trainee } = await seeded();
+    for (let i = 1; i <= 23; i++) {
+      await repo.save('sessions', {
+        id: uuidv7(),
+        traineeId: trainee.id,
+        programId: null,
+        weekId: null,
+        dayId: null,
+        date: `2026-10-${String(i).padStart(2, '0')}`,
+        startedAt: null,
+        endedAt: null,
+        status: 'completed',
+        bodyweight: null,
+        note: '',
+        entries: [],
+      });
+    }
+    renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
+    const history = await screen.findByRole('region', { name: '訓練歷史' });
+    expect(within(history).getAllByRole('link')).toHaveLength(20);
+    const moreBtn = within(history).getByRole('button', { name: '顯示更多（還有 5 筆）' });
+    fireEvent.click(moreBtn);
+    expect(within(history).getAllByRole('link')).toHaveLength(25);
+    expect(within(history).queryByRole('button', { name: /顯示更多/ })).not.toBeInTheDocument();
   });
 
   it('lists trained exercises and shows the e1RM trend with PRs and formula switch', async () => {
@@ -71,7 +98,7 @@ describe('progress', () => {
     expect(await screen.findByTestId('chart')).toBeInTheDocument();
     expect(screen.getByText('最佳重量 110 kg')).toBeInTheDocument();
     const rows = within(screen.getByRole('table')).getAllByRole('row');
-    expect(rows[1]).toHaveTextContent('2026-11-09');
+    expect(rows[1]).toHaveTextContent('2026年11月9日');
     expect(rows[1]).toHaveTextContent('128.3');
     expect(rows[1]).toHaveTextContent('PR');
     expect(rows[2]).toHaveTextContent('116.7');
@@ -80,7 +107,7 @@ describe('progress', () => {
     expect(within(screen.getByRole('table')).getAllByRole('row')[2]).toHaveTextContent('112.5');
 
     fireEvent.change(screen.getByLabelText('指標'), { target: { value: 'volume' } });
-    expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent('1450');
+    expect(within(screen.getByRole('table')).getAllByRole('row')[1]).toHaveTextContent('1,450');
   });
 
   it('calculates 1RM with both formulas and a percentage table', async () => {

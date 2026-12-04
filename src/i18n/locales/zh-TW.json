@@ -433,5 +433,6 @@
   "settings.device.persist.denied": "未授權（建議定期備份）",
   "settings.device.persist.unsupported": "此瀏覽器不支援",
   "settings.device.iosWarning": "目前在 iOS Safari 分頁中執行，建議加入主畫面以避免 7 天未使用後資料被清除。",
-  "settings.device.openIosGuide": "查看 iOS 加入主畫面說明"
+  "settings.device.openIosGuide": "查看 iOS 加入主畫面說明",
+  "progress.showMore": "顯示更多（還有 {n} 筆）"
 }

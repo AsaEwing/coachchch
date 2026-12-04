@@ -14,12 +14,29 @@
 | M5 訓練紀錄 | 完成 | `4b02437` |
 | M6 進度與統計、e1RM 趨勢、1RM 計算器 | 完成 | `0e5856f`、`fe8073c`（測試修正） |
 | **M7 匯出** | 完成，已 push，CI（check + e2e）全綠 | `ac102e1` |
-| **M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）** | **完成（PR 待審查，分支 `feat/m8-settings-feedback`）** | — |
-| M9 英文翻譯、無障礙／效能（§12）、部署 | **下一步，尚未開始規劃** | — |
+| **M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）** | 完成，已合併至 `main`（PR #1） | `5a97552` |
+| **M9 英文翻譯、無障礙／效能（§12）、部署準備** | **程式與部署準備完成（PR 待審查，分支 `feat/m9-i18n-a11y-perf`）；正式部署待書回手動操作 `docs/deploy.md`** | — |
 
-工作區尚有未 commit 的檔案：`CLAUDE.md`（書回自行修改的協作分工）、`GEMINI.md`（新檔）。這兩個是書回的，未經同意不要一起 commit。
+## 2. M9 做了什麼（供參考）
 
-## 2. M8 做了什麼（供參考）
+- **英文翻譯與 i18n（§10）**
+  - 新增 `docs/glossary.md` 中英術語表，並逐行校對 `src/i18n/locales/en.json` 統一術語與自然表達。
+  - 補強 `src/i18n/dictionary.test.ts`（檢查 key 一致且兩語系皆無空字串／純空白）與 `src/domain/library.test.ts`（單語自訂動作跨語系 fallback）。
+  - 新增 `src/i18n/format.ts`（快取的 `Intl.DateTimeFormat` 與 `Intl.NumberFormat`，一般日期使用 `dateStyle: 'medium'`、緊湊空間使用 `{ month: 'numeric', day: 'numeric' }`，檔名／CSV／AI Markdown 維持 ISO `YYYY-MM-DD`），全面套用至學生、訓練紀錄、進度、趨勢、1RM 計算器與設定頁。
+- **無障礙（§12）**
+  - 加入 `@axe-core/playwright`（`devDependency`，MPL-2.0，通過 `npm run licenses`）。
+  - 新增 `tests/e2e/a11y.spec.ts`：深淺色主題 7 大核心頁（首頁、學生、課表、訓練紀錄、進度、設定、動作庫）axe 零 serious/critical、360px 零水平捲動與主要按鈕 ≥ 44×44、桌機純鍵盤操作「新增學生 → 記錄一組」。
+  - 修正 axe 抓出的實戰問題：淺色主題主按鈕／徽章／已完成組對比度達 WCAG AA、`ProgramEditor` 的 `role="tablist"` 移除非 tab 按鈕、`MuscleWeekTable` 橫向捲動容器加 `tabIndex={0}`、`App` 補 `<main>` landmark 與焦點外框。
+- **效能、離線與 10 萬組壓測（§12）**
+  - 次要路由以 `React.lazy` + `<Suspense>` 拆分、匯出模組改動態 `import()`，保留首頁與 `SessionPage` 於主 chunk 確保記錄低延遲；vendor 拆 chunk 後主 `index-*.js` 從 711.53 kB 降至 95.93 kB（gzip 28.55 kB），48 個檔案全由 Workbox precache。
+  - `SessionHistory` 加分頁（「顯示更多」，≥ 44×44、走 i18n）與 `Map` 查找；`ProgressPage` 與 `ExerciseTrend` 補 `useMemo`。
+  - 新增獨立指令 `npm run bench`（`tools/bench.mjs`）跑 30 位虛構學員 × 2 年（100,320 組）壓測，並以 `npx lighthouse` 取得 mobile 分數（Performance 87、Accessibility 100、Best Practices 100）。
+  - 新增 `tests/e2e/offline-csp.spec.ts`：離線 E2E 驗證包含「首次載入後從未點開過的 lazy 路由（設定、動作庫、列印頁）」皆可離線運作。
+- **部署準備（§11.3、§12）**
+  - 新增 `public/_headers`（嚴格 CSP `script-src 'self'`、`style-src 'self' 'unsafe-inline'`、`frame-ancestors 'none'` 與 `X-Content-Type-Options`、`Referrer-Policy`、`Permissions-Policy`）；於 `src/domain/schema/common.ts` 啟用 `z.config({ jitless: true })` 讓 Zod v4 在嚴格 CSP 下零 `eval` 違規（四套瀏覽器 E2E 實測通過）。
+  - 更新 `wrangler.jsonc`（`compatibility_date: 2026-12-04`），新增 `docs/deploy.md` 給書回手動操作部署。
+
+## 3. M8 做了什麼（供參考）
 
 - **設定頁（`src/features/settings/`，§5.6 SE-1～SE-6）**
   - `SettingsPage.tsx`：模式切換（教練／無教練）、教練名稱、介面語言（繁中／英文，透過 `SettingsI18nProvider` 即時同步全站與 `<html lang>`）、顯示單位（`kg` / `lb`）、%1RM 取整、外觀主題（跟隨系統／淺色／深色，存於本機 `localStorage` 不動 `.coachchch` v1 schema）、1RM 公式與 RPE 修正、預設休息秒數與倒數提示（震動／聲音）、裝置狀態與關於區塊。
@@ -33,7 +50,7 @@
   - `src/features/feedback/FeedbackLink.tsx`（一律 `target="_blank" rel="noopener noreferrer"`）、`src/features/exercises/ExercisesPage.tsx`（`/exercises` 獨立動作庫頁）與 `ExercisePicker.tsx`（自訂動作旁「回報」＋底部「建議新增動作」與 CC0 聲明）。
 - **測試**：新增 `feedback.test.ts`、`platform.test.ts`、`theme.test.ts`、`settings.test.tsx`、`exercises.test.tsx`、`tests/e2e/settings.spec.ts`（含 WebKit 與 360px 檢驗）。
 
-## 3. M7 做了什麼（供參考）
+## 4. M7 做了什麼（供參考）
 
 - `src/export/`（純邏輯，完整單元測試）
   - `schedule.ts`：`buildSchedule(program, scope, ctx)`，PDF 與 PNG 共用的版面模型。同次數的組合併成「3 × 5」，%1RM 顯示「75%（≈ 75 kg）」。
@@ -52,7 +69,7 @@
 - E2E `tests/e2e/export.spec.ts`：含「20 位學生、印 1 天課表的 PDF 只有 1 頁」的回歸測試（僅 Chromium 執行）。
 - 未做：XLSX（P1）、PDF 手寫欄位。
 
-## 4. 協作規則（書回訂的，務必遵守）
+## 5. 協作規則（書回訂的，務必遵守）
 
 - 每次回覆都要加上稱呼（書回／呆／呆拿），只用繁體中文（台灣）；程式碼、註解、commit message 用英文。
 - 每個里程碑先用 Plan 模式提出計畫，書回確認後才實作；規格不清楚就停下來問。
@@ -75,7 +92,7 @@
   - 書回的帳號不支援 `--mode auto`，agy 會自動退回預設模式，結果不受影響。
   - **雲端環境很可能沒有 agy**：接手時先向書回確認雲端版的分工方式，再開始動工。
 
-## 5. 開發上踩過的坑
+## 6. 開發上踩過的坑
 
 - **Playwright 的 port 4173：** webServer 在本機會重用 port 4173，殘留的 preview server 會讓 E2E 誤判失敗；先清掉佔用的程序再跑。
 - **Firefox 的 E2E：** 本機無法啟動，只在 CI 上跑。
@@ -83,10 +100,11 @@
 - **非同步資料的測試：** 元件測試要用 `findBy` 或 `waitFor`。整套測試一起跑時負載較高，按鈕「之後才會啟用」之類的斷言一定要用等待的寫法。
 - **特殊字元與 BOM：** 用 shell heredoc 或 Python 寫檔時，反斜線和非 ASCII 字元可能被改壞。BOM 一律寫成 `String.fromCharCode(0xfeff)`，不要在原始碼中放字面上的 BOM 字元。
 - **React Compiler：** lint 規則有啟用，但編譯器本身沒有開。
+- **Zod v4 與嚴格 CSP：** Zod v4 預設嘗試 `new Function()` JIT 編譯，會在 `script-src 'self'` 下觸發 `eval` 違規；已在 `src/domain/schema/common.ts` 加上 `z.config({ jitless: true })`。
 
-## 6. 下一步：M9
+## 7. 下一步：0.1.0 正式部署（書回手動操作）
 
-1. 審校 `src/i18n/locales/en.json` 英文翻譯品質與術語一致性（§10）。
-2. 無障礙（WCAG AA 對比度、鍵盤操作）與效能檢查（§12）。
-3. 確認 `config/feedback.json` 填入正式 Google 表單網址（或維持留空待後續填寫）。
-4. 確認 Cloudflare Workers Static Assets 設定與網域 `coachchch.hui.art` 部署準備（部署前須經書回同意）。
+1. M9 PR 審查合併進 `main`。
+2. 依 `docs/deploy.md` 於 Cloudflare 後台連結 GitHub、設定 `coachchch.hui.art` 自訂網域並停用／轉址 `*.workers.dev`。
+3. （選填）建立專案專用 Google 表單後填入 `config/feedback.json`。
+4. 規劃 0.1.x／0.2.0 後續功能（如 10 萬組專案檔在 v2 schema 加入選用 gzip 壓縮）。

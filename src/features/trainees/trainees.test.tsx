@@ -6,6 +6,7 @@ import App from '../../App';
 import { uuidv7 } from '../../domain/ids';
 import { createProgram } from '../../domain/program-ops';
 import { makeTrainee } from '../../domain/test-fixtures';
+import { formatDate } from '../../i18n';
 import { newRepo, renderWithApp, withSettings } from '../../test-utils';
 import { downloadBackup } from '../app/backup';
 import { todayLocal } from './draft';
@@ -38,7 +39,7 @@ describe('trainee management', () => {
     expect(saved!.bodyMetrics).toEqual([
       { date: todayLocal(), bodyweight: { value: 72.5, unit: 'kg' } },
     ]);
-    expect(screen.getByText(`72.5 kg（${todayLocal()}）`)).toBeInTheDocument();
+    expect(screen.getByText(`72.5 kg（${formatDate(todayLocal(), 'zh-TW')}）`)).toBeInTheDocument();
   });
 
   it('lists trainees with search and archived toggle', async () => {

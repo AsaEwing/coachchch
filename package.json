@@ -25,6 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
@@ -71,6 +72,7 @@
     "licenses": "node tools/check-licenses.mjs",
     "schema": "node tools/gen-schema.mjs",
     "library": "node tools/build-library.mjs",
-    "import:exercises": "node tools/import-free-exercise-db/import.mjs"
+    "import:exercises": "node tools/import-free-exercise-db/import.mjs",
+    "bench": "node tools/bench.mjs"
   }
 }

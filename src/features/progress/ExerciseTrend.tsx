@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link } from 'wouter';
 import type { Formula } from '../../domain/e1rm';
 import { exerciseName } from '../../domain/library';
 import { exerciseHistory, type TrendPoint } from '../../domain/progress';
-import { useI18n } from '../../i18n';
+import { formatDate, formatNumber, formatShortDate, useI18n } from '../../i18n';
 import { Field, Select } from '../../ui/Field';
 import { useStoredSettings } from '../app/repo';
 import { useLibrary } from '../exercises/library';
@@ -33,28 +33,33 @@ export function ExerciseTrend({
   const [metric, setMetric] = useState<Metric>('e1rm');
   const [formula, setFormula] = useState<FormulaChoice>('settings');
   const exercise = byId.get(exerciseId);
-  const loadType = exercise?.loadType ?? 'load';
 
   const settingsFormula = settings?.e1rmFormula;
   const useRpe = settings?.e1rmUseRpe ?? true;
-  const points: TrendPoint[] =
-    data?.trainee && settingsFormula
+  const points: TrendPoint[] = useMemo(() => {
+    const loadType = exercise?.loadType ?? 'load';
+    return data?.trainee && settingsFormula
       ? exerciseHistory(data.sessions, data.trainee, exerciseId, loadType, {
           formula: formula === 'settings' ? settingsFormula : formula,
           useRpe,
         })
       : [];
+  }, [data, settingsFormula, exerciseId, exercise, formula, useRpe]);
 
   const unit = settings?.displayUnit ?? 'kg';
-  const chartPoints: ChartPoint[] = points.map((p) => {
-    const kg = metric === 'e1rm' ? p.e1rmKg : metric === 'bestLoad' ? p.bestLoadKg : p.volumeKg;
-    return {
-      label: p.date.slice(5).replace('-', '/'),
-      value: kg === null ? null : inUnit(kg, unit),
-      hollow: metric === 'e1rm' && p.lowConfidence,
-      record: metric === 'e1rm' && p.isPr,
-    };
-  });
+  const chartPoints: ChartPoint[] = useMemo(
+    () =>
+      points.map((p) => {
+        const kg = metric === 'e1rm' ? p.e1rmKg : metric === 'bestLoad' ? p.bestLoadKg : p.volumeKg;
+        return {
+          label: formatShortDate(p.date, locale),
+          value: kg === null ? null : inUnit(kg, unit),
+          hollow: metric === 'e1rm' && p.lowConfidence,
+          record: metric === 'e1rm' && p.isPr,
+        };
+      }),
+    [points, metric, locale, unit],
+  );
 
   if (data === undefined || !settings)
     return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
@@ -81,7 +86,7 @@ export function ExerciseTrend({
       </div>
       {best !== null && (
         <p className="text-slate-300">
-          {t('progress.bestLoad')} {showWeight(best, unit)}
+          {t('progress.bestLoad')} {showWeight(best, unit, locale)}
         </p>
       )}
 
@@ -151,11 +156,13 @@ export function ExerciseTrend({
                         href={`/sessions/${p.sessionId}`}
                         className="underline-offset-4 hover:underline"
                       >
-                        {p.date}
+                        {formatDate(p.date, locale)}
                       </Link>
                     </td>
                     <td className="px-2 py-1 text-right tabular-nums">
-                      {c.value === null ? '—' : `${c.hollow ? '≈' : ''}${c.value}`}
+                      {c.value === null
+                        ? '—'
+                        : `${c.hollow ? '≈' : ''}${formatNumber(c.value, locale, 1)}`}
                       {c.record && (
                         <span className="ml-2 rounded bg-amber-400 px-1.5 text-xs font-bold text-slate-950">
                           PR

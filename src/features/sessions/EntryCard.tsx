@@ -11,7 +11,7 @@ import {
   type SetRef,
 } from '../../domain/session-ops';
 import type { WeightUnit } from '../../domain/units';
-import { useI18n } from '../../i18n';
+import { formatDate, useI18n } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import type { PickerExercise } from '../exercises/library';
@@ -74,7 +74,10 @@ export function EntryCard({
       )}
       <p className="text-xs text-slate-400">
         {last
-          ? t('session.last', { date: last.date, sets: summarizeSets(last.sets) })
+          ? t('session.last', {
+              date: formatDate(last.date, locale),
+              sets: summarizeSets(last.sets),
+            })
           : t('session.noLast')}
       </p>
       <ol className="flex flex-col gap-2">

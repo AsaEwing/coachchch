@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { latestBodyweight } from '../../domain/trainee-ops';
 import type { Trainee } from '../../domain/schema/trainee';
-import { useI18n } from '../../i18n';
+import { formatDate, formatNumber, formatWeight, useI18n } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/Dialog';
 import { Field, TextInput } from '../../ui/Field';
@@ -19,7 +19,7 @@ import { StartSessionDialog } from '../sessions/StartSessionDialog';
 import { programsOf, progressLabel, useAllPrograms, useAllSessions } from './hooks';
 
 export function TraineePage({ traineeId }: { traineeId: string }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const repo = useRepo();
   const settings = useStoredSettings();
   const trainee = useLiveQuery(
@@ -48,10 +48,12 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
   const details: [string, string][] = [
     [t('trainee.sex'), trainee.sex ? t(`trainee.sex.${trainee.sex}`) : '—'],
     [t('trainee.birthYear'), trainee.birthYear ? String(trainee.birthYear) : '—'],
-    [t('trainee.heightCm'), trainee.heightCm ? String(trainee.heightCm) : '—'],
+    [t('trainee.heightCm'), trainee.heightCm ? formatNumber(trainee.heightCm, locale, 1) : '—'],
     [
       t('trainee.bodyweight'),
-      weight ? `${weight.weight.value} ${weight.weight.unit}（${weight.date}）` : '—',
+      weight
+        ? `${formatWeight(weight.weight.value, weight.weight.unit, locale)}（${formatDate(weight.date, locale)}）`
+        : '—',
     ],
   ];
 
@@ -92,7 +94,7 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
             href={`/sessions/${ongoing.id}`}
             className="inline-flex min-h-14 items-center justify-center rounded-xl bg-sky-500 px-4 text-lg font-semibold text-slate-950 hover:bg-sky-400"
           >
-            {t('session.resume')}（{ongoing.date}）
+            {t('session.resume')}（{formatDate(ongoing.date, locale)}）
           </Link>
         ) : (
           <Button

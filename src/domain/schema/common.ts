@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { z } from 'zod';
+
+// Disable Zod v4 JIT (`new Function`) so strict `script-src 'self'` CSP never triggers eval violations (§12).
+z.config({ jitless: true });
 import { SNAKE_ID_RE, UUID_V7_RE } from '../ids';
 
 export const UuidV7 = z.string().regex(UUID_V7_RE, 'Expected a UUID v7');

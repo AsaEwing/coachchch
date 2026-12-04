@@ -26,7 +26,7 @@ import {
   updateSet,
   type SetRef,
 } from '../../domain/session-ops';
-import { useI18n } from '../../i18n';
+import { formatDate, useI18n } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { ConfirmDialog } from '../../ui/Dialog';
 import { NumberInput, TextArea } from '../../ui/Field';
@@ -104,7 +104,7 @@ function Logger({
   program: Program | null;
   settings: Settings;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const repo = useRepo();
   const [, navigate] = useLocation();
   const profiles = useEquipmentProfiles();
@@ -213,7 +213,7 @@ function Logger({
           ← {trainee.nickname}
         </Link>
         <h2 className="mr-auto text-xl font-semibold">{title}</h2>
-        <span className="text-sm text-slate-400">{session.date}</span>
+        <span className="text-sm text-slate-400">{formatDate(session.date, locale)}</span>
         {session.startedAt && (
           <span className="text-sm text-slate-300">
             {t('session.elapsed')} <Elapsed from={session.startedAt} to={session.endedAt} />

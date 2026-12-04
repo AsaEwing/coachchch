@@ -178,7 +178,7 @@ describe('SettingsPage', () => {
     expect(storage.getItem(IOS_INSTALL_DISMISSED_KEY)).toBe('1');
 
     // Reopen guide dialog from Settings
-    fireEvent.click(screen.getByRole('button', { name: '查看 iOS 加入主畫面說明' }));
+    fireEvent.click(await screen.findByRole('button', { name: '查看 iOS 加入主畫面說明' }));
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 

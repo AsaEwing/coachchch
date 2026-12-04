@@ -6,7 +6,7 @@ import { availableWeights, BUILTIN_EQUIPMENT_PROFILES } from '../../domain/equip
 import { uuidv7 } from '../../domain/ids';
 import type { WeightUnit } from '../../domain/units';
 import { EquipmentProfile } from '../../domain/schema/equipment';
-import { useI18n } from '../../i18n';
+import { formatNumber, useI18n, type Locale } from '../../i18n';
 import { equipmentProfileName } from '../../i18n/equipment';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
@@ -27,17 +27,17 @@ function parseWeightList(raw: string): number[] | null {
   return nums;
 }
 
-function summarizeProfile(profile: EquipmentProfile, unitLabel: string): string {
+function summarizeProfile(profile: EquipmentProfile, locale: Locale): string {
   const weights = availableWeights(profile);
   const first = weights[0];
   const last = weights[weights.length - 1];
-  if (first === undefined || last === undefined) return unitLabel;
-  return `${first}–${last} ${unitLabel}（${weights.length}）`;
+  if (first === undefined || last === undefined) return profile.unit;
+  return `${formatNumber(first, locale, 2)}–${formatNumber(last, locale, 2)} ${profile.unit}（${formatNumber(weights.length, locale, 0)}）`;
 }
 
 /** Built-in (read-only) and custom equipment profiles manager (§5.6 SE-1, §7.4). */
 export function EquipmentProfilesSection() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const repo = useRepo();
   const custom = useLiveQuery(() => repo.list('equipmentProfiles'), [repo]) ?? [];
   const [editing, setEditing] = useState<EquipmentProfile | 'new' | null>(null);
@@ -70,7 +70,7 @@ export function EquipmentProfilesSection() {
                   {t('settings.equipment.builtin')}
                 </span>
               </span>
-              <span className="text-xs text-slate-400">{summarizeProfile(p, p.unit)}</span>
+              <span className="text-xs text-slate-400">{summarizeProfile(p, locale)}</span>
             </div>
           </li>
         ))}
@@ -81,7 +81,7 @@ export function EquipmentProfilesSection() {
           >
             <div className="flex min-w-0 flex-col">
               <span className="text-sm font-medium">{p.name}</span>
-              <span className="text-xs text-slate-400">{summarizeProfile(p, p.unit)}</span>
+              <span className="text-xs text-slate-400">{summarizeProfile(p, locale)}</span>
             </div>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setEditing(p)}>

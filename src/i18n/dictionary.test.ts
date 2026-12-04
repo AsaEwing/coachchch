@@ -9,6 +9,15 @@ describe('locales', () => {
   it('en has exactly the same keys as zh-TW', () => {
     expect(Object.keys(en).sort()).toEqual(Object.keys(zhTW).sort());
   });
+
+  it('has no empty or whitespace-only strings in either locale', () => {
+    for (const [key, value] of Object.entries(zhTW)) {
+      expect(value.trim(), `zh-TW.${key}`).not.toBe('');
+    }
+    for (const [key, value] of Object.entries(en)) {
+      expect(value.trim(), `en.${key}`).not.toBe('');
+    }
+  });
 });
 
 describe('detectLocale', () => {

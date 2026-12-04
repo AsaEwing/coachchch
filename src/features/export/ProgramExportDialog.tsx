@@ -4,9 +4,8 @@ import { useState, type FormEvent } from 'react';
 import { useLocation } from 'wouter';
 import { positionLabel } from '../../domain/program-ops';
 import type { Program } from '../../domain/schema/program';
-import { scheduleToPng } from '../../export/canvas-schedule';
 import { exportFileName } from '../../export/filename';
-import { buildSchedule, type ScheduleScope } from '../../export/schedule';
+import type { ScheduleScope } from '../../export/schedule';
 import { useI18n } from '../../i18n';
 import { saveFile } from '../../storage/file-save';
 import { Button } from '../../ui/Button';
@@ -69,6 +68,10 @@ export function ProgramExportDialog({
     setBusy(true);
     setError('');
     try {
+      const [{ scheduleToPng }, { buildSchedule }] = await Promise.all([
+        import('../../export/canvas-schedule'),
+        import('../../export/schedule'),
+      ]);
       const scope: ScheduleScope =
         kind === 'week' ? { kind, weekId: week!.id } : { kind: 'day', dayId: day!.id };
       const blob = await scheduleToPng(buildSchedule(program, scope, ctx));
