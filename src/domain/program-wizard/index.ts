@@ -30,4 +30,5 @@ export {
   WizardExperience,
   WizardGoal,
 } from './schema';
+export { BEGINNER_UNSAFE_FIRST, PATTERN_EXERCISES } from './patterns';
 export { SPLIT_TEMPLATES, SPLIT_TEMPLATE_LIST } from './templates';

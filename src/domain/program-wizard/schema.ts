@@ -81,8 +81,8 @@ export const TemplateSlot = z.object({
   role: SlotRole,
   candidates: z.object({
     gym: z.array(ExerciseId).min(1),
-    dumbbell: z.array(ExerciseId).min(1),
-    bodyweight: z.array(ExerciseId).min(1),
+    dumbbell: z.array(ExerciseId),
+    bodyweight: z.array(ExerciseId),
   }),
 });
 export type TemplateSlot = z.infer<typeof TemplateSlot>;

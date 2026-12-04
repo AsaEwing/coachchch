@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 // @vitest-environment node
-// Validates all committed data/templates/*.json files against the exercise library (runs in CI via npm test).
+// Validates all committed data/templates/*.json files against the exercise library and pattern allowlist (runs in CI via npm test).
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  BEGINNER_UNSAFE_FIRST,
+  PATTERN_EXERCISES,
   SPLIT_TEMPLATE_LIST,
   SPLIT_TEMPLATES,
   SplitTemplate,
+  type SlotPattern,
   type WizardEquipment,
 } from '../src/domain/program-wizard';
 import { LibraryExercise } from '../src/domain/schema/library';
@@ -26,6 +29,15 @@ const exerciseMap = new Map(
   }),
 );
 
+const STRICT_ISOLATION_PATTERNS = new Set<SlotPattern>([
+  'isolation_push',
+  'isolation_chest',
+  'isolation_pull',
+  'biceps',
+  'triceps',
+  'calves',
+]);
+
 describe('data/templates', () => {
   const parsed = templateFiles.map((file) => ({
     file,
@@ -41,47 +53,91 @@ describe('data/templates', () => {
     }
   });
 
-  it('every slot has >= 1 candidate for gym, dumbbell and bodyweight, and every ID exists in data/exercises/', () => {
+  it('every exercise in PATTERN_EXERCISES exists in data/exercises/ with a zh-TW name', () => {
+    for (const [pattern, ids] of Object.entries(PATTERN_EXERCISES)) {
+      expect(ids.length, `pattern ${pattern} has no allowed exercises`).toBeGreaterThan(0);
+      for (const id of ids) {
+        const ex = exerciseMap.get(id);
+        expect(ex, `PATTERN_EXERCISES.${pattern} references unknown "${id}"`).toBeDefined();
+        expect(
+          ex?.name['zh-TW'],
+          `PATTERN_EXERCISES.${pattern} "${id}" lacks zh-TW name`,
+        ).toBeTruthy();
+      }
+    }
+  });
+
+  it('every candidate belongs to PATTERN_EXERCISES[slot.pattern], exists in data/exercises/, and respects single-joint isolation purity', () => {
     const equipments: WizardEquipment[] = ['gym', 'dumbbell', 'bodyweight'];
     for (const { tpl } of parsed) {
+      for (const eq of equipments) {
+        const nonEmptySlots = tpl.slots.filter((s) => s.candidates[eq].length > 0);
+        expect(nonEmptySlots.length, `${tpl.id} (${eq}) has no playable slots`).toBeGreaterThan(0);
+      }
       for (const slot of tpl.slots) {
+        const allowed = new Set(PATTERN_EXERCISES[slot.pattern]);
+        expect(
+          slot.candidates.gym.length,
+          `${tpl.id} ${slot.pattern} (gym) must not be empty`,
+        ).toBeGreaterThan(0);
         for (const eq of equipments) {
-          const list = slot.candidates[eq];
-          expect(
-            list.length,
-            `${tpl.id} ${slot.pattern} (${eq}) has no candidates`,
-          ).toBeGreaterThan(0);
-          for (const id of list) {
+          for (const id of slot.candidates[eq]) {
+            expect(
+              allowed.has(id),
+              `${tpl.id} ${slot.pattern} (${eq}) includes disallowed exercise "${id}"`,
+            ).toBe(true);
             const ex = exerciseMap.get(id);
             expect(ex, `${tpl.id} references unknown exercise "${id}"`).toBeDefined();
-            expect(
-              ex?.name['zh-TW'],
-              `${tpl.id} exercise "${id}" should have a zh-TW name`,
-            ).toBeTruthy();
+            expect(id, 'jump squat must not appear in wizard templates').not.toBe('bw_jump_squat');
+            if (STRICT_ISOLATION_PATTERNS.has(slot.pattern)) {
+              expect(
+                ex?.mechanic,
+                `${tpl.id} ${slot.pattern} (${eq}) "${id}" must be a single-joint isolation exercise`,
+              ).toBe('isolation');
+            }
           }
         }
       }
     }
   });
 
-  it('every day starts with a primary compound slot', () => {
+  it('starts every day with a primary lift and keeps candidate #1 beginner-safe (never handstand push-up, nordic curl, or pull-up first)', () => {
+    const unsafeFirst = new Set(BEGINNER_UNSAFE_FIRST);
     for (const { tpl } of parsed) {
       const first = tpl.slots[0]!;
       expect(first.role).toBe('primary');
-      for (const eq of ['gym', 'dumbbell', 'bodyweight'] as const) {
-        const firstEx = exerciseMap.get(first.candidates[eq][0]!)!;
+      for (const eq of ['gym', 'dumbbell'] as const) {
+        const firstId = first.candidates[eq][0]!;
+        const firstEx = exerciseMap.get(firstId)!;
         expect(firstEx.mechanic, `${tpl.id} (${eq}) first exercise should be compound`).toBe(
           'compound',
         );
       }
+      for (const slot of tpl.slots) {
+        for (const eq of ['gym', 'dumbbell', 'bodyweight'] as const) {
+          const defaultId = slot.candidates[eq][0];
+          if (defaultId) {
+            expect(
+              unsafeFirst.has(defaultId),
+              `${tpl.id} ${slot.pattern} (${eq}) puts beginner-unsafe "${defaultId}" first`,
+            ).toBe(false);
+          }
+        }
+      }
     }
   });
 
-  it('every lower-body / leg day includes both squat and hinge within its first 4 slots', () => {
+  it('every lower-body / leg day includes non-empty squat and hinge for all equipment tiers within its first 4 slots', () => {
     for (const id of ['lower-A', 'lower-B', 'legs'] as const) {
-      const first4Patterns = SPLIT_TEMPLATES[id].slots.slice(0, 4).map((s) => s.pattern);
-      expect(first4Patterns).toContain('squat');
-      expect(first4Patterns).toContain('hinge');
+      const first4 = SPLIT_TEMPLATES[id].slots.slice(0, 4);
+      const squat = first4.find((s) => s.pattern === 'squat');
+      const hinge = first4.find((s) => s.pattern === 'hinge');
+      expect(squat, `${id} missing squat in first 4 slots`).toBeDefined();
+      expect(hinge, `${id} missing hinge in first 4 slots`).toBeDefined();
+      for (const eq of ['gym', 'dumbbell', 'bodyweight'] as const) {
+        expect(squat!.candidates[eq].length, `${id} squat (${eq}) empty`).toBeGreaterThan(0);
+        expect(hinge!.candidates[eq].length, `${id} hinge (${eq}) empty`).toBeGreaterThan(0);
+      }
     }
   });
 

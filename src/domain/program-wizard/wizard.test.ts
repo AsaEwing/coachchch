@@ -173,7 +173,16 @@ describe('prescribeSlot and slotCountForDuration', () => {
       role: 'isolation',
       isFirstCompound: false,
     });
-    expect(accIso.restSec).toBe(75);
+    expect(accIso).toEqual({
+      warmupSets: 0,
+      workingSets: 3,
+      reps: { min: 10, max: 15 },
+      durationSec: null,
+      pct1RM: null,
+      rpe: null,
+      rir: 2,
+      restSec: 60,
+    });
   });
 
   it('prescribes general fitness and time-based exercises correctly', () => {
@@ -200,7 +209,16 @@ describe('prescribeSlot and slotCountForDuration', () => {
       role: 'isolation',
       isFirstCompound: false,
     });
-    expect(genIso.restSec).toBe(60);
+    expect(genIso).toEqual({
+      warmupSets: 0,
+      workingSets: 3,
+      reps: { min: 10, max: 15 },
+      durationSec: null,
+      pct1RM: null,
+      rpe: null,
+      rir: 3,
+      restSec: 60,
+    });
 
     const timeBeg = prescribeSlot({
       goal: 'general',
@@ -261,10 +279,27 @@ describe('pickCandidate, buildWizardPreview and buildProgramFromWizard', () => {
   it('picks the first unused candidate and falls back to candidates[0] if all are used', () => {
     const slot = SPLIT_TEMPLATES['full-body-A'].slots[0]!;
     expect(pickCandidate(slot, 'dumbbell', new Set())).toBe('db_squat');
-    expect(pickCandidate(slot, 'dumbbell', new Set(['db_squat']))).toBe('db_split_squat');
+    expect(pickCandidate(slot, 'dumbbell', new Set(['db_squat']))).toBe('db_plie_squat');
     expect(
-      pickCandidate(slot, 'dumbbell', new Set(['db_squat', 'db_split_squat', 'db_plie_squat'])),
+      pickCandidate(slot, 'dumbbell', new Set(['db_squat', 'db_plie_squat', 'db_split_squat'])),
     ).toBe('db_squat');
+  });
+
+  it('skips slots with empty candidate lists for bodyweight and preserves beginner-safe defaults', () => {
+    const answers = WizardAnswers.parse({
+      goal: 'hypertrophy',
+      daysPerWeek: 4,
+      experience: 'beginner',
+      equipment: 'bodyweight',
+      minutesPerSession: 90,
+    });
+    const split = recommendSplits(4, 'beginner').recommended;
+    const preview = buildWizardPreview({ answers, split, locale: 'zh-TW' });
+    // Upper A/B skip the 4 single-joint isolation slots for bodyweight -> 4 compound slots
+    expect(preview[0]?.slots).toHaveLength(4);
+    expect(preview[0]?.slots[0]?.exerciseId).toBe('bw_incline_push_up');
+    // Lower B starts with glute bridge (never nordic curl first)
+    expect(preview[3]?.slots[0]?.exerciseId).toBe('bw_glute_bridge');
   });
 
   it('builds a preview with overrides, time detection, and numbered duplicate days (e.g. 6-day PPL)', () => {

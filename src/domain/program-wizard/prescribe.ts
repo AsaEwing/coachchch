@@ -59,19 +59,20 @@ export function prescribeSlot(args: {
     };
   }
 
+  if (role === 'isolation') {
+    return {
+      warmupSets,
+      workingSets: 3,
+      reps: { min: 10, max: 15 },
+      durationSec: null,
+      pct1RM: null,
+      rpe: null,
+      rir: goal === 'general' ? 3 : 2,
+      restSec: 60,
+    };
+  }
+
   if (goal === 'hypertrophy') {
-    if (role === 'isolation') {
-      return {
-        warmupSets,
-        workingSets: 3,
-        reps: { min: 10, max: 15 },
-        durationSec: null,
-        pct1RM: null,
-        rpe: null,
-        rir: 2,
-        restSec: 60,
-      };
-    }
     return {
       warmupSets,
       workingSets: experience === 'beginner' ? 3 : 4,
@@ -105,7 +106,7 @@ export function prescribeSlot(args: {
       pct1RM: null,
       rpe: null,
       rir: 2,
-      restSec: role === 'isolation' ? 75 : 120,
+      restSec: 120,
     };
   }
 
@@ -117,7 +118,7 @@ export function prescribeSlot(args: {
     pct1RM: null,
     rpe: null,
     rir: 3,
-    restSec: role === 'isolation' ? 60 : 90,
+    restSec: 90,
   };
 }
 

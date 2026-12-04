@@ -79,8 +79,11 @@ export function buildWizardPreview(args: {
     const baseName = template.name[locale];
     const dayName = counts.get(templateId)! > 1 ? `${baseName} ${occurrence}` : baseName;
 
-    const slotCount = slotCountForDuration(answers.minutesPerSession, template.slots.length);
-    const chosenSlots = template.slots.slice(0, slotCount);
+    const availableSlots = template.slots.filter(
+      (slot) => slot.candidates[answers.equipment].length > 0,
+    );
+    const slotCount = slotCountForDuration(answers.minutesPerSession, availableSlots.length);
+    const chosenSlots = availableSlots.slice(0, slotCount);
     const usedInDay = new Set<string>();
     let firstCompoundAssigned = false;
 

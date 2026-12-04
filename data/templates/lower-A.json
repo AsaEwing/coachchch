@@ -9,7 +9,7 @@
       "candidates": {
         "gym": ["bb_back_squat", "machine_hack_squat", "machine_leg_press"],
         "dumbbell": ["db_squat", "db_plie_squat", "db_split_squat"],
-        "bodyweight": ["bw_squat", "bw_jump_squat", "bw_walking_lunge"]
+        "bodyweight": ["bw_squat"]
       }
     },
     {
@@ -17,35 +17,35 @@
       "role": "compound",
       "candidates": {
         "gym": ["bb_romanian_deadlift", "bb_hip_thrust", "cable_pull_through"],
-        "dumbbell": ["db_stiff_leg_deadlift", "db_reverse_lunge", "db_step_up"],
-        "bodyweight": ["bw_glute_bridge", "bw_nordic_curl", "bw_single_leg_glute_bridge"]
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
       }
     },
     {
       "pattern": "lunge",
       "role": "compound",
       "candidates": {
-        "gym": ["machine_leg_press", "smith_split_squat", "bb_lunge"],
+        "gym": ["smith_split_squat", "bb_lunge", "db_split_squat"],
         "dumbbell": ["db_split_squat", "db_lunge", "db_step_up"],
-        "bodyweight": ["bw_walking_lunge", "bw_squat", "bw_jump_squat"]
+        "bodyweight": ["bw_walking_lunge"]
       }
     },
     {
       "pattern": "isolation_lower",
       "role": "isolation",
       "candidates": {
-        "gym": ["machine_lying_leg_curl", "machine_seated_leg_curl", "machine_leg_extension"],
-        "dumbbell": ["db_reverse_lunge", "db_standing_calf_raise", "db_plie_squat"],
-        "bodyweight": ["bw_nordic_curl", "bw_single_leg_glute_bridge", "bw_glute_bridge"]
+        "gym": ["machine_lying_leg_curl", "machine_seated_leg_curl", "back_extension"],
+        "dumbbell": ["bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge"]
       }
     },
     {
       "pattern": "isolation_quad",
       "role": "isolation",
       "candidates": {
-        "gym": ["machine_leg_extension", "machine_hip_abduction", "machine_hip_adduction"],
-        "dumbbell": ["db_step_up", "db_lunge", "db_squat"],
-        "bodyweight": ["bw_jump_squat", "bw_walking_lunge", "bw_squat"]
+        "gym": ["machine_leg_extension", "kb_goblet_squat"],
+        "dumbbell": [],
+        "bodyweight": []
       }
     },
     {
@@ -57,8 +57,8 @@
           "machine_seated_calf_raise",
           "bb_standing_calf_raise"
         ],
-        "dumbbell": ["db_standing_calf_raise", "db_step_up", "db_plie_squat"],
-        "bodyweight": ["bw_single_leg_glute_bridge", "bw_glute_bridge", "bw_squat"]
+        "dumbbell": ["db_standing_calf_raise"],
+        "bodyweight": []
       }
     },
     {

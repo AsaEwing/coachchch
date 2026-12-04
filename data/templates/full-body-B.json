@@ -8,17 +8,17 @@
       "role": "primary",
       "candidates": {
         "gym": ["bb_deadlift", "bb_romanian_deadlift", "bb_hip_thrust"],
-        "dumbbell": ["db_stiff_leg_deadlift", "db_plie_squat", "db_step_up"],
-        "bodyweight": ["bw_nordic_curl", "bw_single_leg_glute_bridge", "bw_glute_bridge"]
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
       }
     },
     {
       "pattern": "vertical_push",
       "role": "compound",
       "candidates": {
-        "gym": ["bb_overhead_press", "db_incline_bench_press", "machine_shoulder_press"],
-        "dumbbell": ["db_shoulder_press", "db_incline_bench_press", "db_arnold_press"],
-        "bodyweight": ["bw_decline_push_up", "bw_handstand_push_up", "bw_push_up"]
+        "gym": ["bb_overhead_press", "machine_shoulder_press", "db_shoulder_press"],
+        "dumbbell": ["db_shoulder_press", "db_standing_shoulder_press", "db_arnold_press"],
+        "bodyweight": ["bw_decline_push_up", "bw_handstand_push_up"]
       }
     },
     {
@@ -26,17 +26,17 @@
       "role": "compound",
       "candidates": {
         "gym": ["cable_lat_pulldown", "cable_v_bar_pulldown", "bw_chin_up"],
-        "dumbbell": ["db_bent_over_row", "db_one_arm_row", "db_pullover"],
-        "bodyweight": ["bw_chin_up", "bw_pull_up", "bw_inverted_row"]
+        "dumbbell": ["db_pullover"],
+        "bodyweight": ["bw_inverted_row", "bw_chin_up", "bw_pull_up"]
       }
     },
     {
       "pattern": "lunge",
       "role": "compound",
       "candidates": {
-        "gym": ["machine_leg_press", "bb_lunge", "smith_split_squat"],
+        "gym": ["bb_lunge", "smith_split_squat", "db_split_squat"],
         "dumbbell": ["db_split_squat", "db_lunge", "db_reverse_lunge"],
-        "bodyweight": ["bw_walking_lunge", "bw_squat", "bw_jump_squat"]
+        "bodyweight": ["bw_walking_lunge"]
       }
     },
     {
@@ -45,7 +45,7 @@
       "candidates": {
         "gym": ["bb_incline_bench_press", "machine_incline_chest_press", "db_bench_press"],
         "dumbbell": ["db_incline_bench_press", "db_bench_press", "db_neutral_grip_bench_press"],
-        "bodyweight": ["bw_wide_push_up", "bw_push_up", "bw_close_push_up"]
+        "bodyweight": ["bw_incline_push_up", "bw_push_up", "bw_wide_push_up"]
       }
     },
     {
@@ -53,15 +53,15 @@
       "role": "compound",
       "candidates": {
         "gym": ["machine_high_row", "cable_seated_row", "bb_t_bar_row"],
-        "dumbbell": ["db_one_arm_row", "db_chest_supported_row", "db_reverse_fly"],
-        "bodyweight": ["bw_inverted_row", "bw_scapular_pull_up", "bw_pull_up"]
+        "dumbbell": ["db_bent_over_row", "db_one_arm_row", "db_chest_supported_row"],
+        "bodyweight": ["bw_inverted_row"]
       }
     },
     {
       "pattern": "core",
       "role": "isolation",
       "candidates": {
-        "gym": ["cable_pallof_press", "bw_hanging_leg_raise", "bw_side_plank"],
+        "gym": ["cable_pallof_press", "bw_side_plank", "bw_hanging_leg_raise"],
         "dumbbell": ["bw_dead_bug", "bw_side_plank", "db_side_bend"],
         "bodyweight": ["bw_side_plank", "bw_dead_bug", "bw_lying_leg_raise"]
       }
