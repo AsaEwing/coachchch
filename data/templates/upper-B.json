@@ -1,0 +1,87 @@
+{
+  "id": "upper-B",
+  "status": "draft",
+  "name": { "zh-TW": "上肢 B", "en": "Upper Body B" },
+  "slots": [
+    {
+      "pattern": "vertical_push",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_overhead_press", "machine_shoulder_press", "smith_overhead_press"],
+        "dumbbell": ["db_shoulder_press", "db_standing_shoulder_press", "db_arnold_press"],
+        "bodyweight": ["bw_decline_push_up", "bw_handstand_push_up"]
+      }
+    },
+    {
+      "pattern": "vertical_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_close_grip_pulldown", "cable_lat_pulldown", "bw_pull_up"],
+        "dumbbell": ["db_pullover"],
+        "bodyweight": ["bw_inverted_row", "bw_chin_up", "bw_pull_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["db_bench_press", "machine_incline_chest_press", "bb_incline_bench_press"],
+        "dumbbell": ["db_incline_bench_press", "db_neutral_grip_bench_press", "db_bench_press"],
+        "bodyweight": ["bw_incline_push_up", "bw_push_up", "bw_wide_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_seated_row", "machine_high_row", "bb_t_bar_row"],
+        "dumbbell": ["db_bent_over_row", "db_one_arm_row", "db_chest_supported_row"],
+        "bodyweight": ["bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "isolation_chest",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_crossover", "machine_pec_deck", "db_fly"],
+        "dumbbell": ["db_fly"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_reverse_fly", "cable_rear_delt_fly", "cable_straight_arm_pulldown"],
+        "dumbbell": ["db_rear_delt_raise", "db_reverse_fly"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_rope_hammer_curl", "machine_preacher_curl", "db_hammer_curl"],
+        "dumbbell": ["db_hammer_curl", "db_alternating_curl", "db_concentration_curl"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "triceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": [
+          "cable_triceps_pushdown",
+          "cable_v_bar_pushdown",
+          "cable_overhead_triceps_extension"
+        ],
+        "dumbbell": [
+          "db_lying_triceps_extension",
+          "db_overhead_triceps_extension",
+          "db_tate_press"
+        ],
+        "bodyweight": []
+      }
+    }
+  ]
+}

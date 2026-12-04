@@ -1,0 +1,74 @@
+{
+  "id": "lower-B",
+  "status": "draft",
+  "name": { "zh-TW": "下肢 B", "en": "Lower Body B" },
+  "slots": [
+    {
+      "pattern": "hinge",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_deadlift", "bb_romanian_deadlift", "bb_sumo_deadlift"],
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
+      }
+    },
+    {
+      "pattern": "squat",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_front_squat", "machine_leg_press", "machine_hack_squat"],
+        "dumbbell": ["db_squat", "db_plie_squat", "db_split_squat"],
+        "bodyweight": ["bw_squat"]
+      }
+    },
+    {
+      "pattern": "lunge",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_walking_lunge", "smith_split_squat", "db_reverse_lunge"],
+        "dumbbell": ["db_reverse_lunge", "db_step_up", "db_lunge"],
+        "bodyweight": ["bw_walking_lunge"]
+      }
+    },
+    {
+      "pattern": "isolation_lower",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_seated_leg_curl", "cable_glute_kickback", "machine_glute_ham_raise"],
+        "dumbbell": ["bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge"]
+      }
+    },
+    {
+      "pattern": "isolation_quad",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_leg_extension", "kb_goblet_squat"],
+        "dumbbell": [],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "calves",
+      "role": "isolation",
+      "candidates": {
+        "gym": [
+          "machine_seated_calf_raise",
+          "machine_leg_press_calf_raise",
+          "machine_standing_calf_raise"
+        ],
+        "dumbbell": ["db_standing_calf_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "core",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_pallof_press", "bw_side_plank", "bw_hanging_leg_raise"],
+        "dumbbell": ["bw_dead_bug", "bw_side_plank", "db_side_bend"],
+        "bodyweight": ["bw_side_plank", "bw_lying_leg_raise", "bw_dead_bug"]
+      }
+    }
+  ]
+}

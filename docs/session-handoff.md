@@ -15,9 +15,23 @@
 | M6 進度與統計、e1RM 趨勢、1RM 計算器 | 完成 | `0e5856f`、`fe8073c`（測試修正） |
 | **M7 匯出** | 完成，已 push，CI（check + e2e）全綠 | `ac102e1` |
 | **M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）** | 完成，已合併至 `main`（PR #1） | `5a97552` |
-| **M9 英文翻譯、無障礙／效能（§12）、部署準備** | **程式與部署準備完成（PR 待審查，分支 `feat/m9-i18n-a11y-perf`）；正式部署待書回手動操作 `docs/deploy.md`** | — |
+| **M9 英文翻譯、無障礙／效能（§12）、部署準備** | 完成，已合併至 `main`（PR #2）；正式部署待書回手動操作 `docs/deploy.md` | `ad2ac2c` |
+| **M10 課表精靈（§5.3 PG-11）** | **完成（PR 待審查，分支 `feat/m10-program-wizard`）** | — |
 
-## 2. M9 做了什麼（供參考）
+## 2. M10 做了什麼（供參考）
+
+- **規格與審核文件**
+  - `docs/spec.md` §5.3 新增 `PG-11 課表精靈（P0）`、§14 `0.1.0` 新增「課表精靈（PG-11）」，同步更新 `CLAUDE.md` 與 `GEMINI.md` 里程碑。
+  - 新增 `docs/templates-review.md`：以手機友善表格列出 10 份分化範本草稿的中文動作名、處方與 `gym`／`dumbbell`／`bodyweight` 候選清單，供書回快速審核。
+- **分化範本與純邏輯層（`data/templates/*.json`、`src/domain/program-wizard/`）**
+  - 新增 10 份 CC0 分化範本草稿（`full-body-A/B/C`、`upper-A/B`、`lower-A/B`、`push`、`pull`、`legs`，皆標記 `"status": "draft"`），並以 Vitest CI 測試驗證 Zod schema、候選 ID 全數存在於 `data/exercises/`、三器材每欄 ≥ 1 候選、主項複合開頭、腿日必含蹲＋髖鉸鏈與推拉平衡。
+  - `src/domain/program-wizard/`（100% 單元測試覆蓋率）：實作 2–6 天 × 3 種經驗的推薦＋替代分化規則（`recommendSplits`）、目標處方與熱身組／時間類動作處理（`prescribeSlot`、`materializeSets`），以及相容既有 v1 schema 的草稿產生器（`buildWizardPreview`、`buildProgramFromWizard`）。
+- **精靈 UI 與無障礙／離線（`src/features/programs/wizard/`）**
+  - `NewProgramDialog.tsx` 新增「用精靈建立」與「從空白開始」入口選擇；`ProgramWizardPage.tsx` 由 `src/App.tsx` lazy 載入（`/trainees/:id/programs/wizard` 與 `/templates/wizard`），教練與無教練模式皆可用。
+  - 一頁一題（Q1 目標、Q2 天數、Q3 經驗、Q4 器材、Q5 選填時間預設 60 分鐘）支援上一步，分化二選一後進入預覽頁（可調名稱、週數預設 8 週、候選替換、力量＋中階以上可勾選 80% 1RM 預設關閉、附免責聲明），建立後直接進入 `ProgramEditor`。
+  - 新增 `wizard.test.tsx`、`tests/e2e/program-wizard.spec.ts`（含 WebKit 與 `mobile-webkit-360`），並納入 `a11y.spec.ts` 深淺色 axe 掃描與 `offline-csp.spec.ts` 離線 lazy 路由驗證。
+
+## 3. M9 做了什麼（供參考）
 
 - **英文翻譯與 i18n（§10）**
   - 新增 `docs/glossary.md` 中英術語表，並逐行校對 `src/i18n/locales/en.json` 統一術語與自然表達。

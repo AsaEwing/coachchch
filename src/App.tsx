@@ -41,6 +41,11 @@ const ProgramEditor = lazy(() =>
 const TemplateList = lazy(() =>
   import('./features/programs/TemplateList').then((m) => ({ default: m.TemplateList })),
 );
+const ProgramWizardPage = lazy(() =>
+  import('./features/programs/wizard/ProgramWizardPage').then((m) => ({
+    default: m.ProgramWizardPage,
+  })),
+);
 
 export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
@@ -126,6 +131,9 @@ function ContentRoutes({ home }: { home: ReactNode }) {
           {(p) => <ExerciseTrend traineeId={p.id} exerciseId={decodeURIComponent(p.exerciseId)} />}
         </Route>
         <Route path="/trainees/:id/progress">{(p) => <ProgressPage traineeId={p.id} />}</Route>
+        <Route path="/trainees/:id/programs/wizard">
+          {(p) => <ProgramWizardPage traineeId={p.id} />}
+        </Route>
         <Route path="/trainees/:id">{(p) => <TraineePage traineeId={p.id} />}</Route>
         <Route path="/programs/:id/print/:kind/:target?">
           {(p) => <PrintSchedule programId={p.id} scope={scopeFrom(p.kind, p.target)} />}
@@ -134,6 +142,9 @@ function ContentRoutes({ home }: { home: ReactNode }) {
         <Route path="/sessions/:id">{(p) => <SessionPage sessionId={p.id} />}</Route>
         <Route path="/tools/1rm">
           <OneRmCalculator />
+        </Route>
+        <Route path="/templates/wizard">
+          <ProgramWizardPage traineeId={null} />
         </Route>
         <Route path="/templates">
           <TemplateList />
@@ -156,7 +167,7 @@ function ContentRoutes({ home }: { home: ReactNode }) {
 function CoachLayout() {
   const { t } = useI18n();
   const [isHome] = useRoute('/');
-  const [isTemplates] = useRoute('/templates');
+  const [isTemplates] = useRoute('/templates/*?');
   const [isTools] = useRoute('/tools/*?');
   const [isSettings] = useRoute('/settings');
   const [isExercises] = useRoute('/exercises');

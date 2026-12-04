@@ -1,0 +1,70 @@
+{
+  "id": "full-body-C",
+  "status": "draft",
+  "name": { "zh-TW": "全身 C", "en": "Full Body C" },
+  "slots": [
+    {
+      "pattern": "squat",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_front_squat", "machine_hack_squat", "bb_back_squat"],
+        "dumbbell": ["db_plie_squat", "db_squat", "db_split_squat"],
+        "bodyweight": ["bw_squat"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["db_incline_bench_press", "bb_bench_press", "machine_chest_press"],
+        "dumbbell": ["db_incline_bench_press", "db_neutral_grip_bench_press", "db_bench_press"],
+        "bodyweight": ["bw_incline_push_up", "bw_push_up", "bw_decline_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_bent_over_row", "cable_single_arm_row", "machine_t_bar_row"],
+        "dumbbell": ["db_chest_supported_row", "db_one_arm_row", "db_bent_over_row"],
+        "bodyweight": ["bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "hinge",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_hip_thrust", "bb_romanian_deadlift", "back_extension"],
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
+      }
+    },
+    {
+      "pattern": "isolation_push",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_lateral_raise", "db_lateral_raise", "cable_front_raise"],
+        "dumbbell": ["db_lateral_raise", "db_front_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_rear_delt_fly", "machine_reverse_fly", "cable_straight_arm_pulldown"],
+        "dumbbell": ["db_reverse_fly", "db_rear_delt_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "core",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_ab_crunch", "bw_plank", "bw_hanging_leg_raise"],
+        "dumbbell": ["bw_plank", "bw_reverse_crunch", "db_side_bend"],
+        "bodyweight": ["bw_reverse_crunch", "bw_plank", "bw_crunch"]
+      }
+    }
+  ]
+}
