@@ -54,6 +54,7 @@ test('coach builds a program and it survives a reload', async ({ page }) => {
 
   await page.getByRole('button', { name: '新增計畫' }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /從空白開始/ }).click();
   await dialog.getByLabel('計畫名稱').fill('四週入門');
   await dialog.getByLabel('週數').fill('4');
   await dialog.getByLabel('每週訓練日數').fill('3');

@@ -1,0 +1,70 @@
+{
+  "id": "pull",
+  "status": "draft",
+  "name": { "zh-TW": "拉日", "en": "Pull" },
+  "slots": [
+    {
+      "pattern": "vertical_pull",
+      "role": "primary",
+      "candidates": {
+        "gym": ["cable_lat_pulldown", "bw_pull_up", "cable_v_bar_pulldown"],
+        "dumbbell": ["db_bent_over_row", "db_one_arm_row", "db_chest_supported_row"],
+        "bodyweight": ["bw_pull_up", "bw_chin_up", "bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_bent_over_row", "cable_seated_row", "machine_t_bar_row"],
+        "dumbbell": ["db_one_arm_row", "db_chest_supported_row", "db_bent_over_row"],
+        "bodyweight": ["bw_inverted_row", "bw_chin_up", "bw_pull_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["machine_high_row", "cable_single_arm_row", "machine_row"],
+        "dumbbell": ["db_chest_supported_row", "db_pullover", "db_shrug"],
+        "bodyweight": ["bw_chin_up", "bw_scapular_pull_up", "bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_face_pull", "machine_reverse_fly", "cable_rear_delt_fly"],
+        "dumbbell": ["db_reverse_fly", "db_rear_delt_raise", "db_shrug"],
+        "bodyweight": ["bw_scapular_pull_up", "bw_inverted_row", "bw_pull_up"]
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_straight_arm_pulldown", "db_pullover", "cable_shrug"],
+        "dumbbell": ["db_pullover", "db_shrug", "db_rear_delt_raise"],
+        "bodyweight": ["bw_pull_up", "bw_scapular_pull_up", "bw_chin_up"]
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["bb_curl", "cable_curl", "machine_preacher_curl"],
+        "dumbbell": ["db_curl", "db_incline_curl", "db_alternating_curl"],
+        "bodyweight": ["bw_chin_up", "bw_inverted_row", "bw_pull_up"]
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_rope_hammer_curl", "db_hammer_curl", "machine_curl"],
+        "dumbbell": ["db_hammer_curl", "db_concentration_curl", "db_zottman_curl"],
+        "bodyweight": ["bw_inverted_row", "bw_chin_up", "bw_scapular_pull_up"]
+      }
+    }
+  ]
+}

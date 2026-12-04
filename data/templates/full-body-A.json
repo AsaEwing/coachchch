@@ -1,0 +1,70 @@
+{
+  "id": "full-body-A",
+  "status": "draft",
+  "name": { "zh-TW": "全身 A", "en": "Full Body A" },
+  "slots": [
+    {
+      "pattern": "squat",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_back_squat", "machine_leg_press", "bb_front_squat"],
+        "dumbbell": ["db_squat", "db_split_squat", "db_plie_squat"],
+        "bodyweight": ["bw_squat", "bw_walking_lunge", "bw_jump_squat"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_bench_press", "machine_chest_press", "db_bench_press"],
+        "dumbbell": ["db_bench_press", "db_floor_press", "db_incline_bench_press"],
+        "bodyweight": ["bw_push_up", "bw_incline_push_up", "bw_wide_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_seated_row", "bb_bent_over_row", "machine_row"],
+        "dumbbell": ["db_one_arm_row", "db_bent_over_row", "db_chest_supported_row"],
+        "bodyweight": ["bw_inverted_row", "bw_pull_up", "bw_chin_up"]
+      }
+    },
+    {
+      "pattern": "hinge",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_romanian_deadlift", "cable_pull_through", "machine_lying_leg_curl"],
+        "dumbbell": ["db_stiff_leg_deadlift", "db_reverse_lunge", "db_step_up"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
+      }
+    },
+    {
+      "pattern": "vertical_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_overhead_press", "machine_shoulder_press", "db_shoulder_press"],
+        "dumbbell": ["db_shoulder_press", "db_arnold_press", "db_standing_shoulder_press"],
+        "bodyweight": ["bw_decline_push_up", "bw_handstand_push_up", "bw_bench_dip"]
+      }
+    },
+    {
+      "pattern": "vertical_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_lat_pulldown", "bw_pull_up", "cable_close_grip_pulldown"],
+        "dumbbell": ["db_chest_supported_row", "db_pullover", "db_bent_over_row"],
+        "bodyweight": ["bw_pull_up", "bw_chin_up", "bw_scapular_pull_up"]
+      }
+    },
+    {
+      "pattern": "core",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_crunch", "bw_plank", "cable_pallof_press"],
+        "dumbbell": ["bw_plank", "bw_dead_bug", "db_side_bend"],
+        "bodyweight": ["bw_plank", "bw_dead_bug", "bw_crunch"]
+      }
+    }
+  ]
+}

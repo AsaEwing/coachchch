@@ -67,6 +67,7 @@ async function seedFullAppData(page: Page) {
   // Create a 1-week, 1-day program with Barbell Squat
   await page.getByRole('button', { name: '新增計畫' }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /從空白開始/ }).click();
   await dialog.getByLabel('計畫名稱').fill('入門計畫');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
@@ -90,7 +91,13 @@ async function seedFullAppData(page: Page) {
   const sessionUrl = new URL(page.url()).pathname;
   await page.getByRole('button', { name: '完成這組' }).first().click();
 
-  return { traineeUrl, programUrl, sessionUrl, progressUrl: `${traineeUrl}/progress` };
+  return {
+    traineeUrl,
+    programUrl,
+    wizardUrl: `${traineeUrl}/programs/wizard`,
+    sessionUrl,
+    progressUrl: `${traineeUrl}/progress`,
+  };
 }
 
 test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages', async ({
@@ -100,7 +107,7 @@ test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages'
   // Run the full dark+light axe sweep on Chromium and mobile-webkit-360 (covers WebKit + 360px).
   const isFullAuditProject =
     testInfo.project.name === 'chromium' || testInfo.project.name === 'mobile-webkit-360';
-  test.skip(!isFullAuditProject, 'Full 14-page axe matrix runs on chromium and mobile-webkit-360');
+  test.skip(!isFullAuditProject, 'Full 16-page axe matrix runs on chromium and mobile-webkit-360');
 
   // Check onboarding screen first
   await page.goto('/');
@@ -112,6 +119,7 @@ test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages'
     ['home', '/'],
     ['trainee', urls.traineeUrl],
     ['program', urls.programUrl],
+    ['wizard', urls.wizardUrl],
     ['session', urls.sessionUrl],
     ['progress', urls.progressUrl],
     ['settings', '/settings'],

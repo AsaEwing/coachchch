@@ -87,3 +87,4 @@ npm run build
 - [ ] M7 匯出：PDF、PNG、CSV、AI Markdown（§8）
 - [ ] M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）
 - [ ] M9 英文翻譯、無障礙與效能檢查（§12）、部署到 coachchch.hui.art
+- [ ] M10 課表精靈（§5.3 PG-11）：問答式產生分化課表草稿

@@ -74,6 +74,7 @@ test('exports the log as CSV and AI Markdown, and a program as print page and PN
   // A program with one exercise, then print and image exports.
   await page.getByRole('button', { name: '新增計畫' }).click();
   dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /從空白開始/ }).click();
   await dialog.getByLabel('計畫名稱').fill('入門');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
@@ -135,6 +136,7 @@ test('1-day print page exports as a single PDF page even with 20 trainees', asyn
 
   await page.getByRole('button', { name: '新增計畫' }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: /從空白開始/ }).click();
   await dialog.getByLabel('計畫名稱').fill('單日課表');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');

@@ -13,7 +13,7 @@ import { useRepo } from '../app/repo';
 const clampInt = (v: number | null, min: number, max: number, fallback: number) =>
   v === null || !Number.isFinite(v) ? fallback : Math.min(max, Math.max(min, Math.round(v)));
 
-/** Create an empty program for a trainee, or a template when traineeId is null (§5.3 PG-1). */
+/** Create a program for a trainee, or a template when traineeId is null (§5.3 PG-1, PG-11). */
 export function NewProgramDialog({
   open,
   onOpenChange,
@@ -26,6 +26,7 @@ export function NewProgramDialog({
   const { t } = useI18n();
   const repo = useRepo();
   const [, navigate] = useLocation();
+  const [mode, setMode] = useState<'choose' | 'blank'>('choose');
   const [name, setName] = useState('');
   const [weeks, setWeeks] = useState<number | null>(4);
   const [days, setDays] = useState<number | null>(3);
@@ -47,45 +48,82 @@ export function NewProgramDialog({
     navigate(`/programs/${draft.id}`);
   }
 
+  function openWizard() {
+    onOpenChange(false);
+    navigate(traineeId ? `/trainees/${traineeId}/programs/wizard` : '/templates/wizard');
+  }
+
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={traineeId ? t('program.new') : t('template.new')}
+      title={
+        mode === 'choose'
+          ? traineeId
+            ? t('wizard.entry.title')
+            : t('wizard.entry.templateTitle')
+          : traineeId
+            ? t('program.new')
+            : t('template.new')
+      }
     >
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field label={t('program.name')}>
-          {(id) => (
-            <TextInput id={id} required value={name} onChange={(e) => setName(e.target.value)} />
-          )}
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t('program.weeks')}>
-            {(id) => <NumberInput id={id} value={weeks} onValueChange={setWeeks} />}
-          </Field>
-          <Field label={t('program.daysPerWeek')}>
-            {(id) => <NumberInput id={id} value={days} onValueChange={setDays} />}
-          </Field>
+      {mode === 'choose' ? (
+        <div className="flex flex-col gap-3">
+          <button
+            type="button"
+            onClick={openWizard}
+            className="flex min-h-14 w-full flex-col gap-1 rounded-xl border border-sky-500 bg-slate-800 p-4 text-left hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
+            <span className="font-semibold text-slate-100">{t('wizard.entry.useWizard')}</span>
+            <span className="text-sm text-slate-300">{t('wizard.entry.useWizardDesc')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('blank')}
+            className="flex min-h-14 w-full flex-col gap-1 rounded-xl border border-slate-700 bg-slate-800/70 p-4 text-left hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
+            <span className="font-semibold text-slate-100">{t('wizard.entry.blank')}</span>
+            <span className="text-sm text-slate-300">{t('wizard.entry.blankDesc')}</span>
+          </button>
+          <div className="flex justify-end">
+            <Button onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
+          </div>
         </div>
-        {traineeId && (
-          <Field label={`${t('program.startDate')}（${t('common.optional')}）`}>
+      ) : (
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          <Field label={t('program.name')}>
             {(id) => (
-              <TextInput
-                id={id}
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-              />
+              <TextInput id={id} required value={name} onChange={(e) => setName(e.target.value)} />
             )}
           </Field>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
-          <Button type="submit" variant="primary" disabled={!name.trim()}>
-            {t('common.create')}
-          </Button>
-        </div>
-      </form>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t('program.weeks')}>
+              {(id) => <NumberInput id={id} value={weeks} onValueChange={setWeeks} />}
+            </Field>
+            <Field label={t('program.daysPerWeek')}>
+              {(id) => <NumberInput id={id} value={days} onValueChange={setDays} />}
+            </Field>
+          </div>
+          {traineeId && (
+            <Field label={`${t('program.startDate')}（${t('common.optional')}）`}>
+              {(id) => (
+                <TextInput
+                  id={id}
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                />
+              )}
+            </Field>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button onClick={() => setMode('choose')}>{t('wizard.back')}</Button>
+            <Button type="submit" variant="primary" disabled={!name.trim()}>
+              {t('common.create')}
+            </Button>
+          </div>
+        </form>
+      )}
     </Dialog>
   );
 }

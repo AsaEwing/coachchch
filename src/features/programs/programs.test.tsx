@@ -28,6 +28,7 @@ describe('programs', () => {
     renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
     fireEvent.click(await screen.findByRole('button', { name: '新增計畫' }));
     const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: /從空白開始/ }));
     fireEvent.change(within(dialog).getByLabelText('計畫名稱'), { target: { value: '八週增肌' } });
     fireEvent.change(within(dialog).getByLabelText('週數'), { target: { value: '8' } });
     fireEvent.click(within(dialog).getByRole('button', { name: '建立' }));
