@@ -1,0 +1,70 @@
+[
+  {
+    "id": "builtin:kg_barbell",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "name": "kg 槓鈴（2.5 進位）",
+    "unit": "kg",
+    "mode": "plates",
+    "bar": 20,
+    "plates": [
+      { "weight": 25, "pairs": 4 },
+      { "weight": 20, "pairs": 1 },
+      { "weight": 15, "pairs": 1 },
+      { "weight": 10, "pairs": 1 },
+      { "weight": 5, "pairs": 1 },
+      { "weight": 2.5, "pairs": 1 },
+      { "weight": 1.25, "pairs": 1 }
+    ]
+  },
+  {
+    "id": "builtin:lb_barbell",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "name": "lb 槓鈴（5 進位）",
+    "unit": "lb",
+    "mode": "plates",
+    "bar": 45,
+    "plates": [
+      { "weight": 45, "pairs": 4 },
+      { "weight": 35, "pairs": 1 },
+      { "weight": 25, "pairs": 1 },
+      { "weight": 10, "pairs": 2 },
+      { "weight": 5, "pairs": 1 },
+      { "weight": 2.5, "pairs": 1 }
+    ]
+  },
+  {
+    "id": "builtin:kg_dumbbell",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "name": "kg 啞鈴（2 進位）",
+    "unit": "kg",
+    "mode": "step",
+    "min": 2,
+    "max": 50,
+    "step": 2
+  },
+  {
+    "id": "builtin:lb_dumbbell",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "name": "lb 啞鈴（5 進位）",
+    "unit": "lb",
+    "mode": "step",
+    "min": 5,
+    "max": 120,
+    "step": 5
+  },
+  {
+    "id": "builtin:machine",
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z",
+    "name": "機器（自訂）",
+    "unit": "kg",
+    "mode": "step",
+    "min": 5,
+    "max": 200,
+    "step": 5
+  }
+]
