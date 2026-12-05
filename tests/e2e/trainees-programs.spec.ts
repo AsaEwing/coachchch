@@ -16,7 +16,8 @@ test.beforeEach(async ({ page }) => {
 
 async function startCoach(page: Page) {
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
 }
 
@@ -81,13 +82,13 @@ test('coach builds a program and it survives a reload', async ({ page }) => {
   await expect(page.getByRole('button', { name: '第 2 組個別設定' })).toBeVisible();
 });
 
-test('solo mode goes straight to your own page', async ({ page }) => {
+test('solo mode lands on Today home with personal bottom navigation', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel(/無教練模式/).check();
-  await page.getByLabel('你的暱稱').fill('測試小芳');
+  await page.getByLabel('怎麼稱呼你').fill('測試小芳');
   await page.getByRole('button', { name: '開始使用' }).click();
-  await expect(page.getByRole('heading', { name: '測試小芳', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
   await expect(page.getByRole('link', { name: '學生', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '課表', exact: true })).toBeVisible();
 });
 
 test('deleting a trainee downloads a backup first', async ({ page }) => {

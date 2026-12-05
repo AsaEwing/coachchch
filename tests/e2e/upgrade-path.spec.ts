@@ -91,13 +91,16 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('re-onboarding in solo mode after clearing site data on a stale URL lands on the new trainee and self-repairs', async ({
+test('re-onboarding in solo mode after clearing site data on a stale URL lands on Today home and self-repairs', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByLabel(/無教練模式/).check();
-  await page.getByLabel('你的暱稱').fill('舊測試員');
+  await page.getByLabel('怎麼稱呼你').fill('舊測試員');
   await page.getByRole('button', { name: '開始使用' }).click();
+  await expect(page.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
+  // Visit the profile route so we have a real /trainees/<old-uuid> URL to replay after clearing data
+  await page.getByRole('link', { name: '課表', exact: true }).click();
+  await page.getByRole('link', { name: '個人資料與匯出' }).click();
   await expect(page.getByRole('heading', { name: '舊測試員', level: 2 })).toBeVisible();
   const stalePath = new URL(page.url()).pathname;
 
@@ -114,12 +117,11 @@ test('re-onboarding in solo mode after clearing site data on a stale URL lands o
   });
 
   await page.goto(stalePath);
-  await page.getByLabel(/無教練模式/).check();
-  await page.getByLabel('你的暱稱').fill('新測試員');
+  await page.getByLabel('怎麼稱呼你').fill('新測試員');
   await page.getByRole('button', { name: '開始使用' }).click();
-  await expect(page.getByRole('heading', { name: '新測試員', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
   await expect(page.getByText('找不到這位學生。')).toHaveCount(0);
-  expect(new URL(page.url()).pathname).not.toBe(stalePath);
+  expect(new URL(page.url()).pathname).toBe('/');
 
   // Solo self-repair: visiting a non-existent UUID redirects to existing self
   await page.goto('/trainees/01900000-0000-7000-8000-000000000000');
@@ -151,7 +153,8 @@ test('shows "please update app" when stored schemaVersion is higher than support
   page,
 }) => {
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('版本教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('版本教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await expect(page.getByRole('heading', { name: '學生清單' })).toBeVisible();
 
@@ -182,7 +185,8 @@ test('shows blocked-tabs guard on IndexedDB blocked event and deduplicates Setti
 }) => {
   // Verify Settings page has exactly one Source Code link (card only, no duplicate footer link)
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('設定教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('設定教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '設定' }).click();
   await expect(page.getByRole('heading', { name: '設定', level: 2 })).toBeVisible();
@@ -274,12 +278,13 @@ for (const baseRef of UPGRADE_BASE_REFS) {
       await soloOld.close();
       const soloNew = await soloCtx.newPage();
       await soloNew.goto(srv.baseUrl);
-      await expect(soloNew.getByRole('heading', { name: '升級小明', level: 2 })).toBeVisible();
-      await expect(soloNew.getByRole('link', { name: /升級課表/ })).toBeVisible();
-      await soloNew.getByRole('link', { name: '每週肌群分析' }).click();
+      // After upgrading to M13, solo "/" opens the Today home showing the active program
+      await expect(soloNew.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
+      await expect(soloNew.getByText(/升級課表/)).toBeVisible();
+      await soloNew.getByRole('link', { name: '分析', exact: true }).click();
       await expect(soloNew.getByRole('heading', { name: '每週肌群組數' })).toBeVisible();
       // Verify the new bundle is truly active (Settings source link deduplicated + schemaVersion stamped)
-      await soloNew.getByRole('link', { name: '設定' }).click();
+      await soloNew.getByRole('link', { name: '設定', exact: true }).click();
       await expect(soloNew.getByRole('link', { name: '原始碼' })).toHaveCount(1);
       await soloCtx.close();
 
@@ -350,10 +355,9 @@ test('prompt-mode SW shows update banner, never interrupts an active session, an
   try {
     const page = await ctx.newPage();
     await page.goto(srv.baseUrl);
-    await page.locator('input[value="solo"]').check();
-    await page.getByLabel('你的暱稱').fill('更新測試員');
+    await page.getByLabel('怎麼稱呼你').fill('更新測試員');
     await page.getByRole('button', { name: '開始使用' }).click();
-    await expect(page.getByRole('heading', { name: '更新測試員', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
 
     await page.evaluate(async () => {
       await navigator.serviceWorker.ready;
@@ -363,9 +367,8 @@ test('prompt-mode SW shows update banner, never interrupts an active session, an
       .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
       .toBe(true);
 
-    // Start an active session before triggering a new SW version
-    await page.getByRole('button', { name: /開始今天的訓練/ }).click();
-    await page.getByRole('dialog').getByRole('button', { name: '開始訓練' }).click();
+    // Start an active free session from Today empty state before triggering a new SW version
+    await page.getByRole('button', { name: '自由訓練' }).click();
     await expect(page).toHaveURL(/\/sessions\//);
 
     // Publish a newer sw.js and trigger update check while inside the workout
@@ -387,7 +390,7 @@ test('prompt-mode SW shows update banner, never interrupts an active session, an
     await expect(updateBtn).toBeVisible();
 
     await Promise.all([page.waitForNavigation(), updateBtn.click()]);
-    await expect(page.getByRole('heading', { name: '更新測試員', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
     await expect(page.getByRole('button', { name: '立即更新' })).toHaveCount(0);
   } finally {
     await ctx.close();

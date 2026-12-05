@@ -29,7 +29,8 @@ test('exports the log as CSV and AI Markdown, and a program as print page and PN
   page,
 }) => {
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '新增學生' }).click();
   await page.getByLabel('暱稱').fill('測試小明');
@@ -122,7 +123,8 @@ test('1-day print page exports as a single PDF page even with 20 trainees', asyn
   test.skip(browserName !== 'chromium', 'page.pdf() is Chromium-only');
 
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
 
   // Create 20 fictional trainees so a hidden sidebar would have exceeded one A4 page.

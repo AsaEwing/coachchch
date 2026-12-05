@@ -19,22 +19,18 @@ afterEach(() => {
 });
 
 describe('Solo onboarding stale URL & self-repair', () => {
-  it('re-onboarding in solo mode from a stale /trainees/<old-id> URL lands on the new trainee', async () => {
+  it('re-onboarding in solo mode from a stale /trainees/<old-id> URL lands on Today without not-found error', async () => {
     const staleId = '01a245bb-c42a-7000-8681-db70c6d99480';
     const { repo } = renderWithApp(<App />, { path: `/trainees/${staleId}` });
 
-    fireEvent.click(await screen.findByLabelText(/無教練模式/));
-    fireEvent.change(screen.getByLabelText('你的暱稱'), { target: { value: '重設小明' } });
+    fireEvent.change(await screen.findByLabelText('怎麼稱呼你'), { target: { value: '重設小明' } });
     fireEvent.click(screen.getByRole('button', { name: '開始使用' }));
 
-    expect(await screen.findByRole('heading', { name: '重設小明', level: 2 })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '今天', level: 2 })).toBeInTheDocument();
     expect(screen.queryByText('找不到這位學生。')).not.toBeInTheDocument();
     const list = await repo.list('trainees');
     expect(list).toHaveLength(1);
-    expect(screen.getByRole('link', { name: '編輯' })).toHaveAttribute(
-      'href',
-      `/trainees/${list[0]!.id}/edit`,
-    );
+    expect(list[0]!.nickname).toBe('重設小明');
   });
 
   it('redirects a solo user on a stale trainee UUID to their existing live profile', async () => {

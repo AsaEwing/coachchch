@@ -16,6 +16,8 @@ export function isSafeAutoReloadPath(pathname: string): boolean {
   const path = pathname.replace(/\/+$/, '') || '/';
   if (
     path === '/' ||
+    path === '/programs' ||
+    path === '/analysis' ||
     path === '/templates' ||
     path === '/tools/1rm' ||
     path === '/exercises' ||

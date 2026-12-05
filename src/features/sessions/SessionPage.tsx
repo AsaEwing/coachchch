@@ -256,11 +256,13 @@ function Logger({
     await repo.saveSettings({ ...settings, restAlert: { ...alert, ...patch } });
   }
 
+  const backHref = settings.mode === 'solo' ? '/' : `/trainees/${trainee.id}`;
+
   function end(kind: 'finish' | 'skip') {
     const now = new Date().toISOString();
     update((s) => (kind === 'finish' ? finishSession(s, now) : skipSession(s, now)));
     timer.skip();
-    navigate(`/trainees/${trainee.id}`);
+    navigate(backHref);
   }
 
   const bodyweight = session.bodyweight;
@@ -269,7 +271,7 @@ function Logger({
     <div className="flex flex-col gap-3 pb-28">
       <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-slate-800 bg-slate-900/95 px-2 py-2 backdrop-blur">
         <Link
-          href={`/trainees/${trainee.id}`}
+          href={backHref}
           aria-label={`${t('common.back')}：${trainee.nickname}`}
           className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg px-2 text-sm text-slate-200 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
         >

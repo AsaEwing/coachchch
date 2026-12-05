@@ -65,7 +65,8 @@ async function assert360AndTouchTargets(page: Page, label: string) {
 
 async function seedFullAppData(page: Page) {
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '新增學生' }).click();
   await page.getByLabel('暱稱').fill('測試小明');
@@ -121,8 +122,11 @@ test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages'
 
   // Check onboarding screen first
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /coachchch/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '開始之前' })).toBeVisible();
   await assertNoSeriousA11yViolations(page, 'onboarding (dark)');
+  if (testInfo.project.name === 'mobile-webkit-360') {
+    await assert360AndTouchTargets(page, 'onboarding (360px dark)');
+  }
 
   const urls = await seedFullAppData(page);
   const routes: [string, string][] = [
@@ -147,7 +151,7 @@ test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages'
     }
   }
 
-  // Switch to light theme and re-run axe across all 7 pages
+  // Switch to light theme and re-run axe across all core pages
   await page.goto('/settings');
   await page.getByLabel('外觀主題').selectOption('light');
   await expect
@@ -172,10 +176,12 @@ test('desktop keyboard-only flow: add a trainee and log one set', async ({ page 
   test.skip(testInfo.project.name === 'mobile-webkit-360', 'Desktop keyboard test');
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /coachchch/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '開始之前' })).toBeVisible();
 
-  // Tab to owner name input and submit Onboarding with Enter
-  await page.getByLabel(/你的名字/).focus();
+  // Select coach mode via keyboard, type coach name, and submit Onboarding with Enter
+  await page.getByRole('button', { name: /我是教練/ }).focus();
+  await page.keyboard.press('Enter');
+  await page.getByLabel(/教練名稱/).focus();
   await page.keyboard.type('鍵盤教練');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');

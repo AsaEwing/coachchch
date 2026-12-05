@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { buildGeneralFeedbackUrl } from '../../domain/feedback';
+import { resolveSoloTrainee } from '../../domain/solo-today';
 import { DEFAULT_PALETTE, PALETTE_IDS, PALETTES } from '../../domain/theme-palettes';
 import type { WeightUnit } from '../../domain/units';
 import {
@@ -11,7 +13,7 @@ import {
   type AppMode,
   type Settings,
 } from '../../domain/schema/settings';
-import { useI18n, type Locale } from '../../i18n';
+import { setDeviceLocale, useI18n, type Locale } from '../../i18n';
 import { usePwa } from '../../pwa/context';
 import type { ThemePreference } from '../../pwa/theme';
 import { Button } from '../../ui/Button';
@@ -24,23 +26,37 @@ import { EquipmentProfilesSection } from './EquipmentProfilesSection';
 
 const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
-/** Application settings, device status and general feedback (§5.6, §6.3, §9.1 ②). */
+/** Application settings, device status and general feedback (§5.6, §6.3, §9.1 ②, M13 §D). */
 export function SettingsPage() {
   const { t } = useI18n();
   const repo = useRepo();
   const settings = useStoredSettings();
+  const trainees = useLiveQuery(() => repo.list('trainees'), [repo]);
+  const storedSoloId = useLiveQuery(() => repo.getSoloTraineeId(), [repo]);
   const pwa = usePwa();
   const feedbackConfig = useFeedbackConfig();
   const [ownerDraft, setOwnerDraft] = useState<string | null>(null);
 
   if (!settings) return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
 
+  const currentMode: AppMode = settings.mode ?? 'coach';
   const restAlert = settings.restAlert ?? DEFAULT_REST_ALERT;
   const defaultRestSec = settings.defaultRestSec ?? DEFAULT_REST_SEC;
   const ownerValue = ownerDraft ?? settings.ownerName ?? '';
+  const liveTrainees = trainees ?? [];
+  const activeSolo = resolveSoloTrainee(liveTrainees, storedSoloId);
 
   async function save(patch: Partial<Settings>) {
+    if (patch.locale) setDeviceLocale(patch.locale);
     await repo.updateSettings(patch);
+  }
+
+  async function switchMode(next: AppMode) {
+    if (next === currentMode) return;
+    if (next === 'solo' && activeSolo && !storedSoloId) {
+      await repo.setSoloTraineeId(activeSolo.id);
+    }
+    await save({ mode: next });
   }
 
   const generalFeedbackUrl = buildGeneralFeedbackUrl(feedbackConfig, {
@@ -56,7 +72,7 @@ export function SettingsPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4">
       <h2 className="text-xl font-semibold">{t('settings.title')}</h2>
 
-      {/* SE-1, SE-4, SE-5: General, mode, language, unit, rounding and theme */}
+      {/* SE-1, SE-4, SE-5, M13 §D: Mode switch, owner, language, unit, rounding and theme */}
       <section
         aria-labelledby="settings-general-heading"
         className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-800/40 p-4"
@@ -65,18 +81,56 @@ export function SettingsPage() {
           {t('settings.general.title')}
         </h3>
 
-        <Field label={t('settings.mode')} hint={t('settings.modeHint')}>
-          {(id) => (
-            <Select
-              id={id}
-              value={settings.mode ?? 'coach'}
-              onChange={(e) => void save({ mode: e.target.value as AppMode })}
-            >
-              <option value="coach">{t('onboarding.coach')}</option>
-              <option value="solo">{t('onboarding.solo')}</option>
-            </Select>
-          )}
-        </Field>
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm text-[var(--text2)]">{t('settings.mode')}</legend>
+          <div className="flex gap-2">
+            {(
+              [
+                ['solo', t('onboarding.soloTitle')],
+                ['coach', t('onboarding.coachTitle')],
+              ] as const
+            ).map(([m, label]) => {
+              const active = currentMode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => void switchMode(m)}
+                  className={`inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    active
+                      ? 'bg-[var(--accent)] font-bold text-[var(--on)]'
+                      : 'border border-[var(--line)] bg-transparent text-[var(--text)] hover:bg-[var(--inset)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-xs text-[var(--muted)]">
+            {currentMode === 'solo' ? t('settings.modeHintSolo') : t('settings.modeHintCoach')}
+          </p>
+        </fieldset>
+
+        {currentMode === 'solo' && liveTrainees.length > 1 && (
+          <Field label={t('settings.soloTraineePick')} hint={t('settings.soloTraineePickHint')}>
+            {(id) => (
+              <Select
+                id={id}
+                value={activeSolo?.id ?? ''}
+                onChange={(e) => void repo.setSoloTraineeId(e.target.value || null)}
+              >
+                {liveTrainees.map((tr) => (
+                  <option key={tr.id} value={tr.id}>
+                    {tr.nickname}
+                    {tr.archived ? ` (${t('trainee.archived')})` : ''}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        )}
 
         <Field label={t('settings.ownerName')}>
           {(id) => (

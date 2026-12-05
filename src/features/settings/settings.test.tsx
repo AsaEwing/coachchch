@@ -77,8 +77,8 @@ describe('SettingsPage', () => {
     });
     fireEvent.click(screen.getByLabelText('開啟逾期備份提醒'));
 
-    // SE-4: mode switch
-    fireEvent.change(screen.getByLabelText('使用模式'), { target: { value: 'solo' } });
+    // SE-4 / M13 §D: mode switch
+    fireEvent.click(screen.getByRole('button', { name: '我自己練' }));
 
     // SE-5: theme & palette switch
     fireEvent.change(screen.getByLabelText('外觀主題'), { target: { value: 'light' } });

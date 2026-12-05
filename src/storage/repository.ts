@@ -131,4 +131,19 @@ export class Repository {
       return value;
     });
   }
+
+  /** Device-local preferred "self" trainee ID for solo mode (M13; kept in kv without bumping schemaVersion). */
+  async getSoloTraineeId(): Promise<string | null> {
+    const row = await this.db.kv.get('soloTraineeId');
+    return typeof row?.value === 'string' && row.value.length > 0 ? row.value : null;
+  }
+
+  /** Persist or clear the device-local preferred "self" trainee ID. */
+  async setSoloTraineeId(id: string | null): Promise<void> {
+    if (id) {
+      await this.db.kv.put({ key: 'soloTraineeId', value: id });
+    } else {
+      await this.db.kv.delete('soloTraineeId');
+    }
+  }
 }
