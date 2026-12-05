@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { z } from 'zod';
 import { EntityBase, EquipmentProfileId, ExerciseId, IsoDate, Weight } from './common';
+import { WeeklyMuscleTargets } from './muscle';
 
 export const BodyMetric = z.object({
   date: IsoDate,
@@ -32,5 +33,7 @@ export const Trainee = EntityBase.extend({
   bodyMetrics: z.array(BodyMetric),
   manual1RM: z.array(Manual1RM),
   equipmentOverrides: z.array(EquipmentOverride),
+  /** Per-trainee weekly muscle set target overrides (M12, Schema v3). */
+  weeklyMuscleTargets: WeeklyMuscleTargets.optional(),
 });
 export type Trainee = z.infer<typeof Trainee>;

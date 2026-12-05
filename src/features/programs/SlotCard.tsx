@@ -207,13 +207,13 @@ export function SlotCard({
 
   return (
     <li
-      className={`flex flex-col gap-2.5 rounded-xl bg-slate-800/60 p-3 ${slot.supersetGroup ? 'border-l-4 border-sky-500' : ''} ${inSupersetWithNext ? 'rounded-b-none' : ''}`}
+      className={`flex flex-col gap-2.5 rounded-xl bg-[var(--surface)] p-3 ${slot.supersetGroup ? 'border-l-4 border-[var(--accent)]' : ''} ${inSupersetWithNext ? 'rounded-b-none' : ''}`}
     >
       <div className="flex items-center gap-2">
-        <span className="shrink-0 rounded bg-sky-500/20 px-2 py-0.5 text-sm font-semibold text-sky-200">
+        <span className="shrink-0 rounded bg-[var(--accent)] px-2 py-0.5 text-sm font-semibold text-[var(--on)]">
           {label}
         </span>
-        <h4 className="min-w-0 flex-1 truncate font-medium text-slate-100">{name}</h4>
+        <h4 className="min-w-0 flex-1 truncate font-medium text-[var(--text)]">{name}</h4>
         <Menu label={`${t('common.more')}：${name}`} items={slotMenu} />
       </div>
 

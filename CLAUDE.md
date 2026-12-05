@@ -98,15 +98,23 @@ npm run build
 - 規格不清楚或需要取捨時，停下來問我，不要自行假設。
 
 ## 里程碑（0.1.0）
-- [ ] M0 專案骨架：Vite+React+TS、ESLint/Prettier、Vitest、Playwright、Tailwind、PWA、i18n、wrangler.jsonc、SPDX 標頭、CI（GitHub Actions：lint/test/build/license check）
-- [ ] M1 domain 層：型別與 Zod schema（§13）、1RM（§7）、器材設定檔與可用重量（§7.4）、合併規則（§6.5）＋完整單元測試
-- [ ] M2 storage 層：Dexie 資料表、專案檔匯出匯入、學生交換檔、加密（§6.6）、備份提醒（§6.4）
-- [ ] M3 動作庫：free-exercise-db 轉換腳本（`tools/import-free-exercise-db/`）、挑選預設清單、繁中名稱、CI 驗證
-- [ ] M4 學生管理＋課表編輯（§5.1、§5.3）
-- [ ] M5 訓練紀錄（§5.4）：休息倒數、上次表現、超級組
-- [ ] M6 進度與統計（§5.5）、e1RM 趨勢圖
-- [ ] M7 匯出：PDF、PNG、CSV、AI Markdown（§8）
-- [ ] M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）
-- [ ] M9 英文翻譯、無障礙與效能檢查（§12）、部署到 coachchch.hui.art
-- [ ] M10 課表精靈（§5.3 PG-11）：問答式產生分化課表草稿
-- [ ] M11 介面精簡化：訓練紀錄頁與課表編輯頁緊湊單行版面、總訓練量與徒手體重係數、統一休息／訓練中調整休息（schema v2）
+- [x] M0 專案骨架：Vite+React+TS、ESLint/Prettier、Vitest、Playwright、Tailwind、PWA、i18n、wrangler.jsonc、SPDX 標頭、CI（GitHub Actions：lint/test/build/license check）
+- [x] M1 domain 層：型別與 Zod schema（§13）、1RM（§7）、器材設定檔與可用重量（§7.4）、合併規則（§6.5）＋完整單元測試
+- [x] M2 storage 層：Dexie 資料表、專案檔匯出匯入、學生交換檔、加密（§6.6）、備份提醒（§6.4）
+- [x] M3 動作庫：free-exercise-db 轉換腳本（`tools/import-free-exercise-db/`）、挑選預設清單、繁中名稱、CI 驗證
+- [x] M4 學生管理＋課表編輯（§5.1、§5.3）
+- [x] M5 訓練紀錄（§5.4）：休息倒數、上次表現、超級組
+- [x] M6 進度與統計（§5.5）、e1RM 趨勢圖
+- [x] M7 匯出：PDF、PNG、CSV、AI Markdown（§8）
+- [x] M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）
+- [x] M9 英文翻譯、無障礙與效能檢查（§12）、部署到 coachchch.hui.art
+- [x] M10 課表精靈（§5.3 PG-11）：問答式產生分化課表草稿
+- [x] M11 介面精簡化：訓練紀錄頁與課表編輯頁緊湊單行版面、總訓練量與徒手體重係數、統一休息／訓練中調整休息（schema v2）
+- [ ] M12 分析頁（每週 15 肌群圓環、目標調整、人體位置圖，schema v3）＋六組主題色（含 12 組 WCAG AA 驗證）＋部署設定與路線圖文件
+
+## 里程碑（0.2.0，規劃中，細節待討論）
+- [ ] M13 個人模式
+- [ ] M14 自動加重建議
+- [ ] M15 堂數／套票管理
+- [ ] M16 學生月報 PDF/PNG
+- [ ] M17 0.2.0 整合（M14/M15 的 schema 變更合併為單次提升、migration 測試、i18n、E2E、部署）

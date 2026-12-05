@@ -1,13 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import {
+  DEFAULT_PALETTE,
+  isPaletteId,
+  PALETTES,
+  type PaletteId,
+  type ThemeMode,
+} from '../domain/theme-palettes';
+
 export type ThemePreference = 'system' | 'light' | 'dark';
-export type ResolvedTheme = 'light' | 'dark';
+export type ResolvedTheme = ThemeMode;
+export type { PaletteId };
 
 export const THEME_STORAGE_KEY = 'coachchch.theme';
-const THEME_COLORS: Record<ResolvedTheme, string> = {
-  dark: '#0f172a',
-  light: '#f8fafc',
-};
+export const PALETTE_STORAGE_KEY = 'coachchch.palette';
 
 function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'system' || value === 'light' || value === 'dark';
@@ -43,6 +49,28 @@ export function saveThemePreference(
   }
 }
 
+export function readPalettePreference(
+  storage: Pick<Storage, 'getItem'> | null | undefined = defaultStorage(),
+): PaletteId {
+  try {
+    const value = storage?.getItem(PALETTE_STORAGE_KEY);
+    return isPaletteId(value) ? value : DEFAULT_PALETTE;
+  } catch {
+    return DEFAULT_PALETTE;
+  }
+}
+
+export function savePalettePreference(
+  palette: PaletteId,
+  storage: Pick<Storage, 'setItem'> | null | undefined = defaultStorage(),
+): void {
+  try {
+    storage?.setItem(PALETTE_STORAGE_KEY, palette);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
 export function resolveTheme(preference: ThemePreference, prefersLight: boolean): ResolvedTheme {
   if (preference === 'light' || preference === 'dark') return preference;
   return prefersLight ? 'light' : 'dark';
@@ -56,18 +84,20 @@ export function systemPrefersLight(
   return matchMedia?.('(prefers-color-scheme: light)').matches === true;
 }
 
-/** Apply light or dark theme to the document root and theme-color meta tag (§5.6 SE-5). */
+/** Apply palette and light/dark theme to document root and theme-color meta tag (§5.6 SE-5, M12 B4). */
 export function applyTheme(
   preference: ThemePreference,
   doc: Document | undefined = typeof document === 'undefined' ? undefined : document,
   prefersLight: boolean = systemPrefersLight(),
+  palette: PaletteId = readPalettePreference(),
 ): ResolvedTheme {
   const resolved = resolveTheme(preference, prefersLight);
   if (doc) {
     doc.documentElement.dataset.theme = resolved;
+    doc.documentElement.dataset.palette = palette;
     doc.documentElement.style.colorScheme = resolved;
     const meta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = THEME_COLORS[resolved];
+    if (meta) meta.content = PALETTES[palette][resolved].bg;
   }
   return resolved;
 }

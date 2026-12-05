@@ -380,19 +380,19 @@ function Logger({
           role="timer"
           aria-live="off"
           aria-label={t('session.rest')}
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-slate-700 bg-slate-900/95 px-3 py-2 backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-3 py-2"
         >
           <button
             type="button"
             onClick={openRestSheet}
-            className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center rounded-lg px-2 py-1 text-left hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+            className="flex min-h-11 min-w-0 flex-1 flex-col items-start justify-center rounded-lg px-2 py-1 text-left hover:bg-[var(--inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <span className="w-full truncate text-xs text-sky-200">
+            <span className="w-full truncate text-xs text-[var(--accent)]">
               {nextSetNumber
                 ? t('session.restingNext', { n: nextSetNumber })
                 : t('session.restingTap')}
             </span>
-            <span className="text-2xl leading-tight font-bold text-slate-100 tabular-nums">
+            <span className="text-2xl leading-tight font-bold text-[var(--text)] tabular-nums">
               {formatClock(timer.remaining)}
             </span>
           </button>

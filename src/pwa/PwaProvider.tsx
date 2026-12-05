@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import type { PaletteId } from '../domain/theme-palettes';
 import { PwaContext, type PersistStatus, type PwaState } from './context';
 import { requestPersistentStorage, type PersistResult } from './persist';
 import {
@@ -13,8 +14,10 @@ import {
 } from './platform';
 import {
   applyTheme,
+  readPalettePreference,
   readThemePreference,
   resolveTheme,
+  savePalettePreference,
   saveThemePreference,
   systemPrefersLight,
   type ThemePreference,
@@ -34,6 +37,7 @@ export function PwaProvider({
   const [showIosBanner, setShowIosBanner] = useState(() => shouldShowIosInstallPrompt(env));
   const [iosGuideOpen, setIosGuideOpen] = useState(false);
   const [theme, setThemeState] = useState<ThemePreference>(() => readThemePreference(env?.storage));
+  const [palette, setPaletteState] = useState<PaletteId>(() => readPalettePreference(env?.storage));
   const [prefersLight, setPrefersLight] = useState(() => systemPrefersLight(env?.matchMedia));
 
   useEffect(() => {
@@ -69,13 +73,21 @@ export function PwaProvider({
   const resolvedTheme = useMemo(() => resolveTheme(theme, prefersLight), [theme, prefersLight]);
 
   useEffect(() => {
-    applyTheme(theme, undefined, prefersLight);
-  }, [theme, prefersLight]);
+    applyTheme(theme, undefined, prefersLight, palette);
+  }, [theme, prefersLight, palette]);
 
   const setTheme = useCallback(
     (preference: ThemePreference) => {
       saveThemePreference(preference, env?.storage);
       setThemeState(preference);
+    },
+    [env?.storage],
+  );
+
+  const setPalette = useCallback(
+    (next: PaletteId) => {
+      savePalettePreference(next, env?.storage);
+      setPaletteState(next);
     },
     [env?.storage],
   );
@@ -97,6 +109,8 @@ export function PwaProvider({
       theme,
       resolvedTheme,
       setTheme,
+      palette,
+      setPalette,
       showIosBanner,
       dismissIosBanner,
       iosGuideOpen,
@@ -110,6 +124,8 @@ export function PwaProvider({
       theme,
       resolvedTheme,
       setTheme,
+      palette,
+      setPalette,
       showIosBanner,
       dismissIosBanner,
       iosGuideOpen,

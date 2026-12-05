@@ -17,9 +17,23 @@
 | **M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）** | 完成，已合併至 `main`（PR #1） | `5a97552` |
 | **M9 英文翻譯、無障礙／效能（§12）、部署準備** | 完成，已合併至 `main`（PR #2）；正式部署待書回手動操作 `docs/deploy.md` | `ad2ac2c` |
 | **M10 課表精靈（§5.3 PG-11）** | 完成，已合併至 `main`（PR #3） | `bcae99f` |
-| **M11 介面精簡化（§5.3、§5.4、§7.5、§13）** | **完成（PR 待審查，分支 `feat/m11-compact-ui`）** | — |
+| **M11 介面精簡化（§5.3、§5.4、§7.5、§13）** | 完成，已合併至 `main`（PR #4） | `ab37147` |
+| **M12 分析頁＋六組主題色＋部署修正與路線圖** | **完成（PR 待審查，分支 `feat/m12-analysis-themes`）** | — |
 
-## 2. M11 做了什麼（供參考）
+## 2. M12 做了什麼（供參考）
+
+- **分析頁：每週肌群組數（`/trainees/:id/analysis`、Schema v2 → v3）**
+  - 新增純邏輯 [`src/domain/muscle-volume.ts`](file:///home/antigravity/AsaEwing/coachchch/src/domain/muscle-volume.ts)（100% 單元測試）：日曆週（本地週一～週日，支援本週／上週）、17 個動作庫肌群對應 15 個群組（主要 +1、次要 +0.5、同組同群組取最大值，排除熱身組、含時間與距離類，未對應自訂動作統計為 `unmappedSets`）、未練／不足／達標／偏多狀態與排序。
+  - Schema 升版至 `schemaVersion: 3`（產生 `public/schema/coachchch.v3.schema.json`，保留 v1／v2），於 `Settings` 與 `Trainee` 同步加入可選欄位 `weeklyMuscleTargets`（優先序：學生專用 > 全體預設 > 內建 10/6/4），補齊 `2 -> 3` migration 與學生交換檔測試。
+  - 實作 `AnalysisPage`、`TargetEditorDialog`（套用到「這位學生／所有學生（預設）」與「這位學生改回使用預設」）、`BodyDiagram`（正／背面鏡像 SVG）。
+- **六組主題色（`keep` 變體，12 組全數達 WCAG AA）**
+  - 新增 `src/domain/theme-palettes.ts` 與 108 組對比度自動化測試；保留青瓷暗色卡片面 `#3a4e5a`（搭配 `accent`/`ok` `#98c9bc`、`over` `#c2b5da`、`warn` `#dcba78`、`muted` 76%），其餘 5 組暗 64%／亮 70%（`over` `#b1a2cc`、`ok` `#7fb3a6`、亮 `warn` `#8c5f18`）。
+  - `src/index.css` 以靜態 hex fallback ＋ `@supports (color: color-mix(...))` 覆寫實作 12 組主題變數，設定頁新增 6 色塊選擇器（存於 `localStorage` `coachchch.palette`），PWA manifest `theme_color` 設為青瓷暗色 `#26343c`。
+- **部署與路線圖文件**
+  - `wrangler.jsonc` 加入 `"workers_dev": false` 與 `"previews": {}`；修正 `docs/deploy.md` 與 `docs/spec.md` §11.3 Workers 自訂網域需託管 DNS Zone 於 Cloudflare 之說明。
+  - 更新 `CLAUDE.md`／`GEMINI.md` 里程碑與 `docs/spec.md` §14.1 路線圖（v0.2.0 M13–M17 草案、17 項候選清單、v0.3.0 評估中雲端備份）。
+
+## 3. M11 做了什麼（供參考）
 
 - **Schema v2 與升級（`src/domain/schema/`、`src/domain/migrations/`）**
   - 升版 `CURRENT_SCHEMA_VERSION = 2`（產生 `public/schema/coachchch.v2.schema.json`，並保留 `v1` schema 檔）。

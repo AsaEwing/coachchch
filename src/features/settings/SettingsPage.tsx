@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
 import { buildGeneralFeedbackUrl } from '../../domain/feedback';
+import { DEFAULT_PALETTE, PALETTE_IDS, PALETTES } from '../../domain/theme-palettes';
 import type { WeightUnit } from '../../domain/units';
 import {
   DEFAULT_REST_ALERT,
@@ -152,6 +153,58 @@ export function SettingsPage() {
             )}
           </Field>
         </div>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm text-[var(--text2)]">{t('settings.palette')}</legend>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {PALETTE_IDS.map((id) => {
+              const colors = PALETTES[id][pwa.resolvedTheme];
+              const selected = pwa.palette === id;
+              const name = t(`settings.palette.${id}`);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => pwa.setPalette(id)}
+                  className={`flex min-h-12 items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                    selected
+                      ? 'border-[var(--accent)] bg-[var(--inset)] font-semibold text-[var(--text)] ring-1 ring-[var(--accent)]'
+                      : 'border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--inset)]'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex shrink-0 items-center gap-0.5 rounded-md border border-[var(--line)] p-0.5"
+                    style={{ backgroundColor: colors.bg }}
+                  >
+                    <span
+                      className="size-3.5 rounded-xs"
+                      style={{ backgroundColor: colors.surface }}
+                    />
+                    <span
+                      className="size-3.5 rounded-xs"
+                      style={{ backgroundColor: colors.accent }}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">
+                    {name}
+                    {id === DEFAULT_PALETTE && (
+                      <span className="ml-1 text-xs font-normal text-[var(--muted)]">
+                        ({t('settings.palette.defaultTag')})
+                      </span>
+                    )}
+                  </span>
+                  {selected && (
+                    <span aria-hidden="true" className="shrink-0 font-bold text-[var(--accent)]">
+                      ✓
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
       </section>
 
       {/* SE-2 & SE-6: 1RM estimation & rest timer defaults */}
@@ -284,7 +337,7 @@ export function SettingsPage() {
           </div>
         </dl>
         {pwa.iosSafari && !pwa.standalone && (
-          <p className="rounded-lg bg-amber-500/15 p-3 text-sm text-amber-200">
+          <p className="rounded-lg border border-[var(--warn)] bg-[var(--inset)] p-3 text-sm text-[var(--text)]">
             {t('settings.device.iosWarning')}
           </p>
         )}

@@ -184,7 +184,19 @@ describe('Program', () => {
 describe('ProjectFile', () => {
   it('accepts the fixture project and rejects other versions', () => {
     expect(ok(ProjectFile, makeProject())).toBe(true);
-    expect(ok(ProjectFile, { ...makeProject(), schemaVersion: 3 })).toBe(false);
+    expect(ok(ProjectFile, { ...makeProject(), schemaVersion: 4 })).toBe(false);
+    expect(
+      ok(ProjectFile, {
+        ...makeProject(),
+        settings: { ...makeProject().settings, weeklyMuscleTargets: { chest: 12, back: 10 } },
+      }),
+    ).toBe(true);
+    expect(
+      ok(ProjectFile, {
+        ...makeProject(),
+        settings: { ...makeProject().settings, weeklyMuscleTargets: { chest: 99 } },
+      }),
+    ).toBe(false);
   });
 });
 

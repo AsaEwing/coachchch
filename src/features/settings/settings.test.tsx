@@ -80,10 +80,12 @@ describe('SettingsPage', () => {
     // SE-4: mode switch
     fireEvent.change(screen.getByLabelText('使用模式'), { target: { value: 'solo' } });
 
-    // SE-5: theme switch
+    // SE-5: theme & palette switch
     fireEvent.change(screen.getByLabelText('外觀主題'), { target: { value: 'light' } });
+    fireEvent.click(screen.getByRole('button', { name: /朱砂/ }));
     await waitFor(() => {
       expect(document.documentElement.dataset.theme).toBe('light');
+      expect(document.documentElement.dataset.palette).toBe('shusha');
     });
 
     // SE-6: default rest seconds & rest alert sound toggle

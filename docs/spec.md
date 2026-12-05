@@ -632,8 +632,8 @@ CLA.md                        # 個人貢獻者授權協議
 ### 11.3 網域與託管
 
 **網域：`coachchch.hui.art` 可以使用。**
-- 子網域不需要把 hui.art 的 DNS 搬到 Cloudflare：只要在目前的 DNS 服務商新增一筆 CNAME，指向 Cloudflare 提供的目標即可。如果 hui.art 已經在 Cloudflare 上管理，Cloudflare 會自動建立這筆記錄。
-- ⚠️ **上線後不要再更換網域。** 瀏覽器內的資料（IndexedDB）綁定在網域上，換網域等於所有使用者的工作副本都看不到了，只能請大家匯出再匯入。所以正式公開前就要確定網址，`*.pages.dev` 或 `*.workers.dev` 這種預設網址要設定轉址到正式網域，避免有人在預設網址上累積資料。
+- ⚠️ **Cloudflare Workers 自訂網域限制：** Workers 的 Custom Domain 要求**主網域的 DNS Zone 必須託管在 Cloudflare 上**，僅在外部 DNS 服務商手動新增 CNAME 記錄**無效**。將 `hui.art` 的 DNS Zone 託管至 Cloudflare 後，新增 Custom Domain 時 Cloudflare 會自動建立記錄並核發憑證。
+- ⚠️ **上線後不要再更換網域。** 瀏覽器內的資料（IndexedDB）綁定在網域上，換網域等於所有使用者的工作副本都看不到了，只能請大家匯出再匯入。所以正式公開前就要確定網址，`*.workers.dev` 預設網址以 `"workers_dev": false` 停用（或轉址到正式網域），避免有人在預設網址上累積資料。
 - 未來如果要換成獨立網域，App 需要提供「搬家精靈」：在舊網域匯出 → 自動開啟新網域 → 匯入。
 
 **Cloudflare 產品的選擇：**
@@ -643,7 +643,9 @@ CLA.md                        # 個人貢獻者授權協議
 ```jsonc
 {
   "name": "coachchch",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-12-04",
+  "workers_dev": false,
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
@@ -651,7 +653,7 @@ CLA.md                        # 個人貢獻者授權協議
 }
 ```
 
-- 部署：GitHub 推送到 `main` → Cloudflare 自動建置部署；PR 會產生預覽網址。
+- 部署：GitHub 推送到 `main` → Cloudflare 自動建置部署；PR 會透過 `"previews": {}` 產生預覽網址。
 - 兩種方式的靜態請求都免費，不需要付費方案。
 
 ---
@@ -672,15 +674,15 @@ CLA.md                        # 個人貢獻者授權協議
 
 ---
 
-## 13. 資料結構（Schema v1）
+## 13. 資料結構（Schema v3）
 
 共通欄位：每個實體都有 `id`（UUID v7）、`createdAt`、`updatedAt`（ISO 8601），可選的 `deletedAt`。
 
 ```jsonc
 {
-  "$schema": "https://coachchch.hui.art/schema/coachchch.v2.schema.json",
+  "$schema": "https://coachchch.hui.art/schema/coachchch.v3.schema.json",
   "format": "coachchch",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "appVersion": "0.1.0",
   "scope": "project",            // "project" | "trainee"
   "exportedAt": "2026-12-04T21:30:00+08:00",
@@ -694,7 +696,8 @@ CLA.md                        # 個人貢獻者授權協議
     "pctRounding": "floor",        // %1RM 換算取可用重量："floor"（不超過）| "nearest"
     "e1rmFormula": "epley",        // "epley" | "brzycki"
     "e1rmUseRpe": true,
-    "backupReminderDays": 7          // 1–30；null 表示關閉逾期提醒
+    "backupReminderDays": 7,         // 1–30；null 表示關閉逾期提醒
+    "weeklyMuscleTargets": { "chest": 12 }  // 選填；全體預設每週肌群目標組數（未列群組走內建預設 10/6/4）
   },
 
   "equipmentProfiles": [
@@ -732,7 +735,8 @@ CLA.md                        # 個人貢獻者授權協議
       "archived": false,
       "bodyMetrics": [ { "date": "2026-12-01", "bodyweight": { "value": 72.0, "unit": "kg" }, "bodyFatPct": 18 } ],
       "manual1RM": [ { "exerciseId": "bb_back_squat", "load": { "value": 130, "unit": "kg" }, "date": "2026-11-01", "validUntil": "2027-01-31" } ],
-      "equipmentOverrides": [ { "exerciseId": "db_bench_press", "equipmentProfileId": "01JF..." } ]
+      "equipmentOverrides": [ { "exerciseId": "db_bench_press", "equipmentProfileId": "01JF..." } ],
+      "weeklyMuscleTargets": { "quadriceps": 12 }  // 選填；該學生專用每週肌群目標（未列群組沿用 settings 預設）
     }
   ],
 
@@ -878,6 +882,48 @@ CLA.md                        # 個人貢獻者授權協議
 - 從 Hevy、Strong 的 CSV 匯入
 - 點對點傳輸（QR code 或 WebRTC，教練與學生面對面直接交換檔案，不經過雲端）
 - 包裝成原生 App（Capacitor），以解決 iOS 檔案存取限制
+
+---
+
+## 14.1 路線圖
+
+### v0.2.0（草案）
+> 以下各項皆為草案規劃，**實作前需經書回確認詳細規格**。
+
+- **M13 個人模式**：無教練自訓使用流程與首頁體驗優化（實作前需經書回確認詳細規格）。
+- **M14 自動加重建議**：依歷史表現與 RPE／RIR 自動建議下次訓練重量或次數（實作前需經書回確認詳細規格）。
+- **M15 堂數／套票管理**：學生剩餘堂數、扣堂與到期紀錄（實作前需經書回確認詳細規格）。
+- **M16 學生月報 PDF/PNG**：彙整單月訓練出勤、總訓練量、肌群達成率與 PR 的可分享報表（實作前需經書回確認詳細規格）。
+- **M17 0.2.0 整合**：將 M14／M15 的 schema 變更合併為單次版本提升，完成 migration 測試、雙語 i18n、四瀏覽器 E2E 與部署準備（實作前需經書回確認詳細規格）。
+
+### 候選清單（未排程）
+- 今日一鍵開練
+- 訓練日曆熱力圖
+- 減量週提醒
+- 休息計時通知
+- 熱身組自動計算
+- 課表模板庫
+- 一頁上課模式
+- 學生備註／傷病紀錄
+- 學生端唯讀 HTML
+- PR 牆
+- 身體數據趨勢
+- 進度照片
+- 動作示範圖
+- QR Code 交換
+- 真機長期使用
+- 資料救援演練
+- 大量資料效能測試
+
+### v0.3.0（評估中）
+- **選用式雲端備份／同步**（Cloudflare R2 或其他物件儲存）。
+- ⚠️ 此方向涉及重新檢討本規格「核心原則 1」（無後端），**需與書回詳細討論後才可實行**；未決定前維持現行核心原則 1 不變。
+- 待決事項：
+  1. **由誰提供**：官方託管、使用者自帶儲存空間（BYOS），或兩者並行。
+  2. **裝置端加密**：上傳前一律端對端加密，雲端僅存密文。
+  3. **預設關閉**：本地優先不變，未開啟時零網路連線。
+  4. **同步衝突**：多裝置同時修改的合併與衝突解決流程。
+  5. **認證**：無密碼／Passkey、一次性驗證碼或最小權限憑證。
 
 ---
 

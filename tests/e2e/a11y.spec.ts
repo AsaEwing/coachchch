@@ -105,6 +105,7 @@ async function seedFullAppData(page: Page) {
     programUrl,
     wizardUrl: `${traineeUrl}/programs/wizard`,
     sessionUrl,
+    analysisUrl: `${traineeUrl}/analysis`,
     progressUrl: `${traineeUrl}/progress`,
   };
 }
@@ -130,6 +131,7 @@ test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages'
     ['program', urls.programUrl],
     ['wizard', urls.wizardUrl],
     ['session', urls.sessionUrl],
+    ['analysis', urls.analysisUrl],
     ['progress', urls.progressUrl],
     ['settings', '/settings'],
     ['exercises', '/exercises'],

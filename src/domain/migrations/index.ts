@@ -27,6 +27,13 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (data) => ({
     ...data,
     ...(typeof data.$schema === 'string' && data.$schema.includes('coachchch.v1.schema.json')
+      ? { $schema: data.$schema.replace('coachchch.v1.schema.json', 'coachchch.v2.schema.json') }
+      : {}),
+  }),
+  // v2 -> v3: optional weeklyMuscleTargets on settings and trainees (M12, §13).
+  2: (data) => ({
+    ...data,
+    ...(typeof data.$schema === 'string' && data.$schema.includes('coachchch.v2.schema.json')
       ? { $schema: SCHEMA_URL }
       : {}),
   }),

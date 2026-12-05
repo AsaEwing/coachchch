@@ -159,12 +159,20 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
 
       <ProgramCompletion programs={own} sessions={mine} />
 
-      <Link
-        href={`/trainees/${trainee.id}/progress`}
-        className="inline-flex min-h-12 items-center justify-center rounded-lg bg-slate-700 px-4 font-medium hover:bg-slate-600"
-      >
-        {t('progress.open')}
-      </Link>
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <Link
+          href={`/trainees/${trainee.id}/analysis`}
+          className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 font-medium text-[var(--text)] hover:bg-[var(--inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          {t('analysis.open')}
+        </Link>
+        <Link
+          href={`/trainees/${trainee.id}/progress`}
+          className="inline-flex min-h-12 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-4 font-medium text-[var(--text)] hover:bg-[var(--inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          {t('progress.open')}
+        </Link>
+      </div>
 
       {settings && (
         <TraineeExport trainee={trainee} sessions={mine} programs={own} settings={settings} />

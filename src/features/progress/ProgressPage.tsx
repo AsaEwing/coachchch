@@ -53,11 +53,17 @@ export function ProgressPage({ traineeId }: { traineeId: string }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Link
           href={`/trainees/${trainee.id}`}
-          className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-slate-300 hover:bg-slate-800"
+          className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-[var(--text2)] hover:bg-[var(--surface)]"
         >
           ← {trainee.nickname}
         </Link>
-        <h2 className="text-xl font-semibold">{t('progress.title')}</h2>
+        <h2 className="mr-auto text-xl font-semibold">{t('progress.title')}</h2>
+        <Link
+          href={`/trainees/${trainee.id}/analysis`}
+          className="inline-flex min-h-11 items-center rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm font-medium text-[var(--text)] hover:bg-[var(--inset)]"
+        >
+          {t('analysis.open')}
+        </Link>
       </div>
 
       <section aria-labelledby="trained-exercises" className="flex flex-col gap-2">
