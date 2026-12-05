@@ -5,6 +5,8 @@ import { createContext, useContext } from 'react';
 import { BUILTIN_EQUIPMENT_PROFILES } from '../../domain/equipment';
 import type { EquipmentProfile } from '../../domain/schema/equipment';
 import { Settings } from '../../domain/schema/settings';
+import type { Trainee } from '../../domain/schema/trainee';
+import { resolveSoloTrainee } from '../../domain/solo-today';
 import { isVersionError, type Repository } from '../../storage';
 
 export const RepoContext = createContext<Repository | null>(null);
@@ -30,6 +32,15 @@ export function useStoredSettings(): Settings | null | undefined {
       if (isVersionError(err)) return null;
       throw err;
     }
+  }, [repo]);
+}
+
+/** Active "self" trainee for solo mode: undefined while loading, null when none exists. */
+export function useSoloTrainee(): Trainee | null | undefined {
+  const repo = useRepo();
+  return useLiveQuery(async () => {
+    const [all, preferredId] = await Promise.all([repo.list('trainees'), repo.getSoloTraineeId()]);
+    return resolveSoloTrainee(all, preferredId);
   }, [repo]);
 }
 

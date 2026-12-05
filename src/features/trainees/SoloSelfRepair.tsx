@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import { useLiveQuery } from 'dexie-react-hooks';
 import { useState, type FormEvent } from 'react';
 import { Redirect, useLocation } from 'wouter';
 import { uuidv7 } from '../../domain/ids';
@@ -8,7 +7,7 @@ import type { Settings } from '../../domain/schema/settings';
 import { useI18n } from '../../i18n';
 import { Button } from '../../ui/Button';
 import { Field, TextInput } from '../../ui/Field';
-import { useRepo } from '../app/repo';
+import { useRepo, useSoloTrainee } from '../app/repo';
 import { newTraineeDraft } from './draft';
 
 /**
@@ -20,15 +19,14 @@ export function SoloSelfRepair({ settings }: { settings: Settings }) {
   const { t } = useI18n();
   const repo = useRepo();
   const [, navigate] = useLocation();
-  const trainees = useLiveQuery(() => repo.list('trainees'), [repo]);
+  const existing = useSoloTrainee();
   const [name, setName] = useState(() => settings.ownerName ?? '');
   const [busy, setBusy] = useState(false);
 
-  if (trainees === undefined) {
+  if (existing === undefined) {
     return <p className="p-4 text-[var(--muted)]">{t('common.loading')}</p>;
   }
 
-  const existing = trainees.find((x) => !x.archived) ?? trainees[0];
   if (existing) {
     return <Redirect to={`/trainees/${existing.id}`} replace />;
   }
@@ -43,6 +41,7 @@ export function SoloSelfRepair({ settings }: { settings: Settings }) {
       ...newTraineeDraft(uuidv7()),
       nickname: trimmed,
     });
+    await repo.setSoloTraineeId(created.id);
     if (settings.ownerName !== trimmed) {
       await repo.updateSettings({ ownerName: trimmed });
     }

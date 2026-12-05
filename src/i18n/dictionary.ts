@@ -13,14 +13,10 @@ export const dictionaries: Record<Locale, Partial<Record<MessageKey, string>>> =
   en,
 };
 
-/** Pick a supported locale from a BCP 47 language list; falls back to zh-TW. */
+/** Pick a supported locale from a BCP 47 language list: zh* → zh-TW, everything else → en. */
 export function detectLocale(languages: readonly string[]): Locale {
-  for (const lang of languages) {
-    const lower = lang.toLowerCase();
-    if (lower.startsWith('zh')) return 'zh-TW';
-    if (lower.startsWith('en')) return 'en';
-  }
-  return DEFAULT_LOCALE;
+  const first = languages[0]?.toLowerCase() ?? '';
+  return first.startsWith('zh') ? 'zh-TW' : 'en';
 }
 
 export type Params = Record<string, string | number>;

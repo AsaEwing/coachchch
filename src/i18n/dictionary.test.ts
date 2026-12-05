@@ -28,9 +28,9 @@ describe('detectLocale', () => {
   it('maps en variants to en', () => {
     expect(detectLocale(['en-US', 'zh-TW'])).toBe('en');
   });
-  it('falls back to zh-TW', () => {
-    expect(detectLocale(['ja-JP'])).toBe('zh-TW');
-    expect(detectLocale([])).toBe('zh-TW');
+  it('maps non-zh or empty language lists to en', () => {
+    expect(detectLocale(['ja-JP'])).toBe('en');
+    expect(detectLocale([])).toBe('en');
   });
 });
 

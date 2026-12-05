@@ -25,7 +25,8 @@ test.beforeEach(async ({ page }) => {
 
 async function seedTraineeWithWorkout(page: Page) {
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '新增學生' }).click();
   await page.getByLabel('暱稱').fill('測試小明');

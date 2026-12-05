@@ -16,7 +16,8 @@ test('opens settings, switches language and display unit, and persists across re
   page,
 }) => {
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
 
   await page.getByRole('link', { name: '設定' }).click();
@@ -66,7 +67,8 @@ test('shows iOS Add to Home Screen guide once, hides after dismissal, and reopen
   await expect(guideHeading).toHaveCount(0);
 
   // Finish onboarding and re-open the guide from Settings
-  await page.getByLabel(/你的名字/).fill('測試教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('測試教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '設定' }).click();
   await page.getByRole('button', { name: '查看 iOS 加入主畫面說明' }).click();

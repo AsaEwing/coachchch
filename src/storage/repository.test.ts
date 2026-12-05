@@ -122,4 +122,14 @@ describe('Repository', () => {
       defaultRestSec: 120,
     });
   });
+
+  it('stores and clears device-local soloTraineeId in kv', async () => {
+    const { repo } = setup();
+    expect(await repo.getSoloTraineeId()).toBeNull();
+    const id = uuidv7();
+    await repo.setSoloTraineeId(id);
+    expect(await repo.getSoloTraineeId()).toBe(id);
+    await repo.setSoloTraineeId(null);
+    expect(await repo.getSoloTraineeId()).toBeNull();
+  });
 });

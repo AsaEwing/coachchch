@@ -51,7 +51,8 @@ test('works with zero CSP violations under public/_headers policy', async ({ pag
   });
 
   await page.goto('/');
-  await page.getByLabel(/你的名字/).fill('安全教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('安全教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '新增學生' }).click();
   await page.getByLabel('暱稱').fill('安全小明');
@@ -92,7 +93,8 @@ test('works completely offline including never-visited lazy routes', async ({
     .toBe(true);
 
   // Set up a trainee and a program online, deliberately NEVER visiting /settings, /exercises, or /print.
-  await page.getByLabel(/你的名字/).fill('離線教練');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('離線教練');
   await page.getByRole('button', { name: '開始使用' }).click();
   await page.getByRole('link', { name: '新增學生' }).click();
   await page.getByLabel('暱稱').fill('離線小明');
