@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 async function logSquat(page: Page, load: string) {
   await page.getByRole('button', { name: /開始今天的訓練/ }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('課程計畫').selectOption({ label: '自由訓練' });
+  await dialog.getByLabel('課表').selectOption({ label: '自由訓練' });
   await dialog.getByRole('button', { name: '開始訓練' }).click();
   await page.getByRole('button', { name: '＋ 加入動作' }).click();
   await page.getByRole('dialog').getByRole('searchbox').fill('背蹲');

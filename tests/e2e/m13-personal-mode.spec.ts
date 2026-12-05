@@ -84,7 +84,7 @@ test('Solo Today home shows next workout, allows switching day, logs workout, an
   await page.getByRole('button', { name: '自己從空白開始' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('上下肢二分');
+  await dialog.getByLabel('課表名稱').fill('上下肢二分');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('2');
   await dialog.getByRole('button', { name: '建立' }).click();

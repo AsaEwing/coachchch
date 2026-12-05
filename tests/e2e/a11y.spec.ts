@@ -75,10 +75,10 @@ async function seedFullAppData(page: Page) {
   const traineeUrl = new URL(page.url()).pathname;
 
   // Create a 1-week, 1-day program with Barbell Squat
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('入門計畫');
+  await dialog.getByLabel('課表名稱').fill('入門課表');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
   await dialog.getByRole('button', { name: '建立' }).click();
@@ -166,7 +166,7 @@ test('passes axe-core (dark & light) and 360px / 44x44 checks on all core pages'
 
   // Verify Dialog closes with Escape key
   await page.goto(urls.traineeUrl);
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();

@@ -21,36 +21,58 @@ import {
 describe('recommendSplits', () => {
   const experiences: WizardExperience[] = ['beginner', 'intermediate', 'advanced'];
 
-  it('covers every daysPerWeek x experience combination with distinct recommended and alternative splits', () => {
+  it('covers every daysPerWeek x experience combination with recommended first and unique options', () => {
     const daysList: WizardDays[] = [2, 3, 4, 5, 6];
     for (const days of daysList) {
       for (const exp of experiences) {
         const res = recommendSplits(days, exp);
         expect(res.recommended.days).toHaveLength(days);
-        expect(res.alternative.days).toHaveLength(days);
-        expect(res.recommended.id).not.toBe(res.alternative.id);
+        expect(res.options[0]).toEqual(res.recommended);
+        expect(res.options.length).toBeGreaterThanOrEqual(2);
+        const ids = res.options.map((o) => o.id);
+        expect(new Set(ids).size).toBe(ids.length);
+        for (const opt of res.options) {
+          expect(opt.days).toHaveLength(days);
+        }
       }
     }
   });
 
-  it('matches the exact §5.3 PG-11 rules', () => {
-    expect(recommendSplits(2, 'beginner').recommended.id).toBe('full_body_2');
-    expect(recommendSplits(2, 'advanced').alternative.id).toBe('upper_lower_2');
+  it('lists all applicable splits per day count in exact order', () => {
+    expect(recommendSplits(2, 'beginner').options.map((o) => o.id)).toEqual([
+      'full_body_2',
+      'upper_lower_2',
+    ]);
+    expect(recommendSplits(2, 'advanced').recommended.id).toBe('full_body_2');
 
-    expect(recommendSplits(3, 'beginner').recommended.id).toBe('full_body_3');
-    expect(recommendSplits(3, 'beginner').alternative.id).toBe('upper_lower_full_3');
-    expect(recommendSplits(3, 'intermediate').recommended.id).toBe('ppl_3');
-    expect(recommendSplits(3, 'advanced').recommended.id).toBe('ppl_3');
-    expect(recommendSplits(3, 'intermediate').alternative.id).toBe('upper_lower_full_3');
+    expect(recommendSplits(3, 'beginner').options.map((o) => o.id)).toEqual([
+      'full_body_3',
+      'upper_lower_full_3',
+      'ppl_3',
+    ]);
+    expect(recommendSplits(3, 'intermediate').options.map((o) => o.id)).toEqual([
+      'ppl_3',
+      'upper_lower_full_3',
+      'full_body_3',
+    ]);
+    expect(recommendSplits(3, 'advanced').options.map((o) => o.id)).toEqual([
+      'ppl_3',
+      'upper_lower_full_3',
+      'full_body_3',
+    ]);
 
-    expect(recommendSplits(4, 'beginner').recommended.id).toBe('upper_lower_4');
-    expect(recommendSplits(4, 'intermediate').alternative.id).toBe('ppl_full_4');
-
-    expect(recommendSplits(5, 'intermediate').recommended.id).toBe('upper_lower_ppl_5');
-    expect(recommendSplits(5, 'intermediate').alternative.id).toBe('upper_lower_full_5');
-
-    expect(recommendSplits(6, 'advanced').recommended.id).toBe('ppl_6');
-    expect(recommendSplits(6, 'advanced').alternative.id).toBe('upper_lower_6');
+    expect(recommendSplits(4, 'beginner').options.map((o) => o.id)).toEqual([
+      'upper_lower_4',
+      'ppl_full_4',
+    ]);
+    expect(recommendSplits(5, 'intermediate').options.map((o) => o.id)).toEqual([
+      'upper_lower_ppl_5',
+      'upper_lower_full_5',
+    ]);
+    expect(recommendSplits(6, 'advanced').options.map((o) => o.id)).toEqual([
+      'ppl_6',
+      'upper_lower_6',
+    ]);
   });
 });
 

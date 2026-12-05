@@ -145,7 +145,7 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
   const [experience, setExperience] = useState<WizardExperience | null>(null);
   const [equipment, setEquipment] = useState<WizardEquipment | null>(null);
   const [minutesPerSession, setMinutesPerSession] = useState<WizardDuration>(60);
-  const [splitChoice, setSplitChoice] = useState<'recommended' | 'alternative'>('recommended');
+  const [selectedSplitId, setSelectedSplitId] = useState<SplitOption['id'] | null>(null);
 
   const [customName, setCustomName] = useState<string | null>(null);
   const [weeks, setWeeks] = useState<number | null>(8);
@@ -159,7 +159,9 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
     [daysPerWeek, experience],
   );
 
-  const selectedSplit: SplitOption | null = recommendation ? recommendation[splitChoice] : null;
+  const selectedSplit: SplitOption | null = recommendation
+    ? (recommendation.options.find((o) => o.id === selectedSplitId) ?? recommendation.recommended)
+    : null;
 
   const pctEligible = goal !== null && experience !== null && canUsePct1RM(goal, experience);
   const effectiveUsePct1RM = pctEligible && usePct1RM;
@@ -285,7 +287,7 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
                 title={t('wizard.q2.days', { n: d })}
                 onClick={() => {
                   setDaysPerWeek(d);
-                  setSplitChoice('recommended');
+                  setSelectedSplitId(null);
                 }}
               />
             ))}
@@ -306,7 +308,7 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
               description={t(EXPERIENCE_KEYS[exp].desc)}
               onClick={() => {
                 setExperience(exp);
-                setSplitChoice('recommended');
+                setSelectedSplitId(null);
                 if (exp === 'beginner') setUsePct1RM(false);
               }}
             />
@@ -351,31 +353,27 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
         </section>
       )}
 
-      {step === 5 && recommendation && (
+      {step === 5 && recommendation && selectedSplit && (
         <section aria-labelledby="wizard-split" className="flex flex-col gap-3">
           <h3 id="wizard-split" className="text-lg font-medium">
             {t('wizard.split.title')}
           </h3>
-          <OptionCard
-            selected={splitChoice === 'recommended'}
-            title={t(`wizard.split.${recommendation.recommended.id}` as MessageKey)}
-            badge={t('wizard.split.recommended')}
-            description={splitDaysSummary(recommendation.recommended)}
-            onClick={() => {
-              setSplitChoice('recommended');
-              setOverrides({});
-            }}
-          />
-          <OptionCard
-            selected={splitChoice === 'alternative'}
-            title={t(`wizard.split.${recommendation.alternative.id}` as MessageKey)}
-            badge={t('wizard.split.alternative')}
-            description={splitDaysSummary(recommendation.alternative)}
-            onClick={() => {
-              setSplitChoice('alternative');
-              setOverrides({});
-            }}
-          />
+          {recommendation.options.map((opt) => {
+            const isRecommended = opt.id === recommendation.recommended.id;
+            return (
+              <OptionCard
+                key={opt.id}
+                selected={selectedSplit.id === opt.id}
+                title={t(`wizard.split.${opt.id}` as MessageKey)}
+                badge={isRecommended ? t('wizard.split.recommended') : undefined}
+                description={splitDaysSummary(opt)}
+                onClick={() => {
+                  setSelectedSplitId(opt.id);
+                  setOverrides({});
+                }}
+              />
+            );
+          })}
         </section>
       )}
 

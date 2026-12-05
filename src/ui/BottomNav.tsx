@@ -180,7 +180,7 @@ export function BottomNav({
   return (
     <nav
       aria-label={t('nav.main')}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[var(--surface)]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom,0px)]"
     >
       <div className="mx-auto grid min-h-14 max-w-3xl grid-cols-4">
         {tabs.map((tab) => (

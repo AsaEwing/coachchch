@@ -22,7 +22,7 @@ test('program wizard creates a 3-day beginner dumbbell program and opens the edi
   await expect(page.getByRole('heading', { name: '虛構阿明', level: 2 })).toBeVisible();
 
   // Open New Program chooser -> Use wizard
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   await page
     .getByRole('dialog')
     .getByRole('button', { name: /用精靈建立/ })
@@ -52,12 +52,14 @@ test('program wizard creates a 3-day beginner dumbbell program and opens the edi
   );
   await page.getByRole('button', { name: '下一步' }).click();
 
-  // Split selection: Beginner 3-day recommends Full Body x3, alternative Upper/Lower + Full Body
-  await expect(page.getByRole('button', { name: /全身 ×3/ })).toHaveAttribute(
+  // Split selection: Beginner 3-day lists all 3 splits; only recommended has 推薦 badge
+  await expect(page.getByRole('button', { name: /全身 ×3.*推薦/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await expect(page.getByRole('button', { name: /上下＋全身/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /推拉腿（PPL）/ })).toBeVisible();
+  await expect(page.getByText('替代選項')).toHaveCount(0);
   await page.getByRole('button', { name: '下一步' }).click();
 
   // Preview page: disclaimer visible, 3 days with 6 exercises each

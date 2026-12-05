@@ -19,7 +19,7 @@ describe('ProgramWizardPage', () => {
     renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
 
     // Entry choice dialog -> Use wizard
-    fireEvent.click(await screen.findByRole('button', { name: '新增計畫' }));
+    fireEvent.click(await screen.findByRole('button', { name: '新增課表' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: /用精靈建立/ }));
 
@@ -50,8 +50,11 @@ describe('ProgramWizardPage', () => {
     fireEvent.click(screen.getByRole('button', { name: /約 45 分鐘/ }));
     fireEvent.click(screen.getByRole('button', { name: '下一步' }));
 
-    // Split selection: recommended Full Body x3, alternative Upper/Lower + Full Body
-    expect(screen.getByRole('button', { name: /全身 ×3/ })).toBeInTheDocument();
+    // Split selection: Beginner 3-day lists all 3 splits; only recommended carries badge
+    expect(screen.getByRole('button', { name: /全身 ×3.*推薦/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /上下＋全身/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /推拉腿（PPL）/ })).toBeInTheDocument();
+    expect(screen.queryByText('替代選項')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /上下＋全身/ }));
     fireEvent.click(screen.getByRole('button', { name: '下一步' }));
 

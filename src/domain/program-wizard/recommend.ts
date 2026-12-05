@@ -10,7 +10,8 @@ export interface SplitOption {
 
 export interface SplitRecommendation {
   recommended: SplitOption;
-  alternative: SplitOption;
+  /** All applicable splits for the chosen daysPerWeek, with `recommended` listed first. */
+  options: readonly SplitOption[];
 }
 
 const SPLITS: Record<SplitId, SplitOption> = {
@@ -36,24 +37,42 @@ const SPLITS: Record<SplitId, SplitOption> = {
   },
 };
 
-/** Recommend a primary split and an alternative split for the given schedule and experience. */
+/** Recommend a primary split and list all applicable splits for the given schedule and experience. */
 export function recommendSplits(
   daysPerWeek: WizardDays,
   experience: WizardExperience,
 ): SplitRecommendation {
   switch (daysPerWeek) {
     case 2:
-      return { recommended: SPLITS.full_body_2, alternative: SPLITS.upper_lower_2 };
-    case 3:
       return {
-        recommended: experience === 'beginner' ? SPLITS.full_body_3 : SPLITS.ppl_3,
-        alternative: SPLITS.upper_lower_full_3,
+        recommended: SPLITS.full_body_2,
+        options: [SPLITS.full_body_2, SPLITS.upper_lower_2],
+      };
+    case 3:
+      if (experience === 'beginner') {
+        return {
+          recommended: SPLITS.full_body_3,
+          options: [SPLITS.full_body_3, SPLITS.upper_lower_full_3, SPLITS.ppl_3],
+        };
+      }
+      return {
+        recommended: SPLITS.ppl_3,
+        options: [SPLITS.ppl_3, SPLITS.upper_lower_full_3, SPLITS.full_body_3],
       };
     case 4:
-      return { recommended: SPLITS.upper_lower_4, alternative: SPLITS.ppl_full_4 };
+      return {
+        recommended: SPLITS.upper_lower_4,
+        options: [SPLITS.upper_lower_4, SPLITS.ppl_full_4],
+      };
     case 5:
-      return { recommended: SPLITS.upper_lower_ppl_5, alternative: SPLITS.upper_lower_full_5 };
+      return {
+        recommended: SPLITS.upper_lower_ppl_5,
+        options: [SPLITS.upper_lower_ppl_5, SPLITS.upper_lower_full_5],
+      };
     case 6:
-      return { recommended: SPLITS.ppl_6, alternative: SPLITS.upper_lower_6 };
+      return {
+        recommended: SPLITS.ppl_6,
+        options: [SPLITS.ppl_6, SPLITS.upper_lower_6],
+      };
   }
 }
