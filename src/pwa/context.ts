@@ -22,6 +22,10 @@ export interface PwaState {
   dismissIosBanner: () => void;
   iosGuideOpen: boolean;
   setIosGuideOpen: (open: boolean) => void;
+  swUpdateAvailable: boolean;
+  swUpdating: boolean;
+  applySwUpdate: () => Promise<void>;
+  checkForSwUpdate: () => Promise<void>;
 }
 
 export const PwaContext = createContext<PwaState>({
@@ -38,6 +42,10 @@ export const PwaContext = createContext<PwaState>({
   dismissIosBanner: () => undefined,
   iosGuideOpen: false,
   setIosGuideOpen: () => undefined,
+  swUpdateAvailable: false,
+  swUpdating: false,
+  applySwUpdate: async () => undefined,
+  checkForSwUpdate: async () => undefined,
 });
 
 export function usePwa(): PwaState {

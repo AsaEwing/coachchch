@@ -187,6 +187,7 @@ export async function replaceAll(
       await table.bulkPut(project[name] as never[]);
     }
     await db.kv.put({ key: 'settings', value: project.settings });
+    await db.kv.put({ key: 'schemaVersion', value: CURRENT_SCHEMA_VERSION });
     // The imported file is itself a backup of exactly this data.
     const prev = (await db.kv.get('backup'))?.value as { firstPromptShown?: boolean } | undefined;
     await db.kv.put({

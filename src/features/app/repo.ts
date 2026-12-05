@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
 import { BUILTIN_EQUIPMENT_PROFILES } from '../../domain/equipment';
 import type { EquipmentProfile } from '../../domain/schema/equipment';
 import { Settings } from '../../domain/schema/settings';
-import type { Repository } from '../../storage';
+import { isVersionError, type Repository } from '../../storage';
 
 export const RepoContext = createContext<Repository | null>(null);
 
@@ -22,9 +22,14 @@ export function useRepo(): Repository {
 export function useStoredSettings(): Settings | null | undefined {
   const repo = useRepo();
   return useLiveQuery(async () => {
-    const row = await repo.db.kv.get('settings');
-    const parsed = Settings.safeParse(row?.value);
-    return parsed.success && parsed.data.mode ? parsed.data : null;
+    try {
+      const row = await repo.db.kv.get('settings');
+      const parsed = Settings.safeParse(row?.value);
+      return parsed.success && parsed.data.mode ? parsed.data : null;
+    } catch (err) {
+      if (isVersionError(err)) return null;
+      throw err;
+    }
   }, [repo]);
 }
 

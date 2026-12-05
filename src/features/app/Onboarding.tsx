@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useLocation } from 'wouter';
 import { uuidv7 } from '../../domain/ids';
 import { DEFAULT_SETTINGS, type AppMode } from '../../domain/schema/settings';
 import { useI18n } from '../../i18n';
@@ -13,18 +14,35 @@ import { newTraineeDraft } from '../trainees/draft';
 export function Onboarding() {
   const { t, locale } = useI18n();
   const repo = useRepo();
+  const [location, navigate] = useLocation();
   const [mode, setMode] = useState<AppMode>('coach');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const trimmed = name.trim();
   const canSubmit = !busy && (mode === 'coach' || trimmed !== '');
 
+  // If site data was cleared while a browser tab stayed on a stale route (e.g. /trainees/<old-id>),
+  // reset the URL to / so completing onboarding never lands on a deleted UUID.
+  useEffect(() => {
+    if (location !== '/') {
+      navigate('/', { replace: true });
+    }
+  }, [location, navigate]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
     setBusy(true);
+    let targetPath = '/';
     if (mode === 'solo') {
-      await repo.save('trainees', { ...newTraineeDraft(uuidv7()), nickname: trimmed });
+      const existing = await repo.list('trainees');
+      const current = existing.find((x) => !x.archived) ?? existing[0];
+      const self = current
+        ? current.nickname === trimmed
+          ? current
+          : await repo.save('trainees', { ...current, nickname: trimmed })
+        : await repo.save('trainees', { ...newTraineeDraft(uuidv7()), nickname: trimmed });
+      targetPath = `/trainees/${self.id}`;
     }
     await repo.saveSettings({
       ...DEFAULT_SETTINGS,
@@ -32,6 +50,7 @@ export function Onboarding() {
       mode,
       ...(trimmed ? { ownerName: trimmed } : {}),
     });
+    navigate(targetPath, { replace: true });
   }
 
   const options: { value: AppMode; title: string; hint: string }[] = [
