@@ -19,7 +19,7 @@ a{color:#38bdf8}a:hover{color:#7dd3fc}
   <div style="display: flex; align-items: baseline; gap: 16px">
     <h1 style="margin: 0; font-size: 28px; font-family: 'Noto Serif TC', serif; color: #1a3040">coachchch 色調色卡 · 第二版</h1>
     <div style="font-size: 14px; color: #374151">取自 hui.art / hui.gallery 的礦物色與暖白；每組只用四色為基調：底、面、字、強調；次要文字與分隔線由「字」與「底」調和而成。暗黑在左、明亮在右。點「選這組」標記你的選擇。</div>
-    <div style="margin-left: auto; display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">Demo 套用：{{pickedName}}</span><button onClick="{{toDark}}" style="{{darkStyle}}">暗黑</button><button onClick="{{toLight}}" style="{{lightStyle}}">明亮</button></div>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">Demo 套用：{{pickedName}}</span><button onClick="{{toOrig}}" style="{{vOrig}}">原色</button><button onClick="{{toAa}}" style="{{vAa}}">AA 微調（Gemini）</button><button onClick="{{toKeep}}" style="{{vKeep}}">AA 微調＋保留青瓷卡片色</button><span style="width: 8px"></span><button onClick="{{toDark}}" style="{{darkStyle}}">暗黑</button><button onClick="{{toLight}}" style="{{lightStyle}}">明亮</button></div>
   </div>
 
   <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
@@ -77,7 +77,7 @@ class Component extends DCLogic {
     super(props);
     const t = window.ccTheme ? window.ccTheme.get() : { p: 'celadon', m: 'dark' };
     const keys = ['celadon', 'gunjo', 'rokusho', 'shusha', 'kincha', 'haizakura'];
-    this.state = { picked: keys.indexOf(t.p), mode: t.m };
+    this.state = { picked: keys.indexOf(t.p), mode: t.m, variant: t.v || 'orig' };
   }
   renderVals() {
     const P = [
@@ -107,16 +107,20 @@ class Component extends DCLogic {
     const picked = this.state.picked;
     const options = P.map((p, i) => {
       const modes = ['dark', 'light'].map((k) => {
-        const b = p[k];
+        const keysV = ['celadon', 'gunjo', 'rokusho', 'shusha', 'kincha', 'haizakura'];
+        const x = window.ccTheme ? window.ccTheme.colors(keysV[i], k, this.state.variant) : null;
+        const b = x ? { bg: x.c[0], surface: x.c[1], text: x.c[2], accent: x.c[3], on: x.c[4] } : p[k];
+        const st = x ? [status[k][0], [x.s.warn, status[k][1][1]], [x.s.ok, status[k][2][1]], [x.s.over, status[k][3][1]]] : status[k];
+        const mp = x ? x.mp : 62;
         const mix = (pct) => 'color-mix(in srgb, ' + b.text + ' ' + pct + '%, ' + b.bg + ')';
-        const c = { bg: b.bg, surface: b.surface, text: b.text, accent: b.accent, on: b.on, muted: mix(62), line: mix(20) };
-        const pill = (j) => 'font-size: 10px; border-radius: 999px; padding: 1px 6px; background: ' + status[k][j][0] + '; color: ' + status[k][j][1];
+        const c = { bg: b.bg, surface: b.surface, text: b.text, accent: b.accent, on: b.on, muted: mix(mp), line: mix(20) };
+        const pill = (j) => 'font-size: 10px; border-radius: 999px; padding: 1px 6px; background: ' + st[j][0] + '; color: ' + st[j][1];
         const input = 'height: 20px; border-radius: 4px; border: 1px solid ' + c.line + '; background: ' + c.bg + '; color: ' + c.text + '; font-size: 10px; display: flex; align-items: center; justify-content: center';
         return {
           label: k === 'dark' ? '暗黑模式' : '明亮模式',
           accentHex: c.accent,
           text: c.text, muted: c.muted,
-          warm: k === 'dark' ? '#d4b06a' : '#9a6b1f',
+          warm: st[1][0],
           frame: 'background: ' + c.bg + '; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 6px; border: 1px solid ' + c.line,
           swatches: [['底', c.bg], ['面', c.surface], ['字', c.text], ['強調', c.accent]].map(([n, hex]) => ({ hex: n + ' ' + hex, style: 'flex: 1; height: 16px; border-radius: 4px; background: ' + hex + '; border: 1px solid ' + c.line })),
           card: 'background: ' + c.surface + '; border-radius: 8px; padding: 7px; display: flex; flex-direction: column; gap: 5px',
@@ -140,7 +144,9 @@ class Component extends DCLogic {
     });
     const mb = (m) => 'height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; ' + (this.state.mode === m ? 'border: 0; background: #1a3040; color: #fff; font-weight: 700' : 'border: 1px solid #9a9590; background: #f8f5ef; color: #252220');
     const setMode = (m) => { this.setState({ mode: m }); if (window.ccTheme) window.ccTheme.set(null, m); };
-    return { darkStyle: mb('dark'), lightStyle: mb('light'), toDark: () => setMode('dark'), toLight: () => setMode('light'), options, pickedName: picked === null ? '尚未選擇' : (picked + 1) + '. ' + P[picked].name };
+    const vb = (v) => 'height: 40px; padding: 0 12px; border-radius: 10px; font-size: 13px; ' + (this.state.variant === v ? 'border: 0; background: #3f7569; color: #fff; font-weight: 700' : 'border: 1px solid #9a9590; background: #f8f5ef; color: #252220');
+    const setV = (v) => { this.setState({ variant: v }); if (window.ccTheme) window.ccTheme.set(null, null, v); };
+    return { vOrig: vb('orig'), vAa: vb('aa'), vKeep: vb('keep'), toOrig: () => setV('orig'), toAa: () => setV('aa'), toKeep: () => setV('keep'), darkStyle: mb('dark'), lightStyle: mb('light'), toDark: () => setMode('dark'), toLight: () => setMode('light'), options, pickedName: picked === null ? '尚未選擇' : (picked + 1) + '. ' + P[picked].name };
   }
 }
 </script>
