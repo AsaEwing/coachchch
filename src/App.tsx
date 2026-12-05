@@ -5,15 +5,18 @@ import { Link, Redirect, Route, Switch, useRoute } from 'wouter';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Settings } from './domain/schema/settings';
 import { BackupBanner } from './features/app/BackupBanner';
+import { DbGuard } from './features/app/DbGuard';
 import { Onboarding } from './features/app/Onboarding';
 import { useRepo, useStoredSettings } from './features/app/repo';
 import { scopeFrom } from './features/export/scope';
 import { SessionPage } from './features/sessions/SessionPage';
+import { SoloSelfRepair } from './features/trainees/SoloSelfRepair';
 import { TraineeForm } from './features/trainees/TraineeForm';
 import { TraineeList } from './features/trainees/TraineeList';
 import { TraineePage } from './features/trainees/TraineePage';
 import { useI18n } from './i18n';
 import { IosInstallBanner, IosInstallDialog } from './pwa/IosInstallGuide';
+import { SwUpdateBanner } from './pwa/SwUpdateBanner';
 
 // Secondary routes are code-split; home and SessionPage stay eager for <100ms set logging (§12).
 // All chunks are precached by Workbox (globPatterns in vite.config.ts) so offline navigation works.
@@ -53,10 +56,19 @@ const ProgramWizardPage = lazy(() =>
 export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
 export default function App() {
+  return (
+    <DbGuard>
+      <AppBody />
+    </DbGuard>
+  );
+}
+
+function AppBody() {
   const settings = useStoredSettings();
   if (settings === undefined) return <div className="min-h-dvh bg-slate-900" />;
   return (
     <div className="flex min-h-dvh flex-col bg-slate-900 text-slate-100">
+      <SwUpdateBanner />
       <IosInstallBanner />
       {settings === null ? <Onboarding /> : <Shell settings={settings} />}
       <SourceFooter />
@@ -67,6 +79,8 @@ export default function App() {
 
 function SourceFooter() {
   const { t } = useI18n();
+  const [isSettings] = useRoute('/settings');
+  if (isSettings) return null;
   return (
     <footer className="flex justify-center px-4 py-2 text-sm">
       <a
@@ -118,7 +132,9 @@ function Shell({ settings }: { settings: Settings }) {
         </header>
       )}
       {!isPrint && !isSession && <BackupBanner settings={settings} />}
-      <main className="flex flex-1 flex-col">{coach ? <CoachLayout /> : <SoloRoutes />}</main>
+      <main className="flex flex-1 flex-col">
+        {coach ? <CoachLayout /> : <SoloRoutes settings={settings} />}
+      </main>
     </>
   );
 }
@@ -199,7 +215,7 @@ function CoachLayout() {
 }
 
 /** Solo mode has one trainee: yourself (§4.1). */
-function SoloRoutes() {
+function SoloRoutes({ settings }: { settings: Settings }) {
   const repo = useRepo();
   const self = useLiveQuery(async () => {
     const all = await repo.list('trainees');
@@ -209,7 +225,7 @@ function SoloRoutes() {
     self === undefined ? null : self ? (
       <Redirect to={`/trainees/${self.id}`} replace />
     ) : (
-      <Redirect to="/trainees/new" replace />
+      <SoloSelfRepair settings={settings} />
     );
   return (
     <section className="mx-auto w-full max-w-3xl min-w-0 flex-1">

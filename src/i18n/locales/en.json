@@ -628,5 +628,20 @@
   "muscleGroupEx.adductors": "Adductor machine, sumo squat",
   "muscleGroupEx.abductors": "Abductor machine, side leg raise, single-leg work",
   "muscleGroupEx.forearms": "Wrist curl, farmer's walk, deadlift",
-  "muscleGroupEx.traps": "Shrugs, face pull, rows"
+  "muscleGroupEx.traps": "Shrugs, face pull, rows",
+  "upgrade.swAvailable": "A new version is available. Update to get the latest fixes and features.",
+  "upgrade.swAvailableInSession": "A new version is available. Finish your workout before updating.",
+  "upgrade.swApplyNow": "Update now",
+  "upgrade.swUpdating": "Updating…",
+  "upgrade.versionChangeBanner": "Another tab upgraded the database. Please reload after checking your changes.",
+  "upgrade.reload": "Reload",
+  "upgrade.dbBlockedTitle": "Please close other coachchch tabs",
+  "upgrade.dbBlockedBody": "The database is upgrading, but another tab or window is still holding an older connection. Close other coachchch tabs, then reload.",
+  "upgrade.dataTooNewTitle": "Please update the app",
+  "upgrade.dataTooNewBody": "Your on-device data was written by a newer version of coachchch. Please update to the latest version before continuing.",
+  "upgrade.updateAndReload": "Update and reload",
+  "trainee.soloRepairTitle": "Create your profile",
+  "trainee.soloRepairBody": "Your personal profile could not be found on this device. Enter a nickname to create one now.",
+  "trainee.soloRepairAction": "Create profile",
+  "trainee.backToList": "Back to trainees"
 }

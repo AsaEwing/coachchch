@@ -88,3 +88,19 @@
 - [ ] `https://coachchch.hui.art/schema/coachchch.v3.schema.json` 可正常下載
 - [ ] `*.workers.dev` 正式路由已停用或轉址
 - [ ] （選填）建立專案專用 Google 表單後，填入 `config/feedback.json` 並推送更新
+
+---
+
+## PWA 版本升級與舊版過渡說明
+
+### 1. 既有使用者從 M12（`9ed3549`）以前版本過渡至 v0.1.0 正式版
+- M12（含）以前的版本在 `vite.config.ts` 中同時使用 `registerType: 'autoUpdate'` 與 `injectRegister: false`，導致新部署的 Service Worker 會停留在 `waiting` 狀態而不會主動彈出更新提示。
+- **既有使用者的過渡方式**：無需清除資料（保留所有本地訓練紀錄），只要**完全關閉所有 `coachchch.hui.art` 瀏覽器分頁與已安裝的 PWA 視窗，再重新開啟 App**，瀏覽器即會自動啟用新版 Service Worker 並套用新版。
+
+### 2. 套用新版後的持續更新與升級保護機制
+- **Service Worker 提示更新**：`vite.config.ts` 已改為 `registerType: 'prompt'`。當前景恢復（防抖 60 秒）或背景檢查偵測到新版時，頂部會顯示「有新版本可用」橫幅與「立即更新」按鈕，點擊後送出 `SKIP_WAITING` 並自動重載套用。
+- **訓練進行中保護**：使用者位於訓練紀錄頁（`/sessions/:id`）時，**絕不強制或自動重新載入**，改以溫和提示提醒於結束訓練後再更新。
+- **IndexedDB 跨分頁保護**：
+  - 舊分頁收到 `versionchange` 時會立刻關閉資料庫連線以釋放鎖定：僅於無未儲存輸入的檢視頁（首頁、學生頁、分析、進度、範本、1RM、動作庫、設定非編輯狀態）自動重新整理；若位於訓練頁、課表編輯、學生表單、課表精靈或開啟對話框／聚焦輸入欄時，改顯示手動重新整理橫幅。
+  - 新分頁若遭其他分頁阻塞（`blocked`），顯示「請關閉其他 coachchch 分頁」提示頁，待舊分頁關閉後自動恢復或點按重新整理。
+- **高版本資料保護**：`kv.schemaVersion` 與 Dexie `VersionError` 雙重檢核；若本地資料版本高於目前開啟的 App bundle，畫面會顯示「請更新 App」與更新重載按鈕，避免舊程式誤讀新資料。

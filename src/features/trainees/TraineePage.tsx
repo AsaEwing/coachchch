@@ -17,6 +17,7 @@ import { ProgramCompletion } from '../progress/ProgramCompletion';
 import { SessionHistory } from '../progress/SessionHistory';
 import { StartSessionDialog } from '../sessions/StartSessionDialog';
 import { programsOf, progressLabel, useAllPrograms, useAllSessions } from './hooks';
+import { SoloSelfRepair } from './SoloSelfRepair';
 
 export function TraineePage({ traineeId }: { traineeId: string }) {
   const { t, locale } = useI18n();
@@ -33,8 +34,25 @@ export function TraineePage({ traineeId }: { traineeId: string }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
 
-  if (trainee === undefined) return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
-  if (trainee === null) return <p className="p-4 text-slate-400">{t('trainee.notFound')}</p>;
+  if (trainee === undefined || settings === undefined || sessions === undefined) {
+    return <p className="p-4 text-slate-400">{t('common.loading')}</p>;
+  }
+  if (trainee === null) {
+    if (settings?.mode === 'solo') {
+      return <SoloSelfRepair settings={settings} />;
+    }
+    return (
+      <div className="flex flex-col items-start gap-3 p-4">
+        <p className="text-slate-400">{t('trainee.notFound')}</p>
+        <Link
+          href="/"
+          className="inline-flex min-h-11 items-center rounded-lg bg-[var(--surface)] px-3 text-sm font-medium text-[var(--text)] hover:bg-[var(--inset)]"
+        >
+          {t('trainee.backToList')}
+        </Link>
+      </div>
+    );
+  }
 
   const coach = settings?.mode === 'coach';
   const own = programsOf(programs ?? [], trainee.id);

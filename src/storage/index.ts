@@ -5,5 +5,6 @@ export * from './clock';
 export * from './crypto';
 export * from './db';
 export * from './file-save';
+export * from './lifecycle';
 export * from './project-io';
 export * from './repository';

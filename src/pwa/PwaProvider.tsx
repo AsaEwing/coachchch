@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import type { PaletteId } from '../domain/theme-palettes';
 import { PwaContext, type PersistStatus, type PwaState } from './context';
 import { requestPersistentStorage, type PersistResult } from './persist';
@@ -12,6 +19,12 @@ import {
   shouldShowIosInstallPrompt,
   type PlatformEnv,
 } from './platform';
+import {
+  applySwUpdate,
+  checkForSwUpdate,
+  getSwUpdateSnapshot,
+  subscribeSwUpdate,
+} from './sw-update';
 import {
   applyTheme,
   readPalettePreference,
@@ -39,6 +52,7 @@ export function PwaProvider({
   const [theme, setThemeState] = useState<ThemePreference>(() => readThemePreference(env?.storage));
   const [palette, setPaletteState] = useState<PaletteId>(() => readPalettePreference(env?.storage));
   const [prefersLight, setPrefersLight] = useState(() => systemPrefersLight(env?.matchMedia));
+  const swUpdate = useSyncExternalStore(subscribeSwUpdate, getSwUpdateSnapshot);
 
   useEffect(() => {
     let alive = true;
@@ -115,6 +129,10 @@ export function PwaProvider({
       dismissIosBanner,
       iosGuideOpen,
       setIosGuideOpen,
+      swUpdateAvailable: swUpdate.updateAvailable,
+      swUpdating: swUpdate.updating,
+      applySwUpdate,
+      checkForSwUpdate,
     }),
     [
       persistStatus,
@@ -129,6 +147,8 @@ export function PwaProvider({
       showIosBanner,
       dismissIosBanner,
       iosGuideOpen,
+      swUpdate.updateAvailable,
+      swUpdate.updating,
     ],
   );
 

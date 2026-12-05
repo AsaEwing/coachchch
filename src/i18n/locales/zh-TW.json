@@ -628,5 +628,20 @@
   "muscleGroupEx.adductors": "內收機、相撲深蹲",
   "muscleGroupEx.abductors": "外展機、側抬腿、單腳動作",
   "muscleGroupEx.forearms": "腕彎舉、農夫走路、硬舉",
-  "muscleGroupEx.traps": "聳肩、面拉、划船"
+  "muscleGroupEx.traps": "聳肩、面拉、划船",
+  "upgrade.swAvailable": "有新版本可用，點擊更新以套用最新功能與修正。",
+  "upgrade.swAvailableInSession": "有新版本可用，請於結束訓練後再更新（不會中斷目前紀錄）。",
+  "upgrade.swApplyNow": "立即更新",
+  "upgrade.swUpdating": "更新中…",
+  "upgrade.versionChangeBanner": "其他分頁已更新資料庫，請於確認目前內容後重新整理。",
+  "upgrade.reload": "重新整理",
+  "upgrade.dbBlockedTitle": "請關閉其他 coachchch 分頁",
+  "upgrade.dbBlockedBody": "資料庫正在升級，但有其他分頁或視窗正佔用舊版連線。請關閉其他 coachchch 分頁後重新整理。",
+  "upgrade.dataTooNewTitle": "請更新 App",
+  "upgrade.dataTooNewBody": "裝置上的資料版本高於目前開啟的 App 版本。為保護你的訓練紀錄，請更新至最新版本後再繼續使用。",
+  "upgrade.updateAndReload": "更新並重新載入",
+  "trainee.soloRepairTitle": "建立你的個人檔案",
+  "trainee.soloRepairBody": "目前找不到你的個人訓練檔案，輸入暱稱即可重新建立。",
+  "trainee.soloRepairAction": "建立並開始",
+  "trainee.backToList": "返回學生清單"
 }
