@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>分析：每週肌群組數（Demo）</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+[fill="var(--bad-dim)"]{fill:var(--bad-dim)}
+[fill="var(--line2)"]{fill:var(--line2)}
+[fill="var(--inset)"]{fill:var(--inset)}
+[fill="var(--line)"]{fill:var(--line)}
+[fill="var(--muscle)"]{fill:var(--muscle)}
+[fill="var(--warn-dim)"]{fill:var(--warn-dim)}
+[fill="var(--over-dim)"]{fill:var(--over-dim)}
+[fill="var(--accent-hi)"]{fill:var(--accent-hi)}
+[fill="var(--accent)"]{fill:var(--accent)}
+[fill="var(--ok)"]{fill:var(--ok)}
+[fill="var(--muted)"]{fill:var(--muted)}
+[fill="var(--text)"]{fill:var(--text)}
+[fill="var(--on)"]{fill:var(--on)}
+[fill="var(--surface)"]{fill:var(--surface)}
+[fill="var(--warn)"]{fill:var(--warn)}
+[fill="var(--muted2)"]{fill:var(--muted2)}
+[fill="var(--accent-dim)"]{fill:var(--accent-dim)}
+[fill="var(--bg)"]{fill:var(--bg)}
+[fill="var(--text2)"]{fill:var(--text2)}
+[fill="var(--over)"]{fill:var(--over)}
+[stroke="var(--bad-dim)"]{stroke:var(--bad-dim)}
+[stroke="var(--line2)"]{stroke:var(--line2)}
+[stroke="var(--inset)"]{stroke:var(--inset)}
+[stroke="var(--line)"]{stroke:var(--line)}
+[stroke="var(--muscle)"]{stroke:var(--muscle)}
+[stroke="var(--warn-dim)"]{stroke:var(--warn-dim)}
+[stroke="var(--over-dim)"]{stroke:var(--over-dim)}
+[stroke="var(--accent-hi)"]{stroke:var(--accent-hi)}
+[stroke="var(--accent)"]{stroke:var(--accent)}
+[stroke="var(--ok)"]{stroke:var(--ok)}
+[stroke="var(--muted)"]{stroke:var(--muted)}
+[stroke="var(--text)"]{stroke:var(--text)}
+[stroke="var(--on)"]{stroke:var(--on)}
+[stroke="var(--surface)"]{stroke:var(--surface)}
+[stroke="var(--warn)"]{stroke:var(--warn)}
+[stroke="var(--muted2)"]{stroke:var(--muted2)}
+[stroke="var(--accent-dim)"]{stroke:var(--accent-dim)}
+[stroke="var(--bg)"]{stroke:var(--bg)}
+[stroke="var(--text2)"]{stroke:var(--text2)}
+[stroke="var(--over)"]{stroke:var(--over)}
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+a{color:var(--accent)}a:hover{color:var(--accent-hi)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <header style="display: flex; align-items: center; gap: 4px; padding: 6px 8px; border-bottom: 1px solid var(--surface)">
+    <button aria-label="返回" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text2); display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <div style="flex: 1; min-width: 0">
+      <div style="font-size: 17px; font-weight: 700">小明 · 分析</div>
+      <div style="font-size: 12px; color: var(--muted)">每週各肌群組數</div>
+    </div>
+  </header>
+
+  <main style="flex: 1; overflow-y: auto; padding: 10px 10px 24px; display: flex; flex-direction: column; gap: 10px">
+    <div role="radiogroup" aria-label="週次" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: var(--surface); border-radius: 12px; padding: 4px">
+      <button role="radio" aria-checked="{{isThis}}" onClick="{{pickThis}}" style="{{thisStyle}}">本週 12/1–12/7</button>
+      <button role="radio" aria-checked="{{isLast}}" onClick="{{pickLast}}" style="{{lastStyle}}">上週 11/24–11/30</button>
+    </div>
+
+    <div style="display: flex; align-items: baseline; gap: 8px; padding: 2px 4px">
+      <div style="font-size: 15px"><span style="font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{metCount}}</span> / {{total}} 個肌群已達標</div>
+      <button onClick="{{openEdit}}" style="margin-left: auto; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); font-size: 13px">調整目標</button>
+      <button onClick="{{toggleHelp}}" aria-expanded="{{showHelp}}" style="height: 36px; border: 0; background: transparent; color: var(--accent-hi); font-size: 12px; text-decoration: underline; text-underline-offset: 2px">怎麼計算？</button>
+    </div>
+    <sc-if value="{{showHelp}}" hint-placeholder-val="{{false}}">
+      <div style="padding: 10px 12px; border-radius: 10px; background: var(--surface); font-size: 13px; line-height: 1.55; color: var(--text2)">
+        只算已完成的正式組，熱身組不算。動作的主要肌群算 1 組、次要肌群算 0.5 組。目標組數一開始使用預設值，可以按「調整目標」修改。一週從週一算到週日。
+      </div>
+    </sc-if>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: var(--text2); padding: 0 4px">
+      <span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line2)"></span>未練</span>
+      <span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--warn)"></span>不足</span>
+      <span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--ok)"></span>達標</span>
+      <span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--over)"></span>偏多（超過 1.5 倍）</span>
+    </div>
+    <div style="font-size: 12px; color: var(--muted); padding: 0 4px">不知道肌群在哪裡？點任一張卡片看位置圖。</div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{muscles}}" as="m" hint-placeholder-count="15">
+        <button onClick="{{m.show}}" aria-label="{{m.btnLabel}}" style="background: var(--surface); color: var(--text); border: 0; border-radius: 14px; padding: 10px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 2px">
+          <div style="position: relative; width: 84px; height: 84px">
+            <svg aria-hidden="true" width="84" height="84" viewBox="0 0 84 84">
+              <circle cx="42" cy="42" r="34" fill="none" stroke="var(--line)" stroke-width="7"></circle>
+              <circle cx="42" cy="42" r="34" fill="none" stroke="{{m.color}}" stroke-width="7" stroke-linecap="round" stroke-dasharray="{{m.dash}}" transform="rotate(-90 42 42)"></circle>
+            </svg>
+            <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+              <div style="font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1">{{m.doneText}}</div>
+              <div style="font-size: 11px; color: var(--muted)">/ {{m.target}} 組</div>
+            </div>
+          </div>
+          <div style="font-size: 15px; font-weight: 700; margin-top: 2px">{{m.name}}</div>
+          <div style="font-size: 12px; color: {{m.tagColor}}; font-weight: 700">{{m.status}}</div>
+          <div style="font-size: 11px; color: var(--muted)">{{m.ago}}</div>
+        </button>
+      </sc-for>
+    </div>
+  </main>
+  <sc-if value="{{figOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(2, 6, 23, 0.6); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-label="肌群位置" style="background: var(--surface); border-radius: 18px 18px 0 0; padding: 14px 14px 18px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center">
+          <h2 style="margin: 0; font-size: 18px; flex: 1">{{sel.name}}</h2>
+          <button onClick="{{closeFig}}" aria-label="關閉" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 20px">×</button>
+        </div>
+        <div style="display: flex; justify-content: center; gap: 12px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+              <svg role="img" aria-label="人體正面肌群位置圖" width="140" height="280" viewBox="0 0 100 200"><g><path d="M50,4 C44,4 41,9 41,15 C41,21 44,25 46,27 L46,29 C40,30 33,31 28,33 C22,35 19,40 18,46 L15,66 C13,74 12,82 12,90 L11,102 C10,105 12,107 14,106 L16,104 L18,92 C20,84 22,76 23,68 L25,56 L27,62 C28,72 29,82 31,92 C30,98 30,104 31,110 L32,132 C32,144 33,154 34,160 C33,170 34,182 36,192 L36,196 L46,196 L46,190 C46,178 45,168 46,158 C47,148 48,130 48,116 L50,112 Z" fill="var(--line)"></path><path d="M28,33 C23,35 19,40 18,47 C21,48 25,46 27,43 C29,40 32,37 35,35 C33,33 30,33 28,33 Z" fill="{{fl.sh}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M49,35 C44,34 38,34 35,35 C31,38 28,42 28,46 C31,51 38,53 44,52 C47,51 49,49 49,46 Z" fill="{{fl.ch}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M19,49 C21,47 25,46 26,48 C27,54 26,60 24,66 C22,67 20,66 19,64 C18,59 18,54 19,49 Z" fill="{{fl.bi}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M18,68 C20,67 23,68 23,70 C22,78 20,88 17,98 C15,98 13,97 13,96 C13,87 15,77 18,68 Z" fill="{{fl.fa}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M33,56 C36,60 40,62 42,62 L42,86 C38,84 35,80 33,76 Z" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></path><rect x="44" y="55" width="5" height="10" rx="2" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></rect><rect x="44" y="67" width="5" height="10" rx="2" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></rect><rect x="44" y="79" width="5" height="12" rx="2" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></rect><path d="M33,110 C36,108 41,108 44,111 C45,124 45,138 44,152 C41,154 38,154 36,152 C33,140 32,124 33,110 Z" fill="{{fl.qu}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M45,112 C47,113 49,115 49,118 C48,126 47,134 46,140 C45,130 45,121 45,112 Z" fill="{{fl.ad}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M36,162 C38,160 41,160 43,163 C44,172 43,182 41,190 C39,190 38,189 37,188 C35,180 35,170 36,162 Z" fill="{{fl.ca}}" stroke="var(--surface)" stroke-width="0.7"></path></g><g transform="translate(100 0) scale(-1 1)"><path d="M50,4 C44,4 41,9 41,15 C41,21 44,25 46,27 L46,29 C40,30 33,31 28,33 C22,35 19,40 18,46 L15,66 C13,74 12,82 12,90 L11,102 C10,105 12,107 14,106 L16,104 L18,92 C20,84 22,76 23,68 L25,56 L27,62 C28,72 29,82 31,92 C30,98 30,104 31,110 L32,132 C32,144 33,154 34,160 C33,170 34,182 36,192 L36,196 L46,196 L46,190 C46,178 45,168 46,158 C47,148 48,130 48,116 L50,112 Z" fill="var(--line)"></path><path d="M28,33 C23,35 19,40 18,47 C21,48 25,46 27,43 C29,40 32,37 35,35 C33,33 30,33 28,33 Z" fill="{{fl.sh}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M49,35 C44,34 38,34 35,35 C31,38 28,42 28,46 C31,51 38,53 44,52 C47,51 49,49 49,46 Z" fill="{{fl.ch}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M19,49 C21,47 25,46 26,48 C27,54 26,60 24,66 C22,67 20,66 19,64 C18,59 18,54 19,49 Z" fill="{{fl.bi}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M18,68 C20,67 23,68 23,70 C22,78 20,88 17,98 C15,98 13,97 13,96 C13,87 15,77 18,68 Z" fill="{{fl.fa}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M33,56 C36,60 40,62 42,62 L42,86 C38,84 35,80 33,76 Z" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></path><rect x="44" y="55" width="5" height="10" rx="2" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></rect><rect x="44" y="67" width="5" height="10" rx="2" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></rect><rect x="44" y="79" width="5" height="12" rx="2" fill="{{fl.ab}}" stroke="var(--surface)" stroke-width="0.7"></rect><path d="M33,110 C36,108 41,108 44,111 C45,124 45,138 44,152 C41,154 38,154 36,152 C33,140 32,124 33,110 Z" fill="{{fl.qu}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M45,112 C47,113 49,115 49,118 C48,126 47,134 46,140 C45,130 45,121 45,112 Z" fill="{{fl.ad}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M36,162 C38,160 41,160 43,163 C44,172 43,182 41,190 C39,190 38,189 37,188 C35,180 35,170 36,162 Z" fill="{{fl.ca}}" stroke="var(--surface)" stroke-width="0.7"></path></g></svg>
+            <span style="font-size: 12px; color: var(--muted)">正面</span>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 2px">
+              <svg role="img" aria-label="人體背面肌群位置圖" width="140" height="280" viewBox="0 0 100 200"><g><path d="M50,4 C44,4 41,9 41,15 C41,21 44,25 46,27 L46,29 C40,30 33,31 28,33 C22,35 19,40 18,46 L15,66 C13,74 12,82 12,90 L11,102 C10,105 12,107 14,106 L16,104 L18,92 C20,84 22,76 23,68 L25,56 L27,62 C28,72 29,82 31,92 C30,98 30,104 31,110 L32,132 C32,144 33,154 34,160 C33,170 34,182 36,192 L36,196 L46,196 L46,190 C46,178 45,168 46,158 C47,148 48,130 48,116 L50,112 Z" fill="var(--line)"></path><path d="M50,24 C47,27 44,30 36,33 C40,36 44,40 47,48 L50,60 Z" fill="{{fl.tr}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M28,33 C23,35 19,40 18,47 C22,47 26,45 29,42 C31,39 33,36 35,34 Z" fill="{{fl.sh}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M36,35 C41,39 45,45 48,58 L49,72 C44,72 39,70 35,66 C32,60 30,52 30,44 C31,40 33,37 36,35 Z" fill="{{fl.bk}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M44,74 L49,74 L49,92 L43,92 C42,86 42,80 44,74 Z" fill="{{fl.lb}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M19,49 C21,46 25,46 27,48 C28,54 27,60 25,66 C23,67 20,66 19,64 C18,59 18,54 19,49 Z" fill="{{fl.tc}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M18,68 C20,67 23,68 23,70 C22,78 20,88 17,98 C15,98 13,97 13,96 C13,87 15,77 18,68 Z" fill="{{fl.fa}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M33,94 C36,92 40,92 42,95 C40,98 36,100 32,101 C32,98 32,96 33,94 Z" fill="{{fl.abd}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M32,102 C36,99 42,97 48,99 C49,105 49,111 47,116 C42,118 36,117 33,114 C31,110 31,106 32,102 Z" fill="{{fl.gl}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M34,119 C37,117 43,117 46,119 C46,132 45,144 43,154 C40,155 37,155 35,153 C33,142 33,130 34,119 Z" fill="{{fl.hm}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M35,160 C38,157 43,157 45,160 C46,168 45,176 42,182 C40,183 38,183 37,181 C34,175 34,167 35,160 Z" fill="{{fl.ca}}" stroke="var(--surface)" stroke-width="0.7"></path></g><g transform="translate(100 0) scale(-1 1)"><path d="M50,4 C44,4 41,9 41,15 C41,21 44,25 46,27 L46,29 C40,30 33,31 28,33 C22,35 19,40 18,46 L15,66 C13,74 12,82 12,90 L11,102 C10,105 12,107 14,106 L16,104 L18,92 C20,84 22,76 23,68 L25,56 L27,62 C28,72 29,82 31,92 C30,98 30,104 31,110 L32,132 C32,144 33,154 34,160 C33,170 34,182 36,192 L36,196 L46,196 L46,190 C46,178 45,168 46,158 C47,148 48,130 48,116 L50,112 Z" fill="var(--line)"></path><path d="M50,24 C47,27 44,30 36,33 C40,36 44,40 47,48 L50,60 Z" fill="{{fl.tr}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M28,33 C23,35 19,40 18,47 C22,47 26,45 29,42 C31,39 33,36 35,34 Z" fill="{{fl.sh}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M36,35 C41,39 45,45 48,58 L49,72 C44,72 39,70 35,66 C32,60 30,52 30,44 C31,40 33,37 36,35 Z" fill="{{fl.bk}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M44,74 L49,74 L49,92 L43,92 C42,86 42,80 44,74 Z" fill="{{fl.lb}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M19,49 C21,46 25,46 27,48 C28,54 27,60 25,66 C23,67 20,66 19,64 C18,59 18,54 19,49 Z" fill="{{fl.tc}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M18,68 C20,67 23,68 23,70 C22,78 20,88 17,98 C15,98 13,97 13,96 C13,87 15,77 18,68 Z" fill="{{fl.fa}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M33,94 C36,92 40,92 42,95 C40,98 36,100 32,101 C32,98 32,96 33,94 Z" fill="{{fl.abd}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M32,102 C36,99 42,97 48,99 C49,105 49,111 47,116 C42,118 36,117 33,114 C31,110 31,106 32,102 Z" fill="{{fl.gl}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M34,119 C37,117 43,117 46,119 C46,132 45,144 43,154 C40,155 37,155 35,153 C33,142 33,130 34,119 Z" fill="{{fl.hm}}" stroke="var(--surface)" stroke-width="0.7"></path><path d="M35,160 C38,157 43,157 45,160 C46,168 45,176 42,182 C40,183 38,183 37,181 C34,175 34,167 35,160 Z" fill="{{fl.ca}}" stroke="var(--surface)" stroke-width="0.7"></path></g></svg>
+            <span style="font-size: 12px; color: var(--muted)">背面</span>
+          </div>
+        </div>
+        <div style="font-size: 14px; line-height: 1.6; color: var(--text)">{{sel.desc}}</div>
+        <div style="font-size: 13px; color: var(--muted)">常見動作：{{sel.ex}}</div>
+        <div style="font-size: 13px; color: var(--text2)">本週 {{sel.doneText}} / {{sel.target}} 組 · {{sel.status}} · {{sel.ago}}</div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{editOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: absolute; inset: 0; background: rgba(2, 6, 23, 0.6); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-label="調整每週目標組數" style="background: var(--surface); border-radius: 18px 18px 0 0; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 8px; max-height: 88%">
+        <div style="display: flex; align-items: center">
+          <h2 style="margin: 0; font-size: 17px; flex: 1">每週目標組數</h2>
+          <button onClick="{{closeEdit}}" aria-label="關閉" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 20px">×</button>
+        </div>
+        <div style="overflow-y: auto; display: flex; flex-direction: column">
+          <sc-for list="{{draftRows}}" as="d" hint-placeholder-count="15">
+            <div style="display: flex; align-items: center; gap: 6px; min-height: 48px; border-bottom: 1px solid var(--line)">
+              <span style="flex: 1; font-size: 15px">{{d.name}}</span>
+              <sc-if value="{{d.changed}}" hint-placeholder-val="{{false}}"><span style="font-size: 11px; color: var(--warn)">預設 {{d.def}}</span></sc-if>
+              <button onClick="{{d.minus}}" aria-label="{{d.minusLabel}}" style="width: 44px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--inset); color: var(--text)">−</button>
+              <span style="width: 36px; text-align: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">{{d.val}}</span>
+              <button onClick="{{d.plus}}" aria-label="{{d.plusLabel}}" style="width: 44px; height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--inset); color: var(--text)">+</button>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 4px">
+          <button onClick="{{resetDraft}}" style="height: 48px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text)">恢復預設</button>
+          <button onClick="{{saveEdit}}" style="height: 48px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on); font-weight: 700">儲存</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { week: 'this', showHelp: false, targets: {}, editOpen: false, draft: {}, fig: null };
+  }
+  renderVals() {
+    const base = [
+      ['胸', 10], ['背', 10], ['肩', 10], ['股四頭肌', 10],
+      ['臀', 6], ['腿後肌群', 6], ['二頭肌', 6], ['三頭肌', 6], ['腹肌', 6], ['小腿', 6],
+      ['下背', 4], ['大腿內收', 4], ['臀外展', 4], ['前臂', 4], ['斜方肌', 4]
+    ];
+    const data = {
+      this: { 胸: [12, 2], 背: [7, 1], 肩: [16.5, 2], 股四頭肌: [4, 3], 臀: [3.5, 3], 腿後肌群: [0, 9], 二頭肌: [6, 1], 三頭肌: [7.5, 2], 腹肌: [0, 12], 小腿: [0, 0], 下背: [2, 3], 大腿內收: [0, 0], 臀外展: [0, 0], 前臂: [1.5, 1], 斜方肌: [4.5, 1] },
+      last: { 胸: [10, 9], 背: [12, 8], 肩: [11, 9], 股四頭肌: [10, 10], 臀: [7, 10], 腿後肌群: [6, 9], 二頭肌: [5, 8], 三頭肌: [6, 9], 腹肌: [3, 12], 小腿: [0, 0], 下背: [4, 10], 大腿內收: [2, 10], 臀外展: [0, 0], 前臂: [2, 8], 斜方肌: [3, 8] }
+    };
+    const week = this.state.week;
+    const C = 2 * Math.PI * 34;
+    const list = base.map(([name, def]) => {
+      const target = this.state.targets[name] ?? def;
+      const [done, days] = data[week][name];
+      const ratio = done / target;
+      let status = '未練', color = 'var(--line2)', tagColor = 'var(--muted)', rank = 0;
+      if (done > 0 && ratio < 1) { status = '不足'; color = 'var(--warn)'; tagColor = 'var(--warn)'; rank = 1; }
+      else if (ratio >= 1.5) { status = '偏多'; color = 'var(--over)'; tagColor = 'var(--over)'; rank = 3; }
+      else if (ratio >= 1) { status = '達標'; color = 'var(--ok)'; tagColor = 'var(--ok)'; rank = 2; }
+      const fill = Math.min(1, ratio) * C;
+      const doneText = Number.isInteger(done) ? String(done) : done.toFixed(1);
+      return {
+        name, target, doneText, status, color, tagColor, rank, ratio,
+        dash: fill + ' ' + C,
+        ago: days === 0 ? (done > 0 ? '今天' : '4 週內未練') : days + ' 天前',
+        btnLabel: name + '：' + doneText + ' / ' + target + ' 組，' + status + '。點擊看肌群位置',
+        show: () => this.setState({ fig: name })
+      };
+    });
+    list.sort((a, b) => a.rank - b.rank || a.ratio - b.ratio);
+    const on = 'height: 44px; border: 0; border-radius: 9px; background: var(--accent); color: var(--on); font-weight: 700; font-size: 14px';
+    const off = 'height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--text2); font-size: 14px';
+    return {
+      muscles: list,
+      total: list.length,
+      metCount: list.filter((m) => m.rank >= 2).length,
+      isThis: week === 'this', isLast: week === 'last',
+      thisStyle: week === 'this' ? on : off,
+      lastStyle: week === 'last' ? on : off,
+      pickThis: () => this.setState({ week: 'this' }),
+      pickLast: () => this.setState({ week: 'last' }),
+      figOpen: !!this.state.fig,
+      closeFig: () => this.setState({ fig: null }),
+      sel: (() => {
+        const m = list.find((x) => x.name === this.state.fig) || list[0];
+        const info = {
+          胸: ['胸大肌，在胸口正前方。負責把手臂往前推。', '臥推、伏地挺身、夾胸'],
+          背: ['闊背肌與中背，從腋下延伸到腰部的大片肌肉。負責把東西往身體拉。', '划船、滑輪下拉、引體向上'],
+          肩: ['三角肌，包住肩關節的圓弧肌肉。負責把手臂舉起來。', '肩推、側平舉、面拉'],
+          股四頭肌: ['大腿前側的四條肌肉。負責把膝蓋伸直。', '深蹲、腿推、腿伸展'],
+          臀: ['臀大肌，屁股的主要肌肉。負責伸髖、站起來。', '臀推、硬舉、深蹲'],
+          腿後肌群: ['大腿後側。負責彎曲膝蓋、伸髖。', '羅馬尼亞硬舉、腿彎舉'],
+          二頭肌: ['上臂前側。負責彎曲手肘。', '彎舉、反手引體向上'],
+          三頭肌: ['上臂後側。負責伸直手肘。', '三頭下壓、窄握臥推、撐體'],
+          腹肌: ['腹部前側。負責穩定軀幹、捲起上身。', '捲腹、棒式、抬腿'],
+          小腿: ['小腿後側。負責踮腳尖。', '提踵'],
+          下背: ['豎脊肌，脊椎兩側的長條肌肉。負責保持背部挺直。', '背伸展、硬舉'],
+          大腿內收: ['大腿內側。負責把腿往內夾。', '內收機、相撲深蹲'],
+          臀外展: ['臀部外側（臀中肌）。負責把腿往外打開、穩定骨盆。', '外展機、側抬腿、單腳動作'],
+          前臂: ['手肘到手腕之間。和握力有關。', '腕彎舉、農夫走路、硬舉'],
+          斜方肌: ['從脖子延伸到上背中間。負責聳肩、穩定肩胛。', '聳肩、面拉、划船']
+        }[m.name];
+        return { ...m, desc: info[0], ex: info[1] };
+      })(),
+      fl: (() => {
+        const key = { 胸: 'ch', 背: 'bk', 肩: 'sh', 股四頭肌: 'qu', 臀: 'gl', 腿後肌群: 'hm', 二頭肌: 'bi', 三頭肌: 'tc', 腹肌: 'ab', 小腿: 'ca', 下背: 'lb', 大腿內收: 'ad', 臀外展: 'abd', 前臂: 'fa', 斜方肌: 'tr' };
+        const out = {};
+        Object.values(key).forEach((k) => { out[k] = 'var(--muscle)'; });
+        if (this.state.fig) out[key[this.state.fig]] = 'var(--accent)';
+        return out;
+      })(),
+      showHelp: this.state.showHelp,
+      editOpen: this.state.editOpen,
+      openEdit: () => this.setState({ editOpen: true, draft: { ...this.state.targets } }),
+      closeEdit: () => this.setState({ editOpen: false }),
+      resetDraft: () => this.setState({ draft: {} }),
+      saveEdit: () => this.setState({ editOpen: false, targets: { ...this.state.draft } }),
+      draftRows: base.map(([name, def]) => {
+        const val = this.state.draft[name] ?? def;
+        const set = (v) => this.setState({ draft: { ...this.state.draft, [name]: Math.max(0, Math.min(40, v)) } });
+        return { name, def, val, changed: val !== def, minus: () => set(val - 1), plus: () => set(val + 1), minusLabel: name + '目標減 1 組', plusLabel: name + '目標加 1 組' };
+      }),
+      toggleHelp: () => this.setState({ showHelp: !this.state.showHelp })
+    };
+  }
+}
+</script>
+</body>
+</html>
