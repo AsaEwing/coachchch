@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>M13 個人模式</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <div style="display: flex; gap: 4px; padding: 6px 8px; background: var(--inset); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted)">
+    <span style="align-self: center">Demo 畫面：</span>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <button onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <sc-if value="{{isMode}}">
+    <div style="flex: 1; overflow: auto; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+      <div>
+        <div style="font-size: 13px; color: var(--muted)">{{L.welcome}}</div>
+        <h1 style="margin: 2px 0 0; font-size: 24px">{{L.title}}</h1>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; color: var(--muted)">{{L.lang}}</div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{toZh}}" style="{{zhStyle}}">繁體中文</button>
+          <button onClick="{{toEn}}" style="{{enStyle}}">English</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; color: var(--muted)">{{L.theme}}</div>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{swatches}}" as="w" hint-placeholder-count="6">
+            <button onClick="{{w.pick}}" aria-label="{{w.name}}" style="{{w.style}}">
+              <span style="{{w.chip}}">{{w.check}}</span>
+              <span style="font-size: 11px; color: var(--text)">{{w.name}}</span>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{mSys}}" style="{{sysStyle}}">{{L.sys}}</button>
+          <button onClick="{{mLight}}" style="{{lightStyle}}">{{L.light}}</button>
+          <button onClick="{{mDark}}" style="{{darkStyle}}">{{L.dark}}</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; color: var(--muted)">{{L.how}}</div>
+        <button onClick="{{pickSelf}}" style="{{selfCard}}">
+          <div style="font-size: 16px; font-weight: 700">{{L.self}}</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 2px">{{L.selfHint}}</div>
+        </button>
+        <button onClick="{{pickCoach}}" style="{{coachCard}}">
+          <div style="font-size: 16px; font-weight: 700">{{L.coach}}</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 2px">{{L.coachHint}}</div>
+        </button>
+      </div>
+
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted)">{{L.name}}
+        <div style="height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); display: flex; align-items: center; padding: 0 12px; font-size: 15px">{{L.nameVal}}</div>
+      </label>
+
+      <div style="flex: 1"></div>
+      <button onClick="{{toHome}}" style="min-height: 48px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on); font-size: 16px; font-weight: 700">{{L.start}}</button>
+      <button onClick="{{toSetup}}" style="min-height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline">{{L.adv}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isSetup}}">
+    <div style="flex: 1; padding: 28px 20px 20px; display: flex; flex-direction: column; gap: 14px">
+      <h1 style="margin: 0; font-size: 22px">進階設定（選填）</h1>
+      <div style="font-size: 13px; color: var(--muted)">都可以之後在設定頁修改。</div>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted)">重量單位
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{toKg}}" style="{{kgStyle}}">kg</button>
+          <button onClick="{{toLb}}" style="{{lbStyle}}">lb</button>
+        </div>
+      </div>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted)">體重（選填，計算徒手動作訓練量用）
+        <div style="height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); display: flex; align-items: center; padding: 0 12px; font-size: 15px">75 {{unit}}</div>
+      </label>
+      <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted)">課表
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button onClick="{{pWizard}}" style="{{wizStyle}}">用課表精靈產生（推薦）</button>
+          <button onClick="{{pBlank}}" style="{{blankStyle}}">自己從空白開始</button>
+        </div>
+      </div>
+      <div style="flex: 1"></div>
+      <button onClick="{{toHome}}" style="height: 48px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on); font-size: 16px; font-weight: 700">完成</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isHome}}">
+    <div style="flex: 1; overflow: auto; padding: 16px 16px 90px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <div>
+          <div style="font-size: 12px; color: var(--muted)">12/5（五）· 本週第 3 練</div>
+          <h1 style="margin: 2px 0 0; font-size: 22px">今天</h1>
+        </div>
+        <div style="font-size: 12px; color: var(--muted)">推拉腿 · 第 2 週</div>
+      </div>
+
+      <div style="background: var(--surface); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line)">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <div>
+            <div style="font-size: 12px; color: var(--muted)">下一個訓練日</div>
+            <div style="font-size: 20px; font-weight: 700">W2D3 拉日</div>
+          </div>
+          <button onClick="{{swap}}" style="height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12px">換一天</button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+          <sc-for list="{{todayList}}" as="e" hint-placeholder-count="5">
+            <div style="display: flex; justify-content: space-between"><span>{{e.name}}</span><span style="color: var(--muted)">{{e.plan}}</span></div>
+          </sc-for>
+        </div>
+        <div style="font-size: 12px; color: var(--muted)">約 55 分鐘 · 上次練這天：11/28</div>
+        <button style="height: 50px; border: 0; border-radius: 12px; background: var(--accent); color: var(--on); font-size: 17px; font-weight: 700">開始訓練</button>
+      </div>
+
+      <div style="background: var(--surface); border-radius: 14px; padding: 12px 14px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 700">本週</span><span style="color: var(--muted)">查看分析 ›</span></div>
+        <div style="display: flex; gap: 6px">
+          <sc-for list="{{week}}" as="d" hint-placeholder-count="7">
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--muted)">
+              <span>{{d.label}}</span>
+              <span style="{{d.dot}}">{{d.mark}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="font-size: 12px; color: var(--muted)">7 / 15 個肌群已達標 · 總訓練量 18,420 kg</div>
+      </div>
+
+      <div style="background: var(--surface); border-radius: 14px; padding: 12px 14px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+        <div style="font-weight: 700">最近紀錄</div>
+        <div style="display: flex; justify-content: space-between"><span>W2D2 推日</span><span style="color: var(--muted)">12/3 · 16,200 kg</span></div>
+        <div style="display: flex; justify-content: space-between"><span>W2D1 腿日</span><span style="color: var(--muted)">12/1 · 21,050 kg</span></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isSettings}}">
+    <div style="flex: 1; overflow: auto; padding: 16px 16px 90px; display: flex; flex-direction: column; gap: 12px">
+      <h1 style="margin: 0; font-size: 22px">設定</h1>
+      <div style="background: var(--surface); border-radius: 14px; padding: 14px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px">
+        <div style="font-weight: 700">使用模式</div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{pickSelf}}" style="{{selfSeg}}">我自己練</button>
+          <button onClick="{{pickCoach}}" style="{{coachSeg}}">我是教練</button>
+        </div>
+        <div style="font-size: 12px; color: var(--muted)">{{modeHint}}</div>
+      </div>
+      <div style="background: var(--surface); border-radius: 14px; padding: 14px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted)">
+        <div style="font-weight: 700; color: var(--text)">其他設定</div>
+        <div>主題色、明暗模式、單位、備份…（與現有設定頁相同）</div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{showNav}}">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: var(--surface); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+        <button onClick="{{n.go}}" style="{{n.style}}"><span style="font-size: 18px">{{n.icon}}</span><span>{{n.label}}</span></button>
+      </sc-for>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const t0 = window.ccTheme ? window.ccTheme.get() : { p: 'celadon', m: 'dark' };
+    this.state = { screen: 'mode', mode: 'self', unit: 'kg', plan: 'wizard', lang: 'zh', pal: t0.p, sm: 'sys' };
+  }
+  renderVals() {
+    const st = this.state;
+    const go = (s) => () => this.setState({ screen: s });
+    const card = (on) => 'text-align: left; padding: 16px; border-radius: 14px; background: var(--surface); color: var(--text); border: ' + (on ? '2px solid var(--accent)' : '1px solid var(--line)');
+    const seg = (on) => 'flex: 1; height: 44px; border-radius: 10px; font-size: 14px; ' + (on ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--text)');
+    const opt = (on) => 'height: 44px; border-radius: 10px; text-align: left; padding: 0 12px; font-size: 14px; background: var(--surface); color: var(--text); border: ' + (on ? '2px solid var(--accent)' : '1px solid var(--line)');
+    const tabs = [['mode', '1 初始頁'], ['setup', '2 進階設定'], ['home', '3 今天'], ['settings', '4 設定']].map(([k, l]) => ({
+      label: l, go: go(k),
+      style: 'height: 28px; padding: 0 8px; border-radius: 6px; font-size: 11px; ' + (st.screen === k ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--muted)')
+    }));
+    const navItems = st.mode === 'self'
+      ? [['home', '◉', '今天'], ['prog', '☰', '課表'], ['ana', '◔', '分析'], ['settings', '⚙', '設定']]
+      : [['home', '👥', '學生'], ['prog', '☰', '動作庫'], ['ana', '⇩', '匯出'], ['settings', '⚙', '設定']];
+    const nav = navItems.map(([k, i, l]) => ({
+      icon: i, label: l, go: (k === 'home' || k === 'settings') ? go(k) : () => {},
+      style: 'border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: ' + (st.screen === k ? 'var(--accent)' : 'var(--muted)')
+    }));
+    const done = [true, false, true, false, false, false, false];
+    const today = 4;
+    const week = ['一', '二', '三', '四', '五', '六', '日'].map((l, i) => ({
+      label: l, mark: done[i] ? '✓' : (i === today ? '今' : ''),
+      dot: 'width: 26px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; ' + (done[i] ? 'background: var(--accent); color: var(--on)' : (i === today ? 'border: 2px solid var(--accent); color: var(--accent)' : 'background: var(--inset); color: var(--muted)'))
+    }));
+    const zh = st.lang === 'zh';
+    const L = zh ? {
+      welcome: '歡迎使用 coachchch', title: '開始之前', lang: '語言', theme: '主題色', sys: '跟隨系統', light: '明亮', dark: '暗黑',
+      how: '你打算怎麼使用？（之後可在設定切換）', self: '我自己練', selfHint: '打開就是今天要練什麼', coach: '我是教練', coachHint: '管理多位學生的課表與紀錄',
+      name: st.mode === 'self' ? '怎麼稱呼你' : '教練名稱（選填）', nameVal: st.mode === 'self' ? '我' : '', start: '開始使用', adv: '進階設定（單位、體重、課表）'
+    } : {
+      welcome: 'Welcome to coachchch', title: 'Before you start', lang: 'Language', theme: 'Theme', sys: 'System', light: 'Light', dark: 'Dark',
+      how: 'How will you use it? (switch anytime in Settings)', self: 'Just me', selfHint: "Opens straight to today's workout", coach: "I'm a coach", coachHint: 'Manage programs and logs for clients',
+      name: st.mode === 'self' ? 'Your name' : 'Coach name (optional)', nameVal: st.mode === 'self' ? 'Me' : '', start: 'Get started', adv: 'Advanced (units, bodyweight, program)'
+    };
+    const names = zh ? ['青瓷', '群青', '綠青', '朱砂', '金茶', '灰櫻'] : ['Celadon', 'Gunjo', 'Rokusho', 'Shusha', 'Kincha', 'Haizakura'];
+    const keys = ['celadon', 'gunjo', 'rokusho', 'shusha', 'kincha', 'haizakura'];
+    const resolved = st.sm === 'sys' ? 'dark' : st.sm;
+    const swatches = keys.map((k, i) => {
+      const x = window.ccTheme ? window.ccTheme.colors(k, resolved, 'keep') : null;
+      const on = st.pal === k;
+      return {
+        name: names[i], check: on ? '✓' : '',
+        style: 'min-height: 64px; padding: 6px 0; border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: 4px; border: ' + (on ? '2px solid var(--accent)' : '1px solid var(--line)'),
+        chip: 'width: 28px; height: 28px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; ' + (x ? 'background: linear-gradient(135deg, ' + x.c[0] + ' 50%, ' + x.c[3] + ' 50%); color: ' + x.c[2] : ''),
+        pick: () => { this.setState({ pal: k }); if (window.ccTheme) window.ccTheme.set(k, null, 'keep'); }
+      };
+    });
+    const setSm = (m) => () => { this.setState({ sm: m }); if (window.ccTheme) window.ccTheme.set(null, m === 'sys' ? 'dark' : m, 'keep'); };
+    return {
+      L, swatches,
+      zhStyle: seg(zh), enStyle: seg(!zh), toZh: () => this.setState({ lang: 'zh' }), toEn: () => this.setState({ lang: 'en' }),
+      sysStyle: seg(st.sm === 'sys'), lightStyle: seg(st.sm === 'light'), darkStyle: seg(st.sm === 'dark'),
+      mSys: setSm('sys'), mLight: setSm('light'), mDark: setSm('dark'),
+      tabs, nav, week,
+      isMode: st.screen === 'mode', isSetup: st.screen === 'setup', isHome: st.screen === 'home', isSettings: st.screen === 'settings',
+      showNav: st.screen === 'home' || st.screen === 'settings',
+      selfCard: card(st.mode === 'self'), coachCard: card(st.mode === 'coach'),
+      selfSeg: seg(st.mode === 'self'), coachSeg: seg(st.mode === 'coach'),
+      pickSelf: () => this.setState({ mode: 'self' }), pickCoach: () => this.setState({ mode: 'coach' }),
+      modeHint: st.mode === 'self'
+        ? '個人模式：首頁直接顯示今天的訓練，隱藏學生清單。你的資料存成一位名為「我」的學生。'
+        : '教練模式：首頁是學生清單。原本「我」的資料會變成清單中的一位學生，可以繼續使用。',
+      toSetup: go('setup'), toHome: go('home'),
+      unit: st.unit, kgStyle: seg(st.unit === 'kg'), lbStyle: seg(st.unit === 'lb'),
+      toKg: () => this.setState({ unit: 'kg' }), toLb: () => this.setState({ unit: 'lb' }),
+      wizStyle: opt(st.plan === 'wizard'), blankStyle: opt(st.plan === 'blank'),
+      pWizard: () => this.setState({ plan: 'wizard' }), pBlank: () => this.setState({ plan: 'blank' }),
+      swap: () => {},
+      todayList: [
+        { name: '槓鈴划船', plan: '4 × 8–10' },
+        { name: '引體向上', plan: '3 × 6–8' },
+        { name: '坐姿纜繩划船', plan: '3 × 10–12' },
+        { name: '面拉', plan: '3 × 15' },
+        { name: '槓鈴彎舉', plan: '3 × 10' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
