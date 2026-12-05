@@ -36,6 +36,13 @@ async function assert360AndTouchTargets(page: Page, label: string) {
   expect(overflow, `Horizontal overflow at 360px on ${label}`).toBe(false);
 
   const undersized = await page.evaluate(() => {
+    // Approved M11 compact-row touch exceptions (documented in CLAUDE.md & GEMINI.md).
+    const exceptionMin: Record<string, [number, number]> = {
+      'session-check': [43.5, 39.5],
+      'tweak-btn': [49.5, 35.5],
+      'program-set-control': [35.5, 39.5],
+      'intensity-help': [43.5, 35.5],
+    };
     const buttons = [...document.querySelectorAll<HTMLElement>('button, nav a')];
     const bad: string[] = [];
     for (const el of buttons) {
@@ -43,15 +50,17 @@ async function assert360AndTouchTargets(page: Page, label: string) {
       if (style.display === 'none' || style.visibility === 'hidden') continue;
       const rect = el.getBoundingClientRect();
       if (rect.width === 0 || rect.height === 0) continue;
-      if (rect.height < 43.5 || rect.width < 43.5) {
+      const exc = el.dataset.touchException;
+      const [minW, minH] = (exc && exceptionMin[exc]) || [43.5, 43.5];
+      if (rect.width < minW || rect.height < minH) {
         bad.push(
-          `${el.tagName}:${(el.textContent || el.getAttribute('aria-label') || '').trim()} (${rect.width.toFixed(1)}x${rect.height.toFixed(1)})`,
+          `${el.tagName}:${(el.textContent || el.getAttribute('aria-label') || '').trim()} (${rect.width.toFixed(1)}x${rect.height.toFixed(1)}, min ${minW}x${minH})`,
         );
       }
     }
     return bad;
   });
-  expect(undersized, `Touch targets smaller than 44x44 on ${label}`).toEqual([]);
+  expect(undersized, `Touch targets below minimum size on ${label}`).toEqual([]);
 }
 
 async function seedFullAppData(page: Page) {

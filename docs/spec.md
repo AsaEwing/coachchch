@@ -400,6 +400,26 @@ Rackside(iPhone)  ✅            ✅               ✅             ❌
 - 動作的歷史頁面：e1RM 折線圖（每次訓練一個點），並標示 PR。
 - 獨立的 1RM 計算器頁面：輸入重量、次數和 RPE，顯示兩種公式的結果，以及 50%–100% 的換算表。
 
+### 7.5 徒手動作的體重係數（用於總訓練量計算）
+
+總訓練量為即時計算值（不存檔），只計入已完成的正式組（熱身組與 `time`／`distance` 類動作不計入）。針對徒手相關動作，在內建動作庫（`data/exercises/*.json`）提供選填 `bodyweightFactor`（0–1.2），計算方式為：
+
+- 徒手（`bodyweight`）：`體重 × 係數 × 次數`
+- 負重徒手（`bw_plus`）：`(體重 × 係數 + 額外負重) × 次數`
+- 輔助徒手（`assisted`）：`max(0, 體重 × 係數 − 輔助重量) × 次數`
+- 自訂動作一律使用 `1.0`（不修改專案檔自訂動作結構）。
+
+| 動作類型 | 體重係數 | 出處／性質 |
+|---|---|---|
+| 標準伏地挺身（含寬距／窄距／爆發式） | `0.64` | 測力板實測（Ebben et al., 2011, *J Strength Cond Res*） |
+| 跪姿伏地挺身 | `0.49` | 測力板實測（Ebben et al., 2011） |
+| 上斜伏地挺身 | `0.41` | 測力板實測（Ebben et al., 2011） |
+| 下斜伏地挺身（腳墊高） | `0.72` | 測力板實測（Ebben et al., 2011） |
+| 引體向上、反手引體向上 | `1.00` | 全身懸吊自重 |
+| 雙槓撐體（胸／三頭） | `0.95` | 依人體體段質量比例推估（**推估值**，扣除前臂與手掌） |
+| 下肢徒手（徒手深蹲、弓箭步、登階等） | `0.85` | 依人體體段質量比例推估（**推估值**，扣除小腿與足部） |
+| 其他徒手動作（預設） | `1.00` | 預設值 |
+
 ---
 
 ## 8. 匯出與匯入
@@ -658,9 +678,9 @@ CLA.md                        # 個人貢獻者授權協議
 
 ```jsonc
 {
-  "$schema": "https://coachchch.hui.art/schema/coachchch.v1.schema.json",
+  "$schema": "https://coachchch.hui.art/schema/coachchch.v2.schema.json",
   "format": "coachchch",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "appVersion": "0.1.0",
   "scope": "project",            // "project" | "trainee"
   "exportedAt": "2026-12-04T21:30:00+08:00",

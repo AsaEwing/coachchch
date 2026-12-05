@@ -95,23 +95,26 @@ function Shell({ settings }: { settings: Settings }) {
   const { t } = useI18n();
   const coach = settings.mode === 'coach';
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
+  const [isSession] = useRoute('/sessions/:id');
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-800 bg-slate-900/95 px-3 py-1 backdrop-blur">
-        <Link
-          href="/"
-          className="mr-auto inline-flex min-h-11 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-        >
-          <h1 className="text-lg font-bold tracking-tight">{t('app.name')}</h1>
-        </Link>
-        <nav aria-label={t('nav.main')} className="flex flex-wrap gap-1">
-          {coach && <NavLink href="/">{t('nav.trainees')}</NavLink>}
-          <NavLink href="/templates">{t('nav.templates')}</NavLink>
-          <NavLink href="/tools/1rm">{t('nav.calculator')}</NavLink>
-          <NavLink href="/settings">{t('nav.settings')}</NavLink>
-        </nav>
-      </header>
-      {!isPrint && <BackupBanner settings={settings} />}
+      {!isSession && (
+        <header className="sticky top-0 z-30 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-slate-800 bg-slate-900/95 px-3 py-1 backdrop-blur">
+          <Link
+            href="/"
+            className="mr-auto inline-flex min-h-11 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          >
+            <h1 className="text-lg font-bold tracking-tight">{t('app.name')}</h1>
+          </Link>
+          <nav aria-label={t('nav.main')} className="flex flex-wrap gap-1">
+            {coach && <NavLink href="/">{t('nav.trainees')}</NavLink>}
+            <NavLink href="/templates">{t('nav.templates')}</NavLink>
+            <NavLink href="/tools/1rm">{t('nav.calculator')}</NavLink>
+            <NavLink href="/settings">{t('nav.settings')}</NavLink>
+          </nav>
+        </header>
+      )}
+      {!isPrint && !isSession && <BackupBanner settings={settings} />}
       <main className="flex flex-1 flex-col">{coach ? <CoachLayout /> : <SoloRoutes />}</main>
     </>
   );

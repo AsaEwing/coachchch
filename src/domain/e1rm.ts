@@ -86,7 +86,10 @@ export function setE1rm(set: LoggedSet, ctx: SetContext, options: E1rmOptions): 
   } else {
     return null;
   }
-  return estimate1rm(kg, set.actual.reps, set.actual.rpe, options);
+  const rpe =
+    set.actual.rpe ??
+    (set.actual.rir != null ? Math.max(1, Math.min(10, 10 - set.actual.rir)) : null);
+  return estimate1rm(kg, set.actual.reps, rpe, options);
 }
 
 /** Highest qualifying e1RM for an exercise within one session (§7.2 rule 3). */

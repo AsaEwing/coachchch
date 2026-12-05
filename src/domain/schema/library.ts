@@ -71,6 +71,7 @@ export const LibraryExercise = z
     level: z.enum(['beginner', 'intermediate', 'expert']),
     category: ExerciseCategory,
     loadType: LoadType,
+    bodyweightFactor: z.number().min(0).max(1.2).optional(),
     defaultEquipmentProfileId: EquipmentProfileId.nullable(),
     unilateral: z.boolean(),
     instructions: z.object({ en: z.array(z.string()) }),

@@ -56,6 +56,13 @@ export const TEST_LIBRARY: LibraryExercise[] = [
     equipment: ['dumbbell'],
     defaultEquipmentProfileId: 'builtin:kg_dumbbell',
   }),
+  libraryExercise('db_curl', '啞鈴彎舉', 'Dumbbell Bicep Curl', {
+    primaryMuscles: ['biceps'],
+    equipment: ['dumbbell'],
+    mechanic: 'isolation',
+    force: 'pull',
+    defaultEquipmentProfileId: 'builtin:kg_dumbbell',
+  }),
   libraryExercise('bw_plank', '棒式', 'Plank', {
     equipment: ['body only'],
     loadType: 'time',

@@ -86,6 +86,6 @@
 
 - [ ] `https://coachchch.hui.art` 可正常開啟且無 Console／CSP 錯誤
 - [ ] `https://coachchch.hui.art/manifest.webmanifest` 的 `display` 為 `standalone`
-- [ ] `https://coachchch.hui.art/schema/coachchch.v1.schema.json` 可正常下載
+- [ ] `https://coachchch.hui.art/schema/coachchch.v2.schema.json` 可正常下載
 - [ ] `*.workers.dev` 正式路由已停用或轉址
 - [ ] （選填）建立專案專用 Google 表單後，填入 `config/feedback.json` 並推送更新

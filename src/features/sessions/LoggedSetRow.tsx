@@ -1,53 +1,101 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import type { Estimate } from '../../domain/e1rm';
+import { useState } from 'react';
 import type { EquipmentProfile } from '../../domain/schema/equipment';
 import type { LoadType } from '../../domain/schema/exercise';
 import type { LoggedSet } from '../../domain/schema/session';
-import { stepLoad, summarizeSets, type PrKind } from '../../domain/session-ops';
+import { loadStepSize, stepLoad, type IntensityMode, type PrKind } from '../../domain/session-ops';
 import type { WeightUnit } from '../../domain/units';
 import { useI18n } from '../../i18n';
-import { showWeight } from '../progress/format';
-import { Button } from '../../ui/Button';
-import { NumberInput, StepperInput } from '../../ui/Field';
+
+const cellInputClass =
+  'h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-1.5 text-center text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-sky-400 focus:outline-none';
+
+function CompactNumberInput({
+  value,
+  onValueChange,
+  decimal = false,
+  placeholder,
+  ariaLabel,
+  onFocus,
+}: {
+  value: number | null;
+  onValueChange: (value: number | null) => void;
+  decimal?: boolean;
+  placeholder?: string;
+  ariaLabel: string;
+  onFocus?: () => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? (value === null ? '' : String(value));
+
+  return (
+    <input
+      type="text"
+      inputMode={decimal ? 'decimal' : 'numeric'}
+      aria-label={ariaLabel}
+      placeholder={placeholder}
+      value={shown}
+      onFocus={onFocus}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setDraft(raw);
+        if (raw.trim() === '') {
+          onValueChange(null);
+          return;
+        }
+        const n = Number(raw.replace(',', '.'));
+        if (Number.isFinite(n)) onValueChange(n);
+      }}
+      onBlur={() => setDraft(null)}
+      className={cellInputClass}
+    />
+  );
+}
 
 /**
- * One set while training: target shown, actual values pre-filled, one tap on
- * the big check to complete (§5.4 LG-2, LG-3).
+ * Compact single-row set logger (M11 A3 & A4):
+ * grid 40px | 1fr | 1fr | 56px | 44px (or 4 columns when intensity is disabled).
+ * Tweak bar renders directly below the currently focused row only.
  */
 export function LoggedSetRow({
   set,
-  index,
+  displayNumber,
   loadType,
   profile,
   defaultUnit,
+  intensityMode,
   isNext,
+  isFocused,
   prs,
-  e1rm,
+  onFocusRow,
   onChange,
   onToggle,
-  onRemove,
 }: {
   set: LoggedSet;
-  index: number;
+  /** Working set sequence number (1, 2, 3...); ignored for warm-up sets which show "熱". */
+  displayNumber: number;
   loadType: LoadType;
   profile: EquipmentProfile | null;
   defaultUnit: WeightUnit;
+  intensityMode: IntensityMode;
   isNext: boolean;
+  isFocused: boolean;
   prs: PrKind[] | undefined;
-  /** e1RM of this set once completed (§7.3). */
-  e1rm?: Estimate;
+  onFocusRow: () => void;
   onChange: (fn: (set: LoggedSet) => LoggedSet) => void;
   onToggle: () => void;
-  onRemove: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const a = set.actual;
+  const isWarmup = set.type === 'warmup';
   const hasLoad = loadType === 'load' || loadType === 'bw_plus' || loadType === 'assisted';
   const hasReps = loadType !== 'time' && loadType !== 'distance';
   const unit: WeightUnit = a.load?.unit ?? set.target?.load?.unit ?? profile?.unit ?? defaultUnit;
+  const stepSize = loadStepSize(unit, profile);
   const actual = (patch: Partial<LoggedSet['actual']>) =>
     onChange((s) => ({ ...s, actual: { ...s.actual, ...patch } }));
+
   const loadLabel =
     loadType === 'bw_plus'
       ? t('set.added')
@@ -55,82 +103,84 @@ export function LoggedSetRow({
         ? t('set.assist')
         : t('set.load');
 
+  const gridCols =
+    intensityMode !== 'none'
+      ? 'grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_56px_44px]'
+      : 'grid-cols-[40px_minmax(0,1fr)_minmax(0,1fr)_44px]';
+
+  const rowBadge = isWarmup
+    ? t('set.warmupShort')
+    : set.type === 'drop'
+      ? `${displayNumber}↓`
+      : set.type === 'failure'
+        ? `${displayNumber}!`
+        : String(displayNumber);
+
+  const loadPlaceholder =
+    set.target?.load != null
+      ? String(set.target.load.value)
+      : loadType === 'bodyweight'
+        ? 'BW'
+        : '—';
+  const repsPlaceholder =
+    hasReps && set.target?.reps != null
+      ? String(set.target.reps)
+      : loadType === 'time' && set.target?.durationSec != null
+        ? String(set.target.durationSec)
+        : '—';
+  const intensityPlaceholder =
+    intensityMode === 'rpe'
+      ? set.target?.rpe != null
+        ? String(set.target.rpe)
+        : '8'
+      : set.target?.rir != null
+        ? String(set.target.rir)
+        : '2';
+
+  const showTweakBar = isFocused && (hasLoad || hasReps);
+
   return (
     <li
-      aria-label={t('set.number', { n: index })}
-      className={`flex flex-col gap-2 rounded-lg border p-2 ${set.completed ? 'border-emerald-700 bg-emerald-950/40' : isNext ? 'border-sky-400' : 'border-slate-700'}`}
+      aria-label={isWarmup ? t('set.type.warmup') : t('set.number', { n: displayNumber })}
+      className="flex flex-col gap-1.5"
     >
-      <div className="flex items-center gap-2 text-sm">
-        <span className="font-semibold">{t('set.number', { n: index })}</span>
-        {set.type !== 'working' && (
-          <span className="rounded bg-slate-700 px-1.5 text-xs">{t(`set.type.${set.type}`)}</span>
-        )}
-        {prs?.map((kind) => (
-          <span key={kind} className="rounded bg-amber-400 px-1.5 text-xs font-bold text-slate-950">
-            {t(`session.pr.${kind}`)}
-          </span>
-        ))}
-        {set.target &&
-          (set.target.reps !== null ||
-            set.target.load ||
-            set.target.durationSec ||
-            set.target.distance) && (
-            <span className="truncate text-xs text-slate-400">
-              {t('session.target')} {summarizeSets([{ ...set, actual: set.target }])}
-              {set.target.rpe !== null && ` @${set.target.rpe}`}
+      <div
+        className={`grid ${gridCols} items-center gap-1.5 rounded-lg transition-opacity ${
+          isNext && !set.completed ? 'ring-1 ring-sky-400/70' : ''
+        }`}
+      >
+        <div
+          className={`flex h-10 flex-col items-center justify-center text-sm font-semibold tabular-nums ${
+            set.completed ? 'opacity-60' : ''
+          } ${isWarmup ? 'text-amber-300' : 'text-slate-200'}`}
+        >
+          <span>{rowBadge}</span>
+          {prs && prs.length > 0 && (
+            <span className="rounded bg-amber-500/20 px-1 text-[10px] leading-tight font-bold text-amber-200">
+              PR
             </span>
           )}
-        <span className="ml-auto" />
-        {e1rm && (
-          <span className="shrink-0 text-xs text-slate-400 tabular-nums">
-            e1RM {e1rm.lowConfidence ? '≈' : ''}
-            {showWeight(e1rm.kg, defaultUnit, locale)}
-          </span>
-        )}
-        <Button variant="ghost" aria-label={t('set.remove')} onClick={onRemove}>
-          ✕
-        </Button>
-      </div>
-      <div className="flex flex-wrap items-end gap-2">
-        {hasLoad && (
-          <div className="flex min-w-0 flex-[2_1_11rem] flex-col gap-1">
-            <span className="text-xs text-slate-400">
-              {loadLabel}（{unit}）
-            </span>
-            <StepperInput
-              label={`${loadLabel}（${unit}）`}
+        </div>
+
+        <div className={`min-w-0 ${set.completed ? 'opacity-60' : ''}`}>
+          {hasLoad ? (
+            <CompactNumberInput
               decimal
+              ariaLabel={`${loadLabel}（${unit}）`}
+              placeholder={loadPlaceholder}
               value={a.load?.value ?? null}
+              onFocus={onFocusRow}
               onValueChange={(v) =>
                 actual({ load: v === null ? null : { value: Math.max(0, v), unit } })
               }
-              onStep={(dir) => stepLoad(a.load?.value ?? 0, unit, profile, dir)}
-              decrementLabel={t('session.decrease', { what: loadLabel })}
-              incrementLabel={t('session.increase', { what: loadLabel })}
             />
-          </div>
-        )}
-        {hasReps && (
-          <div className="flex min-w-0 flex-[1_1_9rem] flex-col gap-1">
-            <span className="text-xs text-slate-400">{t('set.reps')}</span>
-            <StepperInput
-              label={t('set.reps')}
-              value={a.reps}
-              onValueChange={(v) =>
-                actual({ reps: v === null ? null : Math.max(0, Math.round(v)) })
-              }
-              onStep={(dir) => Math.max(0, (a.reps ?? 0) + dir)}
-              decrementLabel={t('session.decrease', { what: t('set.reps') })}
-              incrementLabel={t('session.increase', { what: t('set.reps') })}
-            />
-          </div>
-        )}
-        {loadType === 'distance' && (
-          <label className="flex w-28 flex-col gap-1 text-xs text-slate-400">
-            {t('set.distance')}（{a.distance?.unit ?? 'km'}）
-            <NumberInput
+          ) : loadType === 'distance' ? (
+            <CompactNumberInput
               decimal
+              ariaLabel={`${t('set.distance')}（${a.distance?.unit ?? 'km'}）`}
+              placeholder={set.target?.distance ? String(set.target.distance.value) : '—'}
               value={a.distance?.value ?? null}
+              onFocus={onFocusRow}
               onValueChange={(v) =>
                 actual({
                   distance:
@@ -138,37 +188,140 @@ export function LoggedSetRow({
                 })
               }
             />
-          </label>
-        )}
-        {(loadType === 'time' || loadType === 'distance') && (
-          <label className="flex w-28 flex-col gap-1 text-xs text-slate-400">
-            {t('set.duration')}
-            <NumberInput
+          ) : (
+            <div className="flex h-10 items-center justify-center rounded-lg border border-slate-800 bg-slate-900/50 text-xs text-slate-400">
+              {loadPlaceholder}
+            </div>
+          )}
+        </div>
+
+        <div className={`min-w-0 ${set.completed ? 'opacity-60' : ''}`}>
+          {hasReps ? (
+            <CompactNumberInput
+              ariaLabel={t('set.reps')}
+              placeholder={repsPlaceholder}
+              value={a.reps}
+              onFocus={onFocusRow}
+              onValueChange={(v) =>
+                actual({ reps: v === null ? null : Math.max(0, Math.round(v)) })
+              }
+            />
+          ) : (
+            <CompactNumberInput
+              ariaLabel={t('set.duration')}
+              placeholder={repsPlaceholder}
               value={a.durationSec ?? null}
+              onFocus={onFocusRow}
               onValueChange={(v) =>
                 actual({ durationSec: v === null ? null : Math.max(0, Math.round(v)) })
               }
             />
-          </label>
+          )}
+        </div>
+
+        {intensityMode !== 'none' && (
+          <div className={`min-w-0 ${set.completed ? 'opacity-60' : ''}`}>
+            {isWarmup ? (
+              <div className="flex h-10 items-center justify-center text-sm text-slate-400">—</div>
+            ) : intensityMode === 'rpe' ? (
+              <CompactNumberInput
+                decimal
+                ariaLabel="RPE"
+                placeholder={intensityPlaceholder}
+                value={a.rpe}
+                onFocus={onFocusRow}
+                onValueChange={(v) => actual({ rpe: v !== null && v >= 1 && v <= 10 ? v : null })}
+              />
+            ) : (
+              <CompactNumberInput
+                ariaLabel="RIR"
+                placeholder={intensityPlaceholder}
+                value={a.rir ?? null}
+                onFocus={onFocusRow}
+                onValueChange={(v) => actual({ rir: v !== null && v >= 0 ? Math.round(v) : null })}
+              />
+            )}
+          </div>
         )}
-        <label className="flex w-20 flex-col gap-1 text-xs text-slate-400">
-          {'RPE'}
-          <NumberInput
-            decimal
-            value={a.rpe}
-            onValueChange={(v) => actual({ rpe: v !== null && v >= 1 && v <= 10 ? v : null })}
-          />
-        </label>
+
         <button
           type="button"
+          data-touch-exception="session-check"
           aria-pressed={set.completed}
           aria-label={set.completed ? t('session.undo') : t('session.done')}
           onClick={onToggle}
-          className={`ml-auto inline-flex size-14 shrink-0 items-center justify-center rounded-xl text-2xl font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${set.completed ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'}`}
+          className={`inline-flex h-10 w-11 shrink-0 items-center justify-center rounded-lg text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+            set.completed
+              ? 'bg-emerald-600 text-slate-950'
+              : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+          }`}
         >
           ✓
         </button>
       </div>
+
+      {showTweakBar && (
+        <div className="flex items-center gap-1.5 py-0.5">
+          {hasLoad && (
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-sky-500/80 bg-slate-900/80 px-1.5 py-1">
+              <span className="shrink-0 text-xs font-medium text-sky-200">
+                {t('session.tweakWeight')}
+              </span>
+              <button
+                type="button"
+                data-touch-exception="tweak-btn"
+                aria-label={t('session.decrease', { what: loadLabel })}
+                onClick={() =>
+                  actual({
+                    load: { value: stepLoad(a.load?.value ?? 0, unit, profile, -1), unit },
+                  })
+                }
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              >
+                −{stepSize}
+              </button>
+              <button
+                type="button"
+                data-touch-exception="tweak-btn"
+                aria-label={t('session.increase', { what: loadLabel })}
+                onClick={() =>
+                  actual({
+                    load: { value: stepLoad(a.load?.value ?? 0, unit, profile, 1), unit },
+                  })
+                }
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              >
+                +{stepSize}
+              </button>
+            </div>
+          )}
+          {hasReps && (
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-slate-600 bg-slate-900/80 px-1.5 py-1">
+              <span className="shrink-0 text-xs font-medium text-slate-300">
+                {t('session.tweakReps')}
+              </span>
+              <button
+                type="button"
+                data-touch-exception="tweak-btn"
+                aria-label={t('session.decrease', { what: t('set.reps') })}
+                onClick={() => actual({ reps: Math.max(0, (a.reps ?? 0) - 1) })}
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              >
+                −1
+              </button>
+              <button
+                type="button"
+                data-touch-exception="tweak-btn"
+                aria-label={t('session.increase', { what: t('set.reps') })}
+                onClick={() => actual({ reps: (a.reps ?? 0) + 1 })}
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              >
+                +1
+              </button>
+            </div>
+          )}
+        </div>
+      )}
     </li>
   );
 }

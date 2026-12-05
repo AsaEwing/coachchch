@@ -10,14 +10,18 @@ import {
   addEntry,
   addSet,
   afterSet,
+  applySessionRestOverride,
   completeSet,
   detectPRs,
+  entryIntensityMode,
   finishSession,
   lastPerformance,
+  loadStepSize,
   newLoggedSet,
   removeEntry,
   removeSet,
   replaceExercise,
+  resolveSessionRestSec,
   resolveTargetLoad,
   skipSession,
   startSession,
@@ -25,6 +29,7 @@ import {
   summarizeSets,
   targetSnapshot,
   uncompleteSet,
+  updateSet,
   type ExerciseInfo,
   type SessionDraft,
   type StartContext,
@@ -93,7 +98,7 @@ describe('startSession', () => {
       bodyweight: kg(70),
     });
     const [a, b] = s.entries[0]!.sets;
-    expect(a!.target).toEqual({ reps: 8, load: kg(75), rpe: 8 });
+    expect(a!.target).toEqual({ reps: 8, load: kg(75), rpe: null, rir: 2 });
     expect(a!.actual).toEqual(a!.target);
     expect(a!.plannedSetId).toBe(program.weeks[0]!.days[0]!.slots[0]!.sets[0]!.id);
     expect(b).toMatchObject({ type: 'drop', target: { reps: 5, load: kg(90), rpe: 8 } });
@@ -148,15 +153,16 @@ describe('resolveTargetLoad', () => {
 });
 
 describe('targetSnapshot', () => {
-  it('keeps distance and converts RIR to RPE', () => {
+  it('keeps distance, durationSec, and RIR directly', () => {
     const t = targetSnapshot(
-      plannedSet({ distance: { value: 5, unit: 'km' }, durationSec: 1500, rir: 12 }),
+      plannedSet({ distance: { value: 5, unit: 'km' }, durationSec: 1500, rir: 2 }),
       null,
     );
     expect(t).toEqual({
       reps: null,
       load: null,
-      rpe: 1,
+      rpe: null,
+      rir: 2,
       durationSec: 1500,
       distance: { value: 5, unit: 'km' },
     });
@@ -403,5 +409,161 @@ describe('edge cases', () => {
       },
     );
     expect(last!.sets[0]!.actual.load).toEqual(kg(70));
+  });
+
+  it('carries completed load into the next set only when the next set has no load', () => {
+    let s = startSession(ctx(), null, null);
+    s = addEntry(s, 'bb_back_squat');
+    const eId = s.entries[0]!.id;
+    s = addSet(s, eId);
+    s = addSet(s, eId);
+    const [s1, s2, s3] = s.entries[0]!.sets;
+    s = updateSet(s, eId, s1!.id, (x) => ({ ...x, actual: { ...x.actual, load: kg(80) } }));
+    s = updateSet(s, eId, s3!.id, (x) => ({ ...x, actual: { ...x.actual, load: kg(90) } }));
+
+    // Completing s1 fills empty s2 with 80 kg
+    s = completeSet(s, eId, s1!.id, T0);
+    expect(s.entries[0]!.sets[1]!.actual.load).toEqual(kg(80));
+
+    // Completing s2 does NOT overwrite already-filled s3 (90 kg)
+    s = completeSet(s, eId, s2!.id, T0);
+    expect(s.entries[0]!.sets[2]!.actual.load).toEqual(kg(90));
+
+    // Unknown setId is a no-op
+    expect(completeSet(s, eId, 'missing', T0)).toEqual(s);
+  });
+
+  it('applies and resolves in-session rest overrides per entry or for the whole session', () => {
+    let s = startSession(ctx(), null, null);
+    s = addEntry(s, 'bb_back_squat');
+    s = addEntry(s, 'bb_bench_press');
+    const [e1] = s.entries;
+
+    // Default precedence: entry override > session override > planned > default
+    expect(
+      resolveSessionRestSec({
+        session: s,
+        entry: e1!,
+        plannedRestSec: 120,
+        defaultRestSec: 90,
+      }),
+    ).toBe(120);
+    expect(
+      resolveSessionRestSec({
+        session: s,
+        entry: e1!,
+        plannedRestSec: null,
+        defaultRestSec: 90,
+      }),
+    ).toBe(90);
+
+    // Entry-only override affects e1, leaves e2 untouched
+    const entryScoped = applySessionRestOverride(s, {
+      restSec: 150,
+      scope: 'entry',
+      entryId: e1!.id,
+    });
+    expect(
+      resolveSessionRestSec({
+        session: entryScoped,
+        entry: entryScoped.entries[0]!,
+        plannedRestSec: 120,
+        defaultRestSec: 90,
+      }),
+    ).toBe(150);
+    expect(
+      resolveSessionRestSec({
+        session: entryScoped,
+        entry: entryScoped.entries[1]!,
+        plannedRestSec: 120,
+        defaultRestSec: 90,
+      }),
+    ).toBe(120);
+
+    // Session-wide override sets session.restSecOverride and clears per-entry overrides
+    const sessionScoped = applySessionRestOverride(entryScoped, {
+      restSec: 75,
+      scope: 'session',
+      entryId: e1!.id,
+    });
+    expect(sessionScoped.restSecOverride).toBe(75);
+    expect(sessionScoped.entries[0]!.restSecOverride).toBeNull();
+    expect(
+      resolveSessionRestSec({
+        session: sessionScoped,
+        entry: sessionScoped.entries[0]!,
+        plannedRestSec: 120,
+        defaultRestSec: 90,
+      }),
+    ).toBe(75);
+  });
+
+  it('detects entryIntensityMode and loadStepSize across all equipment profile modes', () => {
+    const baseEntry = { sets: [newLoggedSet({ reps: 8, load: kg(60), rpe: null })] };
+    expect(entryIntensityMode(baseEntry)).toBe('none');
+    expect(entryIntensityMode(baseEntry, [plannedSet({ rir: 2 })])).toBe('rir');
+    expect(entryIntensityMode(baseEntry, [plannedSet({ rpe: 8 })])).toBe('rpe');
+    expect(entryIntensityMode(baseEntry, [plannedSet({})])).toBe('none');
+    expect(
+      entryIntensityMode({ sets: [newLoggedSet({ reps: 8, load: kg(60), rpe: null, rir: 2 })] }),
+    ).toBe('rir');
+    expect(entryIntensityMode({ sets: [newLoggedSet({ reps: 8, load: kg(60), rpe: 8 })] })).toBe(
+      'rpe',
+    );
+
+    const kgStep = BUILTIN_EQUIPMENT_PROFILES.find((p) => p.id === 'builtin:kg_barbell')!;
+    const lbStep = BUILTIN_EQUIPMENT_PROFILES.find((p) => p.id === 'builtin:lb_dumbbell')!;
+    expect(loadStepSize('kg', kgStep)).toBe(2.5);
+    expect(loadStepSize('lb', lbStep)).toBe(5);
+    expect(loadStepSize('kg', null)).toBe(2.5);
+    expect(loadStepSize('lb', null)).toBe(5);
+    expect(
+      loadStepSize('kg', {
+        id: 'p1',
+        createdAt: T0,
+        updatedAt: T0,
+        name: 'List',
+        unit: 'kg',
+        mode: 'list',
+        list: [10, 15, 22.5, 22.5],
+      }),
+    ).toBe(5);
+    expect(
+      loadStepSize('kg', {
+        id: 'p2',
+        createdAt: T0,
+        updatedAt: T0,
+        name: 'Plates',
+        unit: 'kg',
+        mode: 'plates',
+        bar: 20,
+        plates: [
+          { weight: 20, pairs: 2 },
+          { weight: 1.25, pairs: 1 },
+        ],
+      }),
+    ).toBe(2.5);
+    expect(
+      loadStepSize('kg', {
+        id: 'p3',
+        createdAt: T0,
+        updatedAt: T0,
+        name: 'Single list',
+        unit: 'kg',
+        mode: 'list',
+        list: [10],
+      }),
+    ).toBe(2.5);
+    expect(
+      loadStepSize('kg', {
+        id: 'p4',
+        createdAt: T0,
+        updatedAt: T0,
+        name: 'Duplicate list',
+        unit: 'kg',
+        mode: 'list',
+        list: [10, 10],
+      }),
+    ).toBe(2.5);
   });
 });

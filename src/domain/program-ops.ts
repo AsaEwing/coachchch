@@ -339,3 +339,95 @@ export function formatRepsRange(reps: RepsRange | null): string {
   if (!reps) return '';
   return reps.min === reps.max ? String(reps.min) : `${reps.min}-${reps.max}`;
 }
+
+export type SlotLoadMode = 'none' | 'kg' | 'lb' | 'pct';
+export type SlotIntensityMode = 'none' | 'rpe' | 'rir';
+
+/** Apply a slot-level intensity mode across all sets (warm-up sets stay unrated). */
+export function applySlotIntensity(slot: Slot, mode: SlotIntensityMode): Slot {
+  return {
+    ...slot,
+    sets: slot.sets.map((s) => {
+      if (mode === 'none' || s.type === 'warmup') {
+        return { ...s, target: { ...s.target, rpe: null, rir: null } };
+      }
+      if (mode === 'rpe') {
+        return { ...s, target: { ...s.target, rir: null, rpe: s.target.rpe ?? 8 } };
+      }
+      return { ...s, target: { ...s.target, rpe: null, rir: s.target.rir ?? 2 } };
+    }),
+  };
+}
+
+/** Apply a slot-level load mode across all sets (warm-up sets clear %1RM). */
+export function applySlotLoadMode(slot: Slot, mode: SlotLoadMode): Slot {
+  return {
+    ...slot,
+    sets: slot.sets.map((s) => {
+      if (mode === 'none') {
+        return { ...s, target: { ...s.target, load: null, pct1RM: null } };
+      }
+      if (mode === 'pct') {
+        return {
+          ...s,
+          target: {
+            ...s.target,
+            load: null,
+            pct1RM: s.type === 'warmup' ? null : (s.target.pct1RM ?? 75),
+          },
+        };
+      }
+      return {
+        ...s,
+        target: {
+          ...s.target,
+          pct1RM: null,
+          load: s.target.load ? { ...s.target.load, unit: mode } : null,
+        },
+      };
+    }),
+  };
+}
+
+/** Apply a slot-level rest duration across all sets in the slot. */
+export function applySlotRest(slot: Slot, restSec: number | null): Slot {
+  const value = restSec === null ? null : Math.max(0, Math.round(restSec));
+  return {
+    ...slot,
+    sets: slot.sets.map((s) => ({ ...s, target: { ...s.target, restSec: value } })),
+  };
+}
+
+/** Bulk-apply rest seconds to one training day or the whole program, with optional isolation override. */
+export function applyBulkRest<P extends ProgramDraft>(
+  program: P,
+  args: {
+    restSec: number;
+    scope: 'day' | 'program';
+    dayId?: string;
+    isolationRestSec?: number | null;
+    isIsolation: (exerciseId: string) => boolean;
+  },
+): P {
+  const mainRest = Math.max(0, Math.round(args.restSec));
+  const isoRest =
+    args.isolationRestSec != null ? Math.max(0, Math.round(args.isolationRestSec)) : null;
+
+  const updateSlots = (slots: Slot[]) =>
+    slots.map((slot) =>
+      applySlotRest(
+        slot,
+        isoRest !== null && args.isIsolation(slot.exerciseId) ? isoRest : mainRest,
+      ),
+    );
+
+  return {
+    ...program,
+    weeks: program.weeks.map((w) => ({
+      ...w,
+      days: w.days.map((d) =>
+        args.scope === 'program' || d.id === args.dayId ? { ...d, slots: updateSlots(d.slots) } : d,
+      ),
+    })),
+  };
+}

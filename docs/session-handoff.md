@@ -16,9 +16,29 @@
 | **M7 匯出** | 完成，已 push，CI（check + e2e）全綠 | `ac102e1` |
 | **M8 回報機制（§9）、設定頁（§5.6）、iOS 加入主畫面引導（§6.3）** | 完成，已合併至 `main`（PR #1） | `5a97552` |
 | **M9 英文翻譯、無障礙／效能（§12）、部署準備** | 完成，已合併至 `main`（PR #2）；正式部署待書回手動操作 `docs/deploy.md` | `ad2ac2c` |
-| **M10 課表精靈（§5.3 PG-11）** | **完成（PR 待審查，分支 `feat/m10-program-wizard`）** | — |
+| **M10 課表精靈（§5.3 PG-11）** | 完成，已合併至 `main`（PR #3） | `bcae99f` |
+| **M11 介面精簡化（§5.3、§5.4、§7.5、§13）** | **完成（PR 待審查，分支 `feat/m11-compact-ui`）** | — |
 
-## 2. M10 做了什麼（供參考）
+## 2. M11 做了什麼（供參考）
+
+- **Schema v2 與升級（`src/domain/schema/`、`src/domain/migrations/`）**
+  - 升版 `CURRENT_SCHEMA_VERSION = 2`（產生 `public/schema/coachchch.v2.schema.json`，並保留 `v1` schema 檔）。
+  - `Performance` 新增可選欄位 `rir`（訓練紀錄可直接保存 RIR，不需強制換算成 RPE）；`Session` 與 `SessionEntry` 新增可選欄位 `restSecOverride`（支援訓練中暫時調整單一動作或今天所有動作的休息時間，不修改課表）。
+  - 新增 `1 -> 2` migration 與單元測試，舊版 v1 `.coachchch` 檔案可無痛匯入升級。
+- **訓練紀錄頁精簡化（`src/features/sessions/`、`src/domain/volume.ts`）**
+  - 訓練頁隱藏全域主選單與備份橫幅；頂部精簡標題列顯示返回、訓練名、學員名・已進行時間・即時總訓練量（kg/lb，不存檔），體重／震動／聲音收進右側「⋯」設定對話框。
+  - 動作卡片改為單行緊湊表格（`40px | 1fr | 1fr | 56px | 44px`，熱身組黃色「熱」＋「—」、動態 RPE/RIR 欄含可點擊 `ⓘ` 說明、完成一組自動帶入下一組空白重量、已完成列降透明度），微調列僅於目前聚焦列下方出現。
+  - 底部固定休息倒數條可點擊展開調整面板（60/90/120/180 秒、−15/+15 秒、只改這個動作／今天所有動作），明確提示不改動原課表。
+  - 自體重係數（§7.5）：為 `data/exercises/*.json` 中 33 個自體重／加掛／輔助動作標註 `bodyweightFactor`（依 Ebben et al. 2011 與人體分節重量推估）；未填體重時徒手動作不計入總訓練量並顯示提示。
+- **課表編輯頁精簡化（`src/features/programs/`）**
+  - 強度方式（RIR／RPE／不設定）、重量方式（kg／lb／%1RM／不指定）、休息秒數拉到動作層級，下方顯示「器材：… · 以上設定套用到所有組」與可展開的「RIR / RPE 是什麼？（含新手建議）」。
+  - 每組縮為單行（`36px | 1fr | 1fr | 56px | 36px`），熱身／遞減／力竭以「熱」「N↓」「N!」呈現，點組號展開個別設定（類型、個別休息「沿用 N」、備註）；卡片底部按鈕改為「＋ 新增一組（複製上一組）」，徹底消除 360px 破版。
+  - 訓練日頁籤右側新增「統一休息」面板（60/90/120/180 秒、這一天／整份課表、預設勾選「孤立動作另外用 60 秒」）。
+- **觸控目標例外與測試**
+  - 針對高密度輸入列於 `CLAUDE.md`、`GEMINI.md` 與 `tests/e2e/a11y.spec.ts` 明確紀錄並驗證最小尺寸例外（訓練頁 `✓` `≥ 44×40`、微調按鈕 `≥ 50×36`、課表組號／`×` `≥ 36×40`、`ⓘ` 說明按鈕 `≥ 44×36`），其餘主要按鈕一律維持 `≥ 44×44`。
+  - 新增 `volume.test.ts`、擴充 `e1rm.test.ts`／`session-ops.test.ts`／`program-ops.test.ts`（`domain/` 與 `storage/` 維持 100% 覆蓋率），並新增 `tests/e2e/m11-compact-ui.spec.ts` 與 `docs/screenshots/m11/` 改版前後對照截圖。
+
+## 3. M10 做了什麼（供參考）
 
 - **規格與審核文件**
   - `docs/spec.md` §5.3 新增 `PG-11 課表精靈（P0）`、§14 `0.1.0` 新增「課表精靈（PG-11）」，同步更新 `CLAUDE.md` 與 `GEMINI.md` 里程碑。
@@ -98,8 +118,8 @@
   - 每個原始碼檔案都要有 SPDX 標頭。
   - 測試資料只用虛構人物。
   - 相依套件必須與 AGPL 相容。
-- 0.1.0 發布前 schema 維持 v1，不升版。
-- 部署平台是 Cloudflare **Workers Static Assets**（不是 Pages），預定在 M9；可以部署時要主動告知書回，未經同意不可部署。
+- 專案檔目前為 `schemaVersion: 2`（M11 經書回確認升版以支援 `Performance.rir` 與 `restSecOverride`），附 `1 -> 2` migration 與測試。
+- 部署平台是 Cloudflare **Workers Static Assets**（不是 Pages）；可以部署時要主動告知書回，未經同意不可部署。
 - **agy／Gemini 分工：**
   - 本機的 `CLAUDE.md` 規定：探索、實作、測試由 Gemini（`agy`）執行，Claude 負責派工、驗收（`git status`、`git diff --stat` 與關鍵 diff）、回報與 commit。
   - 本機呼叫路徑是 `"$LOCALAPPDATA/agy/bin/agy.exe"`。
@@ -118,7 +138,7 @@
 
 ## 7. 下一步：0.1.0 正式部署（書回手動操作）
 
-1. M9 PR 審查合併進 `main`。
+1. M11 PR 審查合併進 `main`。
 2. 依 `docs/deploy.md` 於 Cloudflare 後台連結 GitHub、設定 `coachchch.hui.art` 自訂網域並停用／轉址 `*.workers.dev`。
 3. （選填）建立專案專用 Google 表單後填入 `config/feedback.json`。
 4. 規劃 0.1.x／0.2.0 後續功能（如 0.1.x 專案檔以 `CompressionStream` 進行 gzip 壓縮、匯入時自動判斷）。

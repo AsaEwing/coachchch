@@ -91,6 +91,16 @@ describe('setE1rm', () => {
   it('does not estimate other load types', () => {
     expect(setE1rm(makeSet(), { loadType: 'bodyweight', bodyweightKg: 70 }, EPLEY)).toBeNull();
   });
+
+  it('derives effective RPE from actual.rir when actual.rpe is null', () => {
+    const rirSet = makeSet({
+      actual: { reps: 5, load: { value: 100, unit: 'kg' }, rpe: null, rir: 2 },
+    });
+    const rpeSet = makeSet({
+      actual: { reps: 5, load: { value: 100, unit: 'kg' }, rpe: 8 },
+    });
+    expect(setE1rm(rirSet, load, EPLEY)).toEqual(setE1rm(rpeSet, load, EPLEY));
+  });
 });
 
 describe('bodyweightKgFor', () => {

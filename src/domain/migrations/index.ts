@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import type { z } from 'zod';
-import { CURRENT_SCHEMA_VERSION, ProjectFile } from '../schema/project';
+import { CURRENT_SCHEMA_VERSION, ProjectFile, SCHEMA_URL } from '../schema/project';
 
 export class UnknownFormatError extends Error {
   constructor() {
@@ -22,7 +22,15 @@ type Json = Record<string, unknown>;
 /** Upgrades data from version `n` (the key) to `n + 1`. */
 export type Migration = (data: Json) => Json;
 
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // v1 -> v2: optional session/entry restSecOverride and performance rir fields (§13).
+  1: (data) => ({
+    ...data,
+    ...(typeof data.$schema === 'string' && data.$schema.includes('coachchch.v1.schema.json')
+      ? { $schema: SCHEMA_URL }
+      : {}),
+  }),
+};
 
 const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
