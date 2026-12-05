@@ -40,22 +40,21 @@
 
 ## 步驟二：綁定自訂網域 `coachchch.hui.art`
 
-1. 進入剛建立的 `coachchch` Worker 頁面 → **Settings → Domains & Routes**。
-2. 點擊 **Add** → 選擇 **Custom domain**。
-3. 輸入 **`coachchch.hui.art`** 並確認：
-   - 若 `hui.art` 已託管在同一個 Cloudflare 帳號下，Cloudflare 會自動建立對應的 DNS 記錄並核發 SSL 憑證。
-   - 若 `hui.art` 的 DNS 在其他服務商，請依 Cloudflare 畫面指示於原 DNS 服務商新增指向目標的 CNAME 記錄。
+> ⚠️ **注意（Cloudflare Workers 限制）**：Cloudflare Workers 的 Custom Domain 要求**主網域的 DNS Zone 必須託管在同一個 Cloudflare 帳號上**；若網域仍留在外部 DNS 服務商，手動新增外部 CNAME 記錄**無效**。請先將主網域（例如 `hui.art`）的 Nameserver 轉由 Cloudflare 代管，再新增 Custom Domain。
+
+1. 確認主網域 `hui.art` 的 DNS Zone 已加入同一個 Cloudflare 帳號並生效（Active）。
+2. 進入剛建立的 `coachchch` Worker 頁面 → **Settings → Domains & Routes**。
+3. 點擊 **Add** → 選擇 **Custom domain**，輸入 **`coachchch.hui.art`**，Cloudflare 會自動建立對應記錄並核發 SSL 憑證。
 4. 等待憑證狀態變為 **Active**，用瀏覽器開啟 `https://coachchch.hui.art` 確認首頁、PWA manifest 與離線快取皆正常載入。
 
 ---
 
 ## 步驟三：停用或轉址 `*.workers.dev` 預設網址
 
-為避免使用者從 `coachchch.<account>.workers.dev` 開啟並累積資料，建議採用以下任一做法（推薦做法 1）：
+為避免使用者從 `coachchch.<account>.workers.dev` 開啟並累積資料，`wrangler.jsonc` 已預設 `"workers_dev": false` 停用正式環境的 `*.workers.dev` 路由（同時保留 `"previews": {}` 供 PR 預覽建置使用）：
 
-### 做法 1（推薦）：直接停用 `workers.dev` 路由
-1. 在 `coachchch` Worker 頁面 → **Settings → Domains & Routes**。
-2. 找到 `*.workers.dev` 項目，將其切換為 **Disabled**（或在 `wrangler.jsonc` 中加上 `"workers_dev": false` 並推送）。
+### 做法 1（推薦，預設已設定）：停用 `workers.dev` 路由
+1. `wrangler.jsonc` 已設定 `"workers_dev": false`；也可在 `coachchch` Worker 頁面 → **Settings → Domains & Routes** 確認 `*.workers.dev` 為 **Disabled**。
 
 ### 做法 2：透過 Cloudflare Redirect Rule 將預設網址 301 轉址
 若希望有人誤開舊的預覽／預設網址時自動導向正式網域，可在 Cloudflare 規則中設定：
@@ -77,7 +76,7 @@
 上線後可用瀏覽器 DevTools → Network 檢查 `https://coachchch.hui.art/` 的回應標頭，並確認 Console 沒有 CSP 錯誤。
 
 ### 2. PR 預覽網址（Preview Deployments）
-- 連結 GitHub 後，每次開 Pull Request 都會自動觸發 Cloudflare Preview Build 並產生專屬預覽網址（`*.workers.dev` 預覽子網域）。
+- 連結 GitHub 後，每次開 Pull Request 都會自動觸發 Cloudflare Preview Build 並產生專屬預覽網址（需 `wrangler.jsonc` 設定 `"previews": {}`）。
 - 預覽網址僅供開發與審查測試使用，**請勿將正式學員資料存放在 PR 預覽網址上**。
 
 ---
@@ -86,6 +85,6 @@
 
 - [ ] `https://coachchch.hui.art` 可正常開啟且無 Console／CSP 錯誤
 - [ ] `https://coachchch.hui.art/manifest.webmanifest` 的 `display` 為 `standalone`
-- [ ] `https://coachchch.hui.art/schema/coachchch.v2.schema.json` 可正常下載
+- [ ] `https://coachchch.hui.art/schema/coachchch.v3.schema.json` 可正常下載
 - [ ] `*.workers.dev` 正式路由已停用或轉址
 - [ ] （選填）建立專案專用 Google 表單後，填入 `config/feedback.json` 並推送更新

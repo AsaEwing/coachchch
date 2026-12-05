@@ -20,7 +20,7 @@ export interface PctPreview {
 }
 
 const cellInputClass =
-  'h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-1.5 text-center text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-sky-400 focus:outline-none';
+  'h-10 w-full min-w-0 rounded-lg border border-[var(--line)] bg-[var(--inset)] px-1.5 text-center text-sm text-[var(--text)] tabular-nums placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none';
 
 function CompactNumberInput({
   value,

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { z } from 'zod';
 import { WeightUnit } from './common';
+import { WeeklyMuscleTargets } from './muscle';
 
 export const AppMode = z.enum(['coach', 'solo']);
 export type AppMode = z.infer<typeof AppMode>;
@@ -22,6 +23,8 @@ export const Settings = z.object({
   restAlert: z.object({ vibrate: z.boolean(), sound: z.boolean() }).optional(),
   /** Rest for sets without a planned rest (§5.6 SE-6). Optional for older v1 files. */
   defaultRestSec: z.number().int().min(0).max(3600).optional(),
+  /** Global default weekly set targets per muscle group (M12, Schema v3). */
+  weeklyMuscleTargets: WeeklyMuscleTargets.optional(),
 });
 export type Settings = z.infer<typeof Settings>;
 

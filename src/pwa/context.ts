@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { createContext, useContext } from 'react';
+import { DEFAULT_PALETTE, type PaletteId } from '../domain/theme-palettes';
 import type { PersistResult } from './persist';
 import type { PlatformSummary } from './platform';
 import type { ResolvedTheme, ThemePreference } from './theme';
@@ -15,6 +16,8 @@ export interface PwaState {
   theme: ThemePreference;
   resolvedTheme: ResolvedTheme;
   setTheme: (preference: ThemePreference) => void;
+  palette: PaletteId;
+  setPalette: (palette: PaletteId) => void;
   showIosBanner: boolean;
   dismissIosBanner: () => void;
   iosGuideOpen: boolean;
@@ -29,6 +32,8 @@ export const PwaContext = createContext<PwaState>({
   theme: 'system',
   resolvedTheme: 'dark',
   setTheme: () => undefined,
+  palette: DEFAULT_PALETTE,
+  setPalette: () => undefined,
   showIosBanner: false,
   dismissIosBanner: () => undefined,
   iosGuideOpen: false,

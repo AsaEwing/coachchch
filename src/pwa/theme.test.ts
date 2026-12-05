@@ -3,8 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyTheme,
+  PALETTE_STORAGE_KEY,
+  readPalettePreference,
   readThemePreference,
   resolveTheme,
+  savePalettePreference,
   saveThemePreference,
   systemPrefersLight,
   THEME_STORAGE_KEY,
@@ -21,7 +24,7 @@ function memoryStorage() {
 }
 
 describe('theme helpers', () => {
-  it('defaults to system and persists valid choices', () => {
+  it('defaults to system and persists valid theme and palette choices', () => {
     const storage = memoryStorage();
     expect(readThemePreference(storage)).toBe('system');
     saveThemePreference('light', storage);
@@ -29,6 +32,13 @@ describe('theme helpers', () => {
     expect(readThemePreference(storage)).toBe('light');
     storage.setItem(THEME_STORAGE_KEY, 'invalid');
     expect(readThemePreference(storage)).toBe('system');
+
+    expect(readPalettePreference(storage)).toBe('celadon');
+    savePalettePreference('shusha', storage);
+    expect(storage.getItem(PALETTE_STORAGE_KEY)).toBe('shusha');
+    expect(readPalettePreference(storage)).toBe('shusha');
+    storage.setItem(PALETTE_STORAGE_KEY, 'unknown');
+    expect(readPalettePreference(storage)).toBe('celadon');
   });
 
   it('resolves system, light and dark modes', () => {
@@ -38,20 +48,22 @@ describe('theme helpers', () => {
     expect(resolveTheme('dark', true)).toBe('dark');
   });
 
-  it('applies data-theme, colorScheme and theme-color meta tag', () => {
+  it('applies data-theme, data-palette, colorScheme and theme-color meta tag', () => {
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
-    meta.content = '#0f172a';
+    meta.content = '#26343c';
     document.head.appendChild(meta);
     try {
-      expect(applyTheme('light', document, false)).toBe('light');
+      expect(applyTheme('light', document, false, 'celadon')).toBe('light');
       expect(document.documentElement.dataset.theme).toBe('light');
+      expect(document.documentElement.dataset.palette).toBe('celadon');
       expect(document.documentElement.style.colorScheme).toBe('light');
-      expect(meta.content).toBe('#f8fafc');
+      expect(meta.content).toBe('#ede8e0');
 
-      expect(applyTheme('dark', document, true)).toBe('dark');
+      expect(applyTheme('dark', document, true, 'gunjo')).toBe('dark');
       expect(document.documentElement.dataset.theme).toBe('dark');
-      expect(meta.content).toBe('#0f172a');
+      expect(document.documentElement.dataset.palette).toBe('gunjo');
+      expect(meta.content).toBe('#1a2630');
     } finally {
       meta.remove();
     }
@@ -70,5 +82,7 @@ describe('theme helpers', () => {
     };
     expect(readThemePreference(broken)).toBe('system');
     expect(() => saveThemePreference('dark', broken)).not.toThrow();
+    expect(readPalettePreference(broken)).toBe('celadon');
+    expect(() => savePalettePreference('kincha', broken)).not.toThrow();
   });
 });

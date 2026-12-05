@@ -25,23 +25,36 @@ describe('migrate', () => {
   });
 
   it('rejects newer versions', () => {
-    expect(() => migrate({ format: 'coachchch', schemaVersion: 3 })).toThrow(NewerVersionError);
+    expect(() => migrate({ format: 'coachchch', schemaVersion: 4 })).toThrow(NewerVersionError);
   });
 
-  it('migrates v1 project files to v2 and updates $schema when v1 URL is present', () => {
+  it('migrates v1 and v2 project files to v3 and updates $schema URL', () => {
     const v1 = {
       ...makeProject(),
       $schema: 'https://coachchch.hui.art/schema/coachchch.v1.schema.json',
       schemaVersion: 1,
     };
-    const migrated = parseProjectFile(v1);
-    expect(migrated.ok).toBe(true);
-    if (migrated.ok) {
-      expect(migrated.data.schemaVersion).toBe(2);
-      expect(migrated.data.$schema).toBe(
-        'https://coachchch.hui.art/schema/coachchch.v2.schema.json',
-      );
+    const fromV1 = parseProjectFile(v1);
+    expect(fromV1.ok).toBe(true);
+    if (fromV1.ok) {
+      expect(fromV1.data.schemaVersion).toBe(3);
+      expect(fromV1.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v3.schema.json');
     }
+
+    const v2 = {
+      ...makeProject(),
+      $schema: 'https://coachchch.hui.art/schema/coachchch.v2.schema.json',
+      schemaVersion: 2,
+    };
+    const fromV2 = parseProjectFile(v2);
+    expect(fromV2.ok).toBe(true);
+    if (fromV2.ok) {
+      expect(fromV2.data.schemaVersion).toBe(3);
+      expect(fromV2.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v3.schema.json');
+    }
+
+    const v2NoSchema = parseProjectFile({ ...makeProject(), schemaVersion: 2 });
+    expect(v2NoSchema.ok).toBe(true);
     const v1NoSchema = parseProjectFile({ ...makeProject(), schemaVersion: 1 });
     expect(v1NoSchema.ok).toBe(true);
   });

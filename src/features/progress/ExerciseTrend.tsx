@@ -164,7 +164,7 @@ export function ExerciseTrend({
                         ? '—'
                         : `${c.hollow ? '≈' : ''}${formatNumber(c.value, locale, 1)}`}
                       {c.record && (
-                        <span className="ml-2 rounded bg-amber-400 px-1.5 text-xs font-bold text-slate-950">
+                        <span className="ml-2 rounded bg-[var(--accent)] px-1.5 text-xs font-bold text-[var(--on)]">
                           PR
                         </span>
                       )}

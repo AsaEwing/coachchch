@@ -53,7 +53,7 @@ export function TraineeList() {
           <span className="flex items-center justify-between gap-2">
             <span className="truncate font-medium">{trainee.nickname}</span>
             {progress && (
-              <span className="shrink-0 rounded bg-slate-700 px-2 py-0.5 text-xs text-sky-200">
+              <span className="shrink-0 rounded bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--on)]">
                 {progress}
               </span>
             )}

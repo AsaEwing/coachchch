@@ -2,24 +2,373 @@
 /* Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors */
 @import 'tailwindcss';
 
-/* Light mode palette override (§5.6 SE-5) — WCAG AA contrast across all screens. */
-:root[data-theme='light'] {
-  --color-slate-950: #ffffff;
-  --color-slate-900: #f8fafc;
-  --color-slate-800: #e2e8f0;
-  --color-slate-700: #cbd5e1;
-  --color-slate-600: #94a3b8;
-  --color-slate-400: #475569;
-  --color-slate-300: #334155;
-  --color-slate-200: #1e293b;
-  --color-slate-100: #0f172a;
-  --color-sky-500: #0369a1;
-  --color-sky-400: #075985;
-  --color-sky-200: #0c4a6e;
-  --color-emerald-950: #d1fae5;
-  --color-emerald-600: #047857;
-  --color-emerald-300: #047857;
-  --color-amber-300: #92400e;
-  --color-amber-200: #92400e;
-  --color-rose-300: #be123c;
+/*
+ * Six theme palettes × dark/light (M12 B1–B7), matching theme.js colors(p, m, 'keep').
+ * Static hex fallbacks come first for older browsers; supporting browsers override
+ * derived tokens via @supports (color: color-mix(in srgb, ...)) below.
+ */
+:root,
+:root[data-palette='celadon'][data-theme='dark'] {
+  --bg: #26343c;
+  --surface: #3a4e5a;
+  --text: #ede8e0;
+  --accent: #98c9bc;
+  --on: #14201c;
+  --warn: #dcba78;
+  --ok: #98c9bc;
+  --over: #c2b5da;
+  --danger-text: #f7b2b2;
+  --inset: #1b242a;
+  --line: #4e585d;
+  --line2: #666e70;
+  --muted2: #868a8b;
+  --muted: #bdbdb9;
+  --text2: #cfcdc7;
+  --accent-hi: #b2d2c7;
+  --accent-dim: #4e6869;
+  --warn-dim: #54564b;
+  --over-dim: #4d5464;
+  --bad-dim: #43595c;
+  --muscle: #798489;
+  --muted-pct: 76%;
+  --inset-mix: color-mix(in srgb, #26343c 70%, #000);
+}
+
+:root[data-palette='celadon'][data-theme='light'] {
+  --bg: #ede8e0;
+  --surface: #f8f5ef;
+  --text: #252220;
+  --accent: #3f7569;
+  --on: #ffffff;
+  --warn: #8c5f18;
+  --ok: #3f7569;
+  --over: #6b5a8e;
+  --danger-text: #b42318;
+  --inset: #ede8e0;
+  --line: #c5c0ba;
+  --line2: #ada9a3;
+  --muted2: #8d8984;
+  --muted: #615d5a;
+  --text2: #43403d;
+  --accent-hi: #375c53;
+  --accent-dim: #b0c0b6;
+  --warn-dim: #d5c6ae;
+  --over-dim: #cdc5cc;
+  --bad-dim: #c2cbc2;
+  --muscle: #aeaba7;
+  --muted-pct: 70%;
+  --inset-mix: #ede8e0;
+}
+
+:root[data-palette='gunjo'][data-theme='dark'] {
+  --bg: #1a2630;
+  --surface: #24323e;
+  --text: #ede8e0;
+  --accent: #8fa9d6;
+  --on: #14203a;
+  --warn: #d4b06a;
+  --ok: #7fb3a6;
+  --over: #b1a2cc;
+  --danger-text: #f7b2b2;
+  --inset: #121b22;
+  --line: #444d53;
+  --line2: #5e6468;
+  --muted2: #7f8384;
+  --muted: #a1a2a1;
+  --text2: #cdcbc6;
+  --accent-hi: #abbcd9;
+  --accent-dim: #43546a;
+  --warn-dim: #49493f;
+  --over-dim: #404557;
+  --bad-dim: #37475a;
+  --muscle: #6a7277;
+  --muted-pct: 64%;
+  --inset-mix: color-mix(in srgb, #1a2630 70%, #000);
+}
+
+:root[data-palette='gunjo'][data-theme='light'] {
+  --bg: #ece7de;
+  --surface: #faf7f1;
+  --text: #1a3040;
+  --accent: #2f4f86;
+  --on: #ffffff;
+  --warn: #8c5f18;
+  --ok: #3f7569;
+  --over: #6b5a8e;
+  --danger-text: #b42318;
+  --inset: #ece7de;
+  --line: #c2c2be;
+  --line2: #a9acab;
+  --muted2: #878f92;
+  --muted: #59676f;
+  --text2: #3a4b58;
+  --accent-hi: #294671;
+  --accent-dim: #aab2bf;
+  --warn-dim: #d4c5ad;
+  --over-dim: #ccc4ca;
+  --bad-dim: #bdc1c8;
+  --muscle: #acb1b3;
+  --muted-pct: 70%;
+  --inset-mix: #ece7de;
+}
+
+:root[data-palette='rokusho'][data-theme='dark'] {
+  --bg: #1c2622;
+  --surface: #27332e;
+  --text: #ece8de;
+  --accent: #6fb38f;
+  --on: #0e2219;
+  --warn: #d4b06a;
+  --ok: #7fb3a6;
+  --over: #b1a2cc;
+  --danger-text: #f7b2b2;
+  --inset: #141b18;
+  --line: #464d48;
+  --line2: #5f645e;
+  --muted2: #80837c;
+  --muted: #a1a29a;
+  --text2: #cdcbc2;
+  --accent-hi: #95c3a7;
+  --accent-dim: #395748;
+  --warn-dim: #4a4934;
+  --over-dim: #41454d;
+  --bad-dim: #31493d;
+  --muscle: #6c726c;
+  --muted-pct: 64%;
+  --inset-mix: color-mix(in srgb, #1c2622 70%, #000);
+}
+
+:root[data-palette='rokusho'][data-theme='light'] {
+  --bg: #ebe7dc;
+  --surface: #f9f7f1;
+  --text: #1f2a24;
+  --accent: #2f6b4f;
+  --on: #ffffff;
+  --warn: #8c5f18;
+  --ok: #3f7569;
+  --over: #6b5a8e;
+  --danger-text: #b42318;
+  --inset: #ebe7dc;
+  --line: #c2c1b7;
+  --line2: #aaaba1;
+  --muted2: #898c84;
+  --muted: #5c635b;
+  --text2: #3e4640;
+  --accent-hi: #2a5842;
+  --accent-dim: #a9bcab;
+  --warn-dim: #d3c5ab;
+  --over-dim: #cbc4c9;
+  --bad-dim: #bcc8b9;
+  --muscle: #adafa9;
+  --muted-pct: 70%;
+  --inset-mix: #ebe7dc;
+}
+
+:root[data-palette='shusha'][data-theme='dark'] {
+  --bg: #23201e;
+  --surface: #312c29;
+  --text: #ede8e0;
+  --accent: #e07a5f;
+  --on: #2a0f08;
+  --warn: #d4b06a;
+  --ok: #7fb3a6;
+  --over: #b1a2cc;
+  --danger-text: #f7b2b2;
+  --inset: #191615;
+  --line: #4b4845;
+  --line2: #64605c;
+  --muted2: #84807b;
+  --muted: #a4a09a;
+  --text2: #cfcac3;
+  --accent-hi: #e49b86;
+  --accent-dim: #654035;
+  --warn-dim: #4f4431;
+  --over-dim: #47414a;
+  --bad-dim: #52372e;
+  --muscle: #736e69;
+  --muted-pct: 64%;
+  --inset-mix: color-mix(in srgb, #23201e 70%, #000);
+}
+
+:root[data-palette='shusha'][data-theme='light'] {
+  --bg: #efe9df;
+  --surface: #fbf8f2;
+  --text: #252220;
+  --accent: #b14a2e;
+  --on: #ffffff;
+  --warn: #8c5f18;
+  --ok: #3f7569;
+  --over: #6b5a8e;
+  --danger-text: #b42318;
+  --inset: #efe9df;
+  --line: #c7c1b9;
+  --line2: #aea9a2;
+  --muted2: #8e8983;
+  --muted: #625e59;
+  --text2: #43403d;
+  --accent-hi: #873e2a;
+  --accent-dim: #d9b1a1;
+  --warn-dim: #d6c7ad;
+  --over-dim: #cec5cb;
+  --bad-dim: #e0c1b3;
+  --muscle: #b0ada9;
+  --muted-pct: 70%;
+  --inset-mix: #efe9df;
+}
+
+:root[data-palette='kincha'][data-theme='dark'] {
+  --bg: #22262a;
+  --surface: #2f353a;
+  --text: #ede8e0;
+  --accent: #c9a46e;
+  --on: #2a1d0a;
+  --warn: #d4b06a;
+  --ok: #7fb3a6;
+  --over: #b1a2cc;
+  --danger-text: #f7b2b2;
+  --inset: #181b1d;
+  --line: #4b4d4e;
+  --line2: #636464;
+  --muted2: #838381;
+  --muted: #a4a29e;
+  --text2: #cfcbc5;
+  --accent-hi: #d4b890;
+  --accent-dim: #5c5242;
+  --warn-dim: #4f493a;
+  --over-dim: #464553;
+  --bad-dim: #4c463b;
+  --muscle: #717474;
+  --muted-pct: 64%;
+  --inset-mix: color-mix(in srgb, #22262a 70%, #000);
+}
+
+:root[data-palette='kincha'][data-theme='light'] {
+  --bg: #e9e3d8;
+  --surface: #f8f5ef;
+  --text: #252220;
+  --accent: #8a6a40;
+  --on: #ffffff;
+  --warn: #8c5f18;
+  --ok: #3f7569;
+  --over: #6b5a8e;
+  --danger-text: #b42318;
+  --inset: #e9e3d8;
+  --line: #c2bcb3;
+  --line2: #aaa59d;
+  --muted2: #8b8680;
+  --muted: #605c57;
+  --text2: #423f3c;
+  --accent-hi: #6c5436;
+  --accent-dim: #c8b9a3;
+  --warn-dim: #d2c2a8;
+  --over-dim: #cac1c6;
+  --bad-dim: #d1c5b2;
+  --muscle: #aeaba7;
+  --muted-pct: 70%;
+  --inset-mix: #e9e3d8;
+}
+
+:root[data-palette='haizakura'][data-theme='dark'] {
+  --bg: #2a2b31;
+  --surface: #36373f;
+  --text: #ede8e0;
+  --accent: #c8a49a;
+  --on: #2c1813;
+  --warn: #d4b06a;
+  --ok: #7fb3a6;
+  --over: #b1a2cc;
+  --danger-text: #f7b2b2;
+  --inset: #1d1e22;
+  --line: #515154;
+  --line2: #686769;
+  --muted2: #888685;
+  --muted: #a7a4a1;
+  --text2: #d0ccc6;
+  --accent-hi: #d3b8af;
+  --accent-dim: #615556;
+  --warn-dim: #554c3f;
+  --over-dim: #4c4958;
+  --bad-dim: #52494b;
+  --muscle: #767577;
+  --muted-pct: 64%;
+  --inset-mix: color-mix(in srgb, #2a2b31 70%, #000);
+}
+
+:root[data-palette='haizakura'][data-theme='light'] {
+  --bg: #eee8e2;
+  --surface: #fbf8f5;
+  --text: #2a2224;
+  --accent: #8f5a4e;
+  --on: #ffffff;
+  --warn: #8c5f18;
+  --ok: #3f7569;
+  --over: #6b5a8e;
+  --danger-text: #b42318;
+  --inset: #eee8e2;
+  --line: #c7c0bc;
+  --line2: #afa9a5;
+  --muted2: #908987;
+  --muted: #655d5d;
+  --text2: #474041;
+  --accent-hi: #714941;
+  --accent-dim: #cdb6ae;
+  --warn-dim: #d6c6b0;
+  --over-dim: #cdc5cd;
+  --bad-dim: #d6c5bd;
+  --muscle: #b2adac;
+  --muted-pct: 70%;
+  --inset-mix: #eee8e2;
+}
+
+/* Prefer live color-mix() where supported (M12 B2); older browsers keep static hex fallbacks above. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root,
+  :root[data-palette][data-theme] {
+    --inset: var(--inset-mix);
+    --line: color-mix(in srgb, var(--text) 20%, var(--bg));
+    --line2: color-mix(in srgb, var(--text) 32%, var(--bg));
+    --muted2: color-mix(in srgb, var(--text) 48%, var(--bg));
+    --muted: color-mix(in srgb, var(--text) var(--muted-pct), var(--bg));
+    --text2: color-mix(in srgb, var(--text) 85%, var(--bg));
+    --accent-hi: color-mix(in srgb, var(--accent) 70%, var(--text));
+    --accent-dim: color-mix(in srgb, var(--accent) 35%, var(--bg));
+    --warn-dim: color-mix(in srgb, var(--warn) 25%, var(--bg));
+    --over-dim: color-mix(in srgb, var(--over) 25%, var(--bg));
+    --bad-dim: color-mix(in srgb, var(--accent) 25%, var(--bg));
+    --muscle: color-mix(in srgb, var(--text) 35%, var(--surface));
+  }
+}
+
+/* Map Tailwind palette variables onto the active theme so every existing screen follows all 12 palettes. */
+:root,
+:root[data-palette][data-theme] {
+  --color-slate-950: var(--on);
+  --color-slate-900: var(--bg);
+  --color-slate-800: var(--surface);
+  --color-slate-700: var(--line);
+  --color-slate-600: var(--line2);
+  --color-slate-500: var(--muted);
+  --color-slate-400: var(--muted);
+  --color-slate-300: var(--text2);
+  --color-slate-200: var(--text2);
+  --color-slate-100: var(--text);
+  --color-sky-500: var(--accent);
+  --color-sky-400: var(--accent);
+  --color-sky-200: var(--accent);
+  --color-emerald-950: var(--accent-dim);
+  --color-emerald-600: var(--ok);
+  --color-emerald-300: var(--ok);
+  --color-amber-500: var(--warn);
+  --color-amber-400: var(--warn);
+  --color-amber-300: var(--warn);
+  --color-amber-200: var(--warn);
+  --color-rose-600: #b42318;
+  --color-rose-500: #991b1b;
+  --color-rose-300: var(--danger-text);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
 }

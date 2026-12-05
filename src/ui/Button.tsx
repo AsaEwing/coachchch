@@ -5,10 +5,11 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-sky-500 text-slate-950 hover:bg-sky-400 font-semibold',
-  secondary: 'bg-slate-700 text-slate-100 hover:bg-slate-600',
+  primary: 'bg-[var(--accent)] text-[var(--on)] hover:opacity-90 font-semibold',
+  secondary:
+    'border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--inset)]',
   danger: 'bg-rose-600 text-white hover:bg-rose-500 font-semibold',
-  ghost: 'text-slate-200 hover:bg-slate-800',
+  ghost: 'text-[var(--text2)] hover:bg-[var(--surface)]',
 };
 
 /** Touch-friendly button: at least 44×44 px (§12). */

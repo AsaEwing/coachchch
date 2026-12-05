@@ -245,7 +245,7 @@ function ProjectExportDialog({
         </label>
         {encrypted && (
           <>
-            <p className="rounded-lg bg-amber-500/15 p-2 text-sm text-amber-200">
+            <p className="rounded-lg border border-[var(--warn)] bg-[var(--inset)] p-2 text-sm text-[var(--text)]">
               {t('export.passwordWarning')}
             </p>
             <Field label={t('export.password')}>

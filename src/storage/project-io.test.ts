@@ -68,6 +68,7 @@ async function seed() {
       manual1RM: [
         { exerciseId: 'bb_back_squat', load: { value: 100, unit: 'kg' }, date: '2026-11-01' },
       ],
+      weeklyMuscleTargets: { chest: 14, calves: 8 },
     }),
   );
   const b = await repo.save('trainees', makeTrainee({ nickname: '測試小華' }));
@@ -94,7 +95,7 @@ describe('exportProject', () => {
     await repo.saveSettings({ ...(await repo.getSettings()), ownerName: '測試教練', mode: 'solo' });
     const p = await exportProject(repo, OPTS, NOW);
     expect(p).toMatchObject({
-      $schema: 'https://coachchch.hui.art/schema/coachchch.v2.schema.json',
+      $schema: 'https://coachchch.hui.art/schema/coachchch.v3.schema.json',
       scope: 'project',
       exportedAt: '2026-12-04T13:30:00.000Z',
       exportedBy: { mode: 'solo', name: '測試教練' },
@@ -127,6 +128,7 @@ describe('exportTrainee', () => {
     const f = await exportTrainee(repo, a.id, OPTS, NOW);
     expect(f.scope).toBe('trainee');
     expect(f.trainees.map((t) => t.id)).toEqual([a.id]);
+    expect(f.trainees[0]?.weeklyMuscleTargets).toEqual({ chest: 14, calves: 8 });
     expect(f.programs.map((p) => p.id)).toEqual([progA.id]);
     expect(f.sessions).toHaveLength(1);
     expect(f.customExercises.map((e) => e.id).sort()).toEqual([ex1.id, ex2.id].sort());
@@ -198,7 +200,7 @@ describe('readProjectFile', () => {
       issues: [],
     });
     expect(await readProjectFile('{"format":"other"}')).toMatchObject({ error: 'unknown_format' });
-    expect(await readProjectFile('{"format":"coachchch","schemaVersion":3}')).toMatchObject({
+    expect(await readProjectFile('{"format":"coachchch","schemaVersion":4}')).toMatchObject({
       error: 'newer_version',
     });
     const bad = await readProjectFile(

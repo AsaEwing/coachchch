@@ -26,6 +26,9 @@ const PrintSchedule = lazy(() =>
 const ExerciseTrend = lazy(() =>
   import('./features/progress/ExerciseTrend').then((m) => ({ default: m.ExerciseTrend })),
 );
+const AnalysisPage = lazy(() =>
+  import('./features/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })),
+);
 const ProgressPage = lazy(() =>
   import('./features/progress/ProgressPage').then((m) => ({ default: m.ProgressPage })),
 );
@@ -130,6 +133,7 @@ function ContentRoutes({ home }: { home: ReactNode }) {
           <TraineeForm />
         </Route>
         <Route path="/trainees/:id/edit">{(p) => <TraineeForm traineeId={p.id} />}</Route>
+        <Route path="/trainees/:id/analysis">{(p) => <AnalysisPage traineeId={p.id} />}</Route>
         <Route path="/trainees/:id/progress/:exerciseId">
           {(p) => <ExerciseTrend traineeId={p.id} exerciseId={decodeURIComponent(p.exerciseId)} />}
         </Route>

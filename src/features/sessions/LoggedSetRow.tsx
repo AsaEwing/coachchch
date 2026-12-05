@@ -9,7 +9,7 @@ import type { WeightUnit } from '../../domain/units';
 import { useI18n } from '../../i18n';
 
 const cellInputClass =
-  'h-10 w-full min-w-0 rounded-lg border border-slate-700 bg-slate-900 px-1.5 text-center text-sm text-slate-100 tabular-nums placeholder:text-slate-400 focus:border-sky-400 focus:outline-none';
+  'h-10 w-full min-w-0 rounded-lg border border-[var(--line)] bg-[var(--inset)] px-1.5 text-center text-sm text-[var(--text)] tabular-nums placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none';
 
 function CompactNumberInput({
   value,
@@ -250,10 +250,10 @@ export function LoggedSetRow({
           aria-pressed={set.completed}
           aria-label={set.completed ? t('session.undo') : t('session.done')}
           onClick={onToggle}
-          className={`inline-flex h-10 w-11 shrink-0 items-center justify-center rounded-lg text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 ${
+          className={`inline-flex h-10 w-11 shrink-0 items-center justify-center rounded-lg text-lg font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
             set.completed
-              ? 'bg-emerald-600 text-slate-950'
-              : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+              ? 'bg-[var(--accent)] text-[var(--on)]'
+              : 'border border-[var(--line2)] bg-[var(--inset)] text-[var(--muted)] hover:bg-[var(--bg)]'
           }`}
         >
           ✓
@@ -263,8 +263,8 @@ export function LoggedSetRow({
       {showTweakBar && (
         <div className="flex items-center gap-1.5 py-0.5">
           {hasLoad && (
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-sky-500/80 bg-slate-900/80 px-1.5 py-1">
-              <span className="shrink-0 text-xs font-medium text-sky-200">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-[var(--accent)] bg-[var(--inset)] px-1.5 py-1">
+              <span className="shrink-0 text-xs font-medium text-[var(--text)]">
                 {t('session.tweakWeight')}
               </span>
               <button
@@ -276,7 +276,7 @@ export function LoggedSetRow({
                     load: { value: stepLoad(a.load?.value ?? 0, unit, profile, -1), unit },
                   })
                 }
-                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-[var(--surface)] px-1 text-[13px] font-medium text-[var(--text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 −{stepSize}
               </button>
@@ -289,15 +289,15 @@ export function LoggedSetRow({
                     load: { value: stepLoad(a.load?.value ?? 0, unit, profile, 1), unit },
                   })
                 }
-                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-[var(--surface)] px-1 text-[13px] font-medium text-[var(--text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 +{stepSize}
               </button>
             </div>
           )}
           {hasReps && (
-            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-slate-600 bg-slate-900/80 px-1.5 py-1">
-              <span className="shrink-0 text-xs font-medium text-slate-300">
+            <div className="flex min-w-0 flex-1 items-center gap-1 rounded-lg border border-[var(--line2)] bg-[var(--inset)] px-1.5 py-1">
+              <span className="shrink-0 text-xs font-medium text-[var(--text2)]">
                 {t('session.tweakReps')}
               </span>
               <button
@@ -305,7 +305,7 @@ export function LoggedSetRow({
                 data-touch-exception="tweak-btn"
                 aria-label={t('session.decrease', { what: t('set.reps') })}
                 onClick={() => actual({ reps: Math.max(0, (a.reps ?? 0) - 1) })}
-                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-[var(--surface)] px-1 text-[13px] font-medium text-[var(--text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 −1
               </button>
@@ -314,7 +314,7 @@ export function LoggedSetRow({
                 data-touch-exception="tweak-btn"
                 aria-label={t('session.increase', { what: t('set.reps') })}
                 onClick={() => actual({ reps: (a.reps ?? 0) + 1 })}
-                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md bg-slate-800 px-1 text-[13px] font-medium text-slate-100 hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                className="inline-flex h-9 min-w-[50px] flex-1 items-center justify-center rounded-md border border-[var(--line)] bg-[var(--surface)] px-1 text-[13px] font-medium text-[var(--text)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
               >
                 +1
               </button>

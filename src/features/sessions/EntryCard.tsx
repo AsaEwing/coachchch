@@ -113,16 +113,18 @@ export function EntryCard({
 
   return (
     <li
-      className={`flex flex-col gap-2 rounded-xl bg-slate-800/60 p-3 ${entry.supersetGroup ? 'border-l-4 border-sky-500' : ''}`}
+      className={`flex flex-col gap-2 rounded-xl bg-[var(--surface)] p-3 ${entry.supersetGroup ? 'border-l-4 border-[var(--accent)]' : ''}`}
     >
       <div className="flex items-center gap-2">
         {label && (
-          <span className="shrink-0 rounded bg-sky-500/20 px-2 py-0.5 text-xs font-semibold text-sky-200">
+          <span className="shrink-0 rounded bg-[var(--accent)] px-2 py-0.5 text-xs font-semibold text-[var(--on)]">
             {label}
           </span>
         )}
-        <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-slate-100">{name}</h3>
-        <span className="shrink-0 text-xs font-medium text-slate-300 tabular-nums">
+        <h3 className="min-w-0 flex-1 truncate text-base font-semibold text-[var(--text)]">
+          {name}
+        </h3>
+        <span className="shrink-0 text-xs font-medium text-[var(--muted)] tabular-nums">
           {t('session.completedCount', { done: completedWorking, total: workingSets.length })}
         </span>
         <Menu label={`${t('common.more')}：${name}`} items={menu} />
