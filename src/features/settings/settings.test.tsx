@@ -7,9 +7,11 @@ import App from '../../App';
 import type { FeedbackConfig } from '../../domain/feedback';
 import { uuidv7 } from '../../domain/ids';
 import { IOS_INSTALL_DISMISSED_KEY } from '../../pwa/platform';
+import { resetSwUpdateStore, setSwUpdateHandlers } from '../../pwa/sw-update';
 import { renderWithApp, withSettings } from '../../test-utils';
 import { DangerZoneSection } from './DangerZoneSection';
 import { SettingsPage } from './SettingsPage';
+import { UpdateCheckRow } from './UpdateCheckRow';
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1';
@@ -295,6 +297,134 @@ describe('DangerZoneSection', () => {
       ).toBeInTheDocument();
 
       // Going online re-enables the button
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+      fireEvent(window, new Event('online'));
+      await waitFor(() => expect(btn).toBeEnabled());
+    } finally {
+      if (origDesc) Object.defineProperty(navigator, 'onLine', origDesc);
+      else Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+    }
+  });
+});
+
+describe('UpdateCheckRow', () => {
+  it('shows commit short SHA when present, omits when absent, and handles up-to-date / updating / timeout / error', async () => {
+    const origFetch = globalThis.fetch;
+    try {
+      // 1. Up-to-date with commit displayed
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          version: '0.1.0',
+          builtAt: '2026-12-06T00:00:00Z',
+          commit: '370d835',
+        }),
+      } as Response);
+      setSwUpdateHandlers({
+        inspect: vi.fn().mockResolvedValue({
+          hasRegistration: true,
+          hasWaiting: false,
+          hasInstalling: false,
+        }),
+      });
+      const first = renderWithApp(
+        <UpdateCheckRow
+          sourceCodeUrl="https://github.com/AsaEwing/coachchch"
+          appVersion="0.1.0"
+          appCommit="370d835"
+        />,
+      );
+      await withSettings(first.repo);
+      expect(await screen.findByText('coachchch v0.1.0 (370d835)')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: '檢查更新' }));
+      expect(await screen.findByText('目前已是最新版本 v0.1.0')).toBeInTheDocument();
+
+      // 2. Error when fetch fails
+      globalThis.fetch = vi.fn().mockRejectedValue(new Error('network'));
+      fireEvent.click(screen.getByRole('button', { name: '檢查更新' }));
+      expect(await screen.findByText('檢查失敗，請稍後再試')).toBeInTheDocument();
+
+      // 3. Newer version + timeout -> restart required message
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ version: '0.1.1' }),
+      } as Response);
+      setSwUpdateHandlers({
+        inspect: vi.fn().mockResolvedValue({
+          hasRegistration: true,
+          hasWaiting: false,
+          hasInstalling: true,
+        }),
+        waitForWaiting: vi.fn().mockResolvedValue('timeout'),
+      });
+      fireEvent.click(screen.getByRole('button', { name: '檢查更新' }));
+      expect(await screen.findByText('已下載新版本，請關閉並重新開啟 App')).toBeInTheDocument();
+
+      // 4. Waiting SW + newer version -> shows updating message and calls apply
+      const apply = vi.fn().mockResolvedValue(undefined);
+      setSwUpdateHandlers({
+        apply,
+        inspect: vi.fn().mockResolvedValue({
+          hasRegistration: true,
+          hasWaiting: true,
+          hasInstalling: false,
+        }),
+      });
+      fireEvent.click(screen.getByRole('button', { name: '檢查更新' }));
+      expect(await screen.findByText('發現新版本 v0.1.1，正在更新…')).toBeInTheDocument();
+      expect(apply).toHaveBeenCalledTimes(1);
+      first.unmount();
+
+      // 5. Empty commit omits parentheses; same-version waiting SW shows generic updating message
+      resetSwUpdateStore();
+      const applyHotfix = vi.fn().mockResolvedValue(undefined);
+      globalThis.fetch = vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ version: '0.1.0' }),
+      } as Response);
+      setSwUpdateHandlers({
+        apply: applyHotfix,
+        inspect: vi.fn().mockResolvedValue({
+          hasRegistration: true,
+          hasWaiting: true,
+          hasInstalling: false,
+        }),
+      });
+      const second = renderWithApp(
+        <UpdateCheckRow
+          sourceCodeUrl="https://github.com/AsaEwing/coachchch"
+          appVersion="0.1.0"
+          appCommit=""
+        />,
+      );
+      await withSettings(second.repo);
+      expect(await screen.findByText('coachchch v0.1.0')).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '檢查更新' }));
+      expect(await screen.findByText('發現新版本，正在更新…')).toBeInTheDocument();
+      expect(applyHotfix).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.fetch = origFetch;
+      resetSwUpdateStore();
+    }
+  });
+
+  it('disables Check for updates button and shows offline hint when offline', async () => {
+    const origDesc = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      const { repo } = renderWithApp(
+        <UpdateCheckRow
+          sourceCodeUrl="https://github.com/AsaEwing/coachchch"
+          appVersion="0.1.0"
+          appCommit="370d835"
+        />,
+      );
+      await withSettings(repo);
+      const btn = await screen.findByRole('button', { name: '檢查更新' });
+      expect(btn).toBeDisabled();
+      expect(screen.getByText('請連上網路後再檢查')).toBeInTheDocument();
+
       Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
       fireEvent(window, new Event('online'));
       await waitFor(() => expect(btn).toBeEnabled());
