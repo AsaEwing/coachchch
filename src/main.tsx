@@ -36,6 +36,3 @@ createRoot(root).render(
 );
 
 registerServiceWorker();
-
-// Startup housekeeping (§6.5); failures must never block the UI.
-void repo.purgeExpiredTombstones().catch(() => undefined);

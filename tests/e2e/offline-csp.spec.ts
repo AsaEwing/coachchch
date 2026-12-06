@@ -6,13 +6,22 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const HEADERS_FILE = readFileSync('public/_headers', 'utf8');
-const SECURITY_HEADERS: Record<string, string> = {};
+const HEADERS_BY_PATH: Record<string, Record<string, string>> = {};
+let currentBucket: Record<string, string> | null = null;
 for (const raw of HEADERS_FILE.split('\n')) {
   const line = raw.trim();
+  if (!line || line.startsWith('#')) continue;
+  if (!raw.startsWith(' ') && !raw.startsWith('\t')) {
+    currentBucket = HEADERS_BY_PATH[line] ?? {};
+    HEADERS_BY_PATH[line] = currentBucket;
+    continue;
+  }
   const idx = line.indexOf(':');
-  if (!line || line === '/*' || idx === -1) continue;
-  SECURITY_HEADERS[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
+  if (idx === -1 || !currentBucket) continue;
+  currentBucket[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
 }
+const SECURITY_HEADERS = HEADERS_BY_PATH['/*'] ?? {};
+const VERSION_HEADERS = HEADERS_BY_PATH['/version.json'] ?? {};
 if (!SECURITY_HEADERS['content-security-policy']) {
   throw new Error('Content-Security-Policy not found in public/_headers');
 }
@@ -25,11 +34,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('works with zero CSP violations under public/_headers policy', async ({ page, context }) => {
-  // Verify required release security headers (HSTS without preload, COOP, CORP)
+  // Verify required release security headers (HSTS without preload, COOP, CORP) and /version.json no-store
   expect(SECURITY_HEADERS['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
   expect(SECURITY_HEADERS['strict-transport-security']).not.toContain('preload');
   expect(SECURITY_HEADERS['cross-origin-opener-policy']).toBe('same-origin');
   expect(SECURITY_HEADERS['cross-origin-resource-policy']).toBe('same-origin');
+  expect(VERSION_HEADERS['cache-control']).toBe('no-store');
 
   const cspViolations: string[] = [];
   const consoleErrors: string[] = [];

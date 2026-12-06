@@ -23,6 +23,7 @@ import {
   applySwUpdate,
   checkForSwUpdate,
   getSwUpdateSnapshot,
+  runManualUpdateCheck,
   subscribeSwUpdate,
 } from './sw-update';
 import {
@@ -133,6 +134,7 @@ export function PwaProvider({
       swUpdating: swUpdate.updating,
       applySwUpdate,
       checkForSwUpdate,
+      checkAndApplyUpdate: runManualUpdateCheck,
     }),
     [
       persistStatus,
