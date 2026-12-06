@@ -11,32 +11,38 @@ import {
   attachDbLifecycle,
   checkAndStampSchemaVersion,
   SCHEMA_VERSION_KEY,
+  subscribeWipeBroadcast,
   type DbGuardStatus,
 } from '../../storage';
 import { Button } from '../../ui/Button';
 import { useRepo } from './repo';
 
 const defaultReload = () => window.location.reload();
+const defaultReplaceHome = () => window.location.replace('/');
 
 /**
  * Guards the app against incompatible database versions, cross-tab Dexie upgrades,
- * and blocked IndexedDB opens (§upgrade-protection).
+ * blocked IndexedDB opens, and cross-tab full data wipes (§upgrade-protection).
  */
 export function DbGuard({
   children,
   reload = defaultReload,
+  replaceHome = defaultReplaceHome,
 }: {
   children: ReactNode;
   reload?: () => void;
+  replaceHome?: () => void;
 }) {
   const { t } = useI18n();
   const repo = useRepo();
   const pwa = usePwa();
   const locationRef = useRef(typeof window !== 'undefined' ? window.location.pathname : '/');
   const reloadRef = useRef(reload);
+  const replaceHomeRef = useRef(replaceHome);
   useEffect(() => {
     reloadRef.current = reload;
-  }, [reload]);
+    replaceHomeRef.current = replaceHome;
+  }, [reload, replaceHome]);
   const [status, setStatus] = useState<DbGuardStatus | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -81,11 +87,21 @@ export function DbGuard({
       },
     });
 
+    const detachWipe = subscribeWipeBroadcast({
+      onWipeStart: () => {
+        repo.db.close({ disableAutoOpen: true });
+      },
+      onWipeComplete: () => {
+        if (active) replaceHomeRef.current();
+      },
+    });
+
     runCheck();
 
     return () => {
       active = false;
       detach();
+      detachWipe();
     };
   }, [repo.db]);
 

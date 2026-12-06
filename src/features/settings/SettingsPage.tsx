@@ -22,6 +22,7 @@ import { useRepo, useStoredSettings } from '../app/repo';
 import { useFeedbackConfig } from '../feedback/context';
 import { FeedbackLink } from '../feedback/FeedbackLink';
 import { BackupSection } from './BackupSection';
+import { DangerZoneSection } from './DangerZoneSection';
 import { EquipmentProfilesSection } from './EquipmentProfilesSection';
 
 const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
@@ -414,6 +415,8 @@ export function SettingsPage() {
           </a>
         </div>
       </section>
+
+      <DangerZoneSection />
     </div>
   );
 }

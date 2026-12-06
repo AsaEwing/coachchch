@@ -31,7 +31,7 @@ describe('theme-palettes', () => {
     expect(mixHex('#ffffff', 50, '#000000')).toBe('#808080');
   });
 
-  it('meets WCAG AA (>= 4.5:1) across all 12 palette x mode combinations (108 contrast pairs)', () => {
+  it('meets WCAG AA (>= 4.5:1) across all 12 palette x mode combinations (144 contrast pairs)', () => {
     for (const id of PALETTE_IDS) {
       for (const mode of MODES) {
         const t = resolvePaletteTokens(id, mode);
@@ -45,6 +45,9 @@ describe('theme-palettes', () => {
           ['warn/surface', t.warn, t.surface],
           ['ok/surface', t.ok, t.surface],
           ['over/surface', t.over, t.surface],
+          ['dangerText/bg', t.dangerText, t.bg],
+          ['dangerText/surface', t.dangerText, t.surface],
+          ['dangerOn/danger', t.dangerOn, t.danger],
         ];
         for (const [label, fg, bg] of pairs) {
           const ratio = contrastRatio(fg, bg);
