@@ -728,5 +728,13 @@
   "settings.danger.clearing": "Clearing data…",
   "settings.danger.backupCancelled": "Backup was not completed, so clearing was cancelled. All your data is untouched.",
   "settings.danger.backupFailed": "Backup export failed; clearing was aborted. Check device storage and try again.",
-  "settings.danger.clearFailed": "Could not finish clearing data. Reload the page and try again."
+  "settings.danger.clearFailed": "Could not finish clearing data. Reload the page and try again.",
+  "settings.update.check": "Check for updates",
+  "settings.update.checking": "Checking…",
+  "settings.update.offline": "Connect to the internet to check for updates",
+  "settings.update.upToDate": "You're up to date (v{version})",
+  "settings.update.updatingVersion": "New version v{version} found, updating…",
+  "settings.update.updatingGeneric": "New version found, updating…",
+  "settings.update.restartRequired": "New version downloaded. Please close and reopen the app.",
+  "settings.update.failed": "Update check failed. Please try again later."
 }

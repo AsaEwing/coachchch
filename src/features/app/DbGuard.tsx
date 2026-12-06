@@ -48,11 +48,17 @@ export function DbGuard({
 
   useEffect(() => {
     let active = true;
+    let purged = false;
     const runCheck = () => {
       void checkAndStampSchemaVersion(repo.db, CURRENT_SCHEMA_VERSION).then(
         (result) => {
           if (active) {
             setStatus((prev) => (prev?.kind === 'versionchange' ? prev : result));
+            if (result.kind === 'ok' && !purged) {
+              purged = true;
+              // Startup housekeeping (§6.5); runs only after schema guard approves this DB.
+              void repo.purgeExpiredTombstones().catch(() => undefined);
+            }
           }
         },
         () => {
@@ -103,7 +109,7 @@ export function DbGuard({
       detach();
       detachWipe();
     };
-  }, [repo.db]);
+  }, [repo]);
 
   async function handleUpdateAndReload() {
     setBusy(true);

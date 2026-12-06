@@ -2,14 +2,20 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { registerSW } from 'virtual:pwa-register';
 import { isSessionPath } from './reload-guard';
-import { markSwUpdateAvailable, setSwUpdateHandlers } from './sw-update';
+import {
+  markSwUpdateAvailable,
+  setSwUpdateHandlers,
+  type SwUpdateCheckResult,
+  type SwWaitOutcome,
+} from './sw-update';
 
 const UPDATE_CHECK_INTERVAL_MS = 60_000;
 
 /**
  * Registers the Workbox Service Worker in prompt mode:
  * - Never auto-reloads while a training session (/sessions/:id) is active.
- * - Exposes apply/check handlers to the sw-update store for UI banners and recovery screens.
+ * - Exposes apply/check/inspect/waitForWaiting handlers to the sw-update store for UI banners,
+ *   manual Settings update checks, and recovery screens.
  * - Re-checks for updates when the app returns to the foreground (debounced).
  */
 export function registerServiceWorker(): void {
@@ -18,6 +24,7 @@ export function registerServiceWorker(): void {
   let registration: ServiceWorkerRegistration | undefined;
   let lastCheckAt = Date.now();
   let reloading = false;
+  let applying = false;
 
   const safeReload = () => {
     if (reloading) return;
@@ -28,6 +35,10 @@ export function registerServiceWorker(): void {
     reloading = true;
     window.location.reload();
   };
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (applying) safeReload();
+  });
 
   const updateSW = registerSW({
     immediate: true,
@@ -43,28 +54,88 @@ export function registerServiceWorker(): void {
     },
   });
 
-  const check = async () => {
+  const ensureRegistration = async (): Promise<ServiceWorkerRegistration | undefined> => {
     if (!registration) {
       registration = await navigator.serviceWorker.getRegistration();
     }
-    if (!registration) return;
+    return registration;
+  };
+
+  const inspect = async (): Promise<SwUpdateCheckResult> => {
+    const reg = await ensureRegistration();
+    if (!reg) {
+      return { hasRegistration: false, hasWaiting: false, hasInstalling: false };
+    }
     lastCheckAt = Date.now();
-    await registration.update();
-    if (registration.waiting) markSwUpdateAvailable();
+    await reg.update();
+    if (reg.waiting) markSwUpdateAvailable();
+    return {
+      hasRegistration: true,
+      hasWaiting: Boolean(reg.waiting),
+      hasInstalling: Boolean(reg.installing),
+    };
+  };
+
+  const check = async () => {
+    await inspect();
+  };
+
+  const waitForWaiting = async (timeoutMs: number): Promise<SwWaitOutcome> => {
+    const reg = await ensureRegistration();
+    if (!reg) return 'no-registration';
+    if (reg.waiting) {
+      markSwUpdateAvailable();
+      return 'ready';
+    }
+
+    return new Promise<SwWaitOutcome>((resolve) => {
+      let settled = false;
+      const cleanups: (() => void)[] = [];
+
+      const finish = (outcome: SwWaitOutcome) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        for (const fn of cleanups) fn();
+        if (outcome === 'ready') markSwUpdateAvailable();
+        resolve(outcome);
+      };
+
+      const watchWorker = (worker: ServiceWorker | null) => {
+        if (!worker) return;
+        const onStateChange = () => {
+          if (worker.state === 'installed' || worker.state === 'activated' || reg.waiting) {
+            finish('ready');
+          }
+        };
+        worker.addEventListener('statechange', onStateChange);
+        cleanups.push(() => worker.removeEventListener('statechange', onStateChange));
+        onStateChange();
+      };
+
+      const onUpdateFound = () => {
+        watchWorker(reg.installing);
+      };
+      reg.addEventListener('updatefound', onUpdateFound);
+      cleanups.push(() => reg.removeEventListener('updatefound', onUpdateFound));
+
+      const timer = window.setTimeout(() => finish('timeout'), timeoutMs);
+      watchWorker(reg.installing);
+    });
   };
 
   const apply = async () => {
+    applying = true;
     await updateSW(true);
+    const reg = await ensureRegistration().catch(() => undefined);
+    reg?.waiting?.postMessage({ type: 'SKIP_WAITING' });
     // Fallback in case the waiting SW already activated or controllerchange didn't fire.
     window.setTimeout(() => {
-      if (!reloading) {
-        reloading = true;
-        window.location.reload();
-      }
+      safeReload();
     }, 2500);
   };
 
-  setSwUpdateHandlers({ apply, check });
+  setSwUpdateHandlers({ apply, check, inspect, waitForWaiting });
 
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {

@@ -24,6 +24,7 @@ import { FeedbackLink } from '../feedback/FeedbackLink';
 import { BackupSection } from './BackupSection';
 import { DangerZoneSection } from './DangerZoneSection';
 import { EquipmentProfilesSection } from './EquipmentProfilesSection';
+import { UpdateCheckRow } from './UpdateCheckRow';
 
 const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
@@ -401,19 +402,7 @@ export function SettingsPage() {
             {t('settings.device.openIosGuide')}
           </Button>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700 pt-3 text-xs text-slate-400">
-          <span>
-            {t('app.name')} v{__APP_VERSION__} · AGPL-3.0-or-later
-          </span>
-          <a
-            href={SOURCE_CODE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-slate-100"
-          >
-            {t('footer.sourceCode')}
-          </a>
-        </div>
+        <UpdateCheckRow sourceCodeUrl={SOURCE_CODE_URL} />
       </section>
 
       <DangerZoneSection />

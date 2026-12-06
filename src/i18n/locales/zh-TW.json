@@ -728,5 +728,13 @@
   "settings.danger.clearing": "正在清除資料…",
   "settings.danger.backupCancelled": "備份尚未完成，已取消清除。你的所有資料皆保持不變。",
   "settings.danger.backupFailed": "備份匯出失敗，已中止清除。請確認裝置儲存空間後再試。",
-  "settings.danger.clearFailed": "清除資料時發生錯誤，請重新整理後再試。"
+  "settings.danger.clearFailed": "清除資料時發生錯誤，請重新整理後再試。",
+  "settings.update.check": "檢查更新",
+  "settings.update.checking": "檢查中…",
+  "settings.update.offline": "請連上網路後再檢查",
+  "settings.update.upToDate": "目前已是最新版本 v{version}",
+  "settings.update.updatingVersion": "發現新版本 v{version}，正在更新…",
+  "settings.update.updatingGeneric": "發現新版本，正在更新…",
+  "settings.update.restartRequired": "已下載新版本，請關閉並重新開啟 App",
+  "settings.update.failed": "檢查失敗，請稍後再試"
 }
