@@ -20,6 +20,9 @@ export interface StatusColors {
   warn: string;
   ok: string;
   over: string;
+  danger: string;
+  dangerOn: string;
+  dangerText: string;
 }
 
 export interface PaletteModeBase {
@@ -41,8 +44,22 @@ export interface PaletteDefinition {
 }
 
 export const DEFAULT_STATUS_COLORS: Readonly<Record<ThemeMode, StatusColors>> = {
-  dark: { warn: '#d4b06a', ok: '#7fb3a6', over: '#b1a2cc' },
-  light: { warn: '#8c5f18', ok: '#3f7569', over: '#6b5a8e' },
+  dark: {
+    warn: '#d4b06a',
+    ok: '#7fb3a6',
+    over: '#b1a2cc',
+    danger: '#b42318',
+    dangerOn: '#ffffff',
+    dangerText: '#f7b2b2',
+  },
+  light: {
+    warn: '#8c5f18',
+    ok: '#3f7569',
+    over: '#6b5a8e',
+    danger: '#b42318',
+    dangerOn: '#ffffff',
+    dangerText: '#b42318',
+  },
 };
 
 export const DEFAULT_MUTED_PCT: Readonly<Record<ThemeMode, number>> = {
@@ -228,6 +245,9 @@ export interface ResolvedPaletteTokens {
   warn: string;
   ok: string;
   over: string;
+  danger: string;
+  dangerOn: string;
+  dangerText: string;
   warnDim: string;
   overDim: string;
   badDim: string;
@@ -242,6 +262,9 @@ export function resolvePaletteTokens(palette: PaletteId, mode: ThemeMode): Resol
   const warn = base.statusOverrides?.warn ?? statusBase.warn;
   const ok = base.statusOverrides?.ok ?? statusBase.ok;
   const over = base.statusOverrides?.over ?? statusBase.over;
+  const danger = base.statusOverrides?.danger ?? statusBase.danger;
+  const dangerOn = base.statusOverrides?.dangerOn ?? statusBase.dangerOn;
+  const dangerText = base.statusOverrides?.dangerText ?? statusBase.dangerText;
   const mutedPct = base.mutedPct ?? DEFAULT_MUTED_PCT[mode];
 
   return {
@@ -261,6 +284,9 @@ export function resolvePaletteTokens(palette: PaletteId, mode: ThemeMode): Resol
     warn,
     ok,
     over,
+    danger,
+    dangerOn,
+    dangerText,
     warnDim: mixHex(warn, 25, base.bg),
     overDim: mixHex(over, 25, base.bg),
     badDim: mixHex(base.accent, 25, base.bg),

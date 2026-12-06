@@ -8,7 +8,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-[var(--accent)] text-[var(--on)] hover:opacity-90 font-semibold',
   secondary:
     'border border-[var(--line)] bg-[var(--surface)] text-[var(--text)] hover:bg-[var(--inset)]',
-  danger: 'bg-rose-600 text-white hover:bg-rose-500 font-semibold',
+  danger: 'bg-[var(--danger)] text-[var(--danger-on)] hover:opacity-90 font-semibold',
   ghost: 'text-[var(--text2)] hover:bg-[var(--surface)]',
 };
 

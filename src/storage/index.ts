@@ -8,3 +8,4 @@ export * from './file-save';
 export * from './lifecycle';
 export * from './project-io';
 export * from './repository';
+export * from './wipe';

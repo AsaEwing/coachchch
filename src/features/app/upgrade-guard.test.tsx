@@ -154,6 +154,47 @@ describe('DbGuard & SwUpdateBanner', () => {
     expect(screen.queryByRole('button', { name: '立即更新' })).not.toBeInTheDocument();
   });
 
+  it('closes IndexedDB on cross-tab wipe-start and redirects to / on wipe-complete', async () => {
+    const listeners: ((ev: MessageEvent) => void)[] = [];
+    const origBC = globalThis.BroadcastChannel;
+    globalThis.BroadcastChannel = class {
+      addEventListener(_t: string, fn: (ev: MessageEvent) => void) {
+        listeners.push(fn);
+      }
+      removeEventListener() {}
+      postMessage() {}
+      close() {}
+    } as unknown as typeof BroadcastChannel;
+
+    try {
+      const replaceHome = vi.fn();
+      const { repo } = renderWithApp(
+        <DbGuard replaceHome={replaceHome}>
+          <p>sibling-tab</p>
+        </DbGuard>,
+      );
+      expect(await screen.findByText('sibling-tab')).toBeInTheDocument();
+      const closeSpy = vi.spyOn(repo.db, 'close');
+
+      act(() => {
+        for (const fn of listeners) {
+          fn({ data: { type: 'wipe-start', source: 'other-tab' } } as MessageEvent);
+        }
+      });
+      expect(closeSpy).toHaveBeenCalledWith({ disableAutoOpen: true });
+      expect(replaceHome).not.toHaveBeenCalled();
+
+      act(() => {
+        for (const fn of listeners) {
+          fn({ data: { type: 'wipe-complete', source: 'other-tab' } } as MessageEvent);
+        }
+      });
+      expect(replaceHome).toHaveBeenCalledTimes(1);
+    } finally {
+      globalThis.BroadcastChannel = origBC;
+    }
+  });
+
   it('renders the Source Code link only once on the Settings page (inside card, not footer)', async () => {
     const { repo } = renderWithApp(<App />, { path: '/settings' });
     await withSettings(repo);

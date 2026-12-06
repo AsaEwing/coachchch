@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 // Component tests for settings, iOS install guide, feedback links and backup banner. Fictional data only.
-import { fireEvent, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import App from '../../App';
 import type { FeedbackConfig } from '../../domain/feedback';
 import { uuidv7 } from '../../domain/ids';
 import { IOS_INSTALL_DISMISSED_KEY } from '../../pwa/platform';
 import { renderWithApp, withSettings } from '../../test-utils';
+import { DangerZoneSection } from './DangerZoneSection';
 import { SettingsPage } from './SettingsPage';
 
 const IPHONE_SAFARI =
@@ -209,5 +210,97 @@ describe('SettingsPage', () => {
     await waitFor(() => {
       expect(screen.queryByText(/資料只存在這台裝置上/)).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('DangerZoneSection', () => {
+  it('enforces confirmation keyword, aborts on cancelled/failed backup, supports re-download, and wipes on step 2', async () => {
+    const exportBackup = vi
+      .fn()
+      .mockResolvedValueOnce('cancelled')
+      .mockRejectedValueOnce(new Error('disk full'))
+      .mockResolvedValueOnce('downloaded')
+      .mockResolvedValueOnce('downloaded');
+    const performWipe = vi.fn().mockResolvedValue(undefined);
+    const replaceHome = vi.fn();
+
+    const { repo } = renderWithApp(
+      <DangerZoneSection
+        exportBackup={exportBackup}
+        performWipe={performWipe}
+        replaceHome={replaceHome}
+      />,
+    );
+    await withSettings(repo);
+
+    fireEvent.click(await screen.findByRole('button', { name: '清除所有資料' }));
+    const dialog = await screen.findByRole('alertdialog');
+    const step1Btn = within(dialog).getByRole('button', { name: '下載備份並繼續' });
+    expect(step1Btn).toBeDisabled();
+
+    // Wrong word keeps confirm disabled
+    fireEvent.change(within(dialog).getByLabelText(/請輸入「清除」/), {
+      target: { value: '刪除' },
+    });
+    expect(step1Btn).toBeDisabled();
+
+    // Exact word enables Step 1 button
+    fireEvent.change(within(dialog).getByLabelText(/請輸入「清除」/), {
+      target: { value: '清除' },
+    });
+    expect(step1Btn).toBeEnabled();
+
+    // 1. Cancelled backup stays on Step 1 and never wipes
+    fireEvent.click(step1Btn);
+    expect(await within(dialog).findByText(/備份尚未完成，已取消清除/)).toBeInTheDocument();
+    expect(performWipe).not.toHaveBeenCalled();
+
+    // 2. Failed backup stays on Step 1 and never wipes
+    fireEvent.click(step1Btn);
+    expect(await within(dialog).findByText(/備份匯出失敗，已中止清除/)).toBeInTheDocument();
+    expect(performWipe).not.toHaveBeenCalled();
+
+    // 3. Successful backup transitions to Step 2 WITHOUT wiping yet
+    fireEvent.click(step1Btn);
+    expect(
+      await within(dialog).findByRole('heading', { name: '確認備份已儲存' }),
+    ).toBeInTheDocument();
+    expect(performWipe).not.toHaveBeenCalled();
+    expect(replaceHome).not.toHaveBeenCalled();
+
+    // 4. Re-download backup calls exportBackup again without wiping
+    fireEvent.click(within(dialog).getByRole('button', { name: '重新下載備份' }));
+    await waitFor(() => expect(exportBackup).toHaveBeenCalledTimes(4));
+    expect(performWipe).not.toHaveBeenCalled();
+
+    // 5. Final Clear button wipes and hard-reloads to "/"
+    fireEvent.click(within(dialog).getByRole('button', { name: '清除資料' }));
+    await waitFor(() => {
+      expect(performWipe).toHaveBeenCalledTimes(1);
+      expect(replaceHome).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('disables clearing and shows offline hint when navigator.onLine is false', async () => {
+    const origDesc = Object.getOwnPropertyDescriptor(navigator, 'onLine');
+    Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+    try {
+      const { repo } = renderWithApp(<DangerZoneSection />);
+      await withSettings(repo);
+
+      const btn = await screen.findByRole('button', { name: '清除所有資料' });
+      expect(btn).toBeDisabled();
+      expect(
+        screen.getByText('請連上網路後再清除（清除後需要網路才能重新開啟 App）'),
+      ).toBeInTheDocument();
+
+      // Going online re-enables the button
+      Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+      fireEvent(window, new Event('online'));
+      await waitFor(() => expect(btn).toBeEnabled());
+    } finally {
+      if (origDesc) Object.defineProperty(navigator, 'onLine', origDesc);
+      else Object.defineProperty(navigator, 'onLine', { value: true, configurable: true });
+    }
   });
 });
