@@ -48,24 +48,34 @@ describe('theme helpers', () => {
     expect(resolveTheme('dark', true)).toBe('dark');
   });
 
-  it('applies data-theme, data-palette, colorScheme and theme-color meta tag', () => {
-    const meta = document.createElement('meta');
-    meta.name = 'theme-color';
-    meta.content = '#26343c';
-    document.head.appendChild(meta);
+  it('applies data-theme, data-palette, colorScheme, html/body background and meta tags across all 12 combinations', async () => {
+    const { PALETTE_IDS, PALETTES } = await import('../domain/theme-palettes');
+    const themeMeta = document.createElement('meta');
+    themeMeta.name = 'theme-color';
+    themeMeta.content = '#26343c';
+    const schemeMeta = document.createElement('meta');
+    schemeMeta.name = 'color-scheme';
+    schemeMeta.content = 'dark light';
+    document.head.append(themeMeta, schemeMeta);
     try {
-      expect(applyTheme('light', document, false, 'celadon')).toBe('light');
-      expect(document.documentElement.dataset.theme).toBe('light');
-      expect(document.documentElement.dataset.palette).toBe('celadon');
-      expect(document.documentElement.style.colorScheme).toBe('light');
-      expect(meta.content).toBe('#ede8e0');
-
-      expect(applyTheme('dark', document, true, 'gunjo')).toBe('dark');
-      expect(document.documentElement.dataset.theme).toBe('dark');
-      expect(document.documentElement.dataset.palette).toBe('gunjo');
-      expect(meta.content).toBe('#1a2630');
+      for (const palette of PALETTE_IDS) {
+        for (const mode of ['light', 'dark'] as const) {
+          const expectedBg = PALETTES[palette][mode].bg;
+          expect(applyTheme(mode, document, mode !== 'light', palette)).toBe(mode);
+          expect(document.documentElement.dataset.theme).toBe(mode);
+          expect(document.documentElement.dataset.palette).toBe(palette);
+          expect(document.documentElement.style.colorScheme).toBe(mode);
+          expect(themeMeta.content).toBe(expectedBg);
+          expect(schemeMeta.content).toBe(mode);
+          expect(document.documentElement.style.backgroundColor).not.toBe('');
+          expect(document.body.style.backgroundColor).toBe(
+            document.documentElement.style.backgroundColor,
+          );
+        }
+      }
     } finally {
-      meta.remove();
+      themeMeta.remove();
+      schemeMeta.remove();
     }
   });
 

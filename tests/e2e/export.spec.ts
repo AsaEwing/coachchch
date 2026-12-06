@@ -40,7 +40,7 @@ test('exports the log as CSV and AI Markdown, and a program as print page and PN
   // One finished free session with a squat set.
   await page.getByRole('button', { name: /開始今天的訓練/ }).click();
   let dialog = page.getByRole('dialog');
-  await dialog.getByLabel('課程計畫').selectOption({ label: '自由訓練' });
+  await dialog.getByLabel('課表').selectOption({ label: '自由訓練' });
   await dialog.getByRole('button', { name: '開始訓練' }).click();
   await page.getByRole('button', { name: '＋ 加入動作' }).click();
   await page.getByRole('dialog').getByRole('searchbox').fill('背蹲');
@@ -73,10 +73,10 @@ test('exports the log as CSV and AI Markdown, and a program as print page and PN
   expect((await bytesOf(md)).toString('utf8')).toContain('format: coachchch-ai-export');
 
   // A program with one exercise, then print and image exports.
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('入門');
+  await dialog.getByLabel('課表名稱').fill('入門');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
   await dialog.getByRole('button', { name: '建立' }).click();
@@ -136,10 +136,10 @@ test('1-day print page exports as a single PDF page even with 20 trainees', asyn
     await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
   }
 
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('單日課表');
+  await dialog.getByLabel('課表名稱').fill('單日課表');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
   await dialog.getByRole('button', { name: '建立' }).click();

@@ -84,7 +84,7 @@ export function systemPrefersLight(
   return matchMedia?.('(prefers-color-scheme: light)').matches === true;
 }
 
-/** Apply palette and light/dark theme to document root and theme-color meta tag (§5.6 SE-5, M12 B4). */
+/** Apply palette and light/dark theme to document root, body, and theme/color-scheme meta tags (§5.6 SE-5, M12 B4). */
 export function applyTheme(
   preference: ThemePreference,
   doc: Document | undefined = typeof document === 'undefined' ? undefined : document,
@@ -93,11 +93,16 @@ export function applyTheme(
 ): ResolvedTheme {
   const resolved = resolveTheme(preference, prefersLight);
   if (doc) {
+    const bg = PALETTES[palette][resolved].bg;
     doc.documentElement.dataset.theme = resolved;
     doc.documentElement.dataset.palette = palette;
     doc.documentElement.style.colorScheme = resolved;
-    const meta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta) meta.content = PALETTES[palette][resolved].bg;
+    doc.documentElement.style.backgroundColor = bg;
+    if (doc.body) doc.body.style.backgroundColor = bg;
+    const themeMeta = doc.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = bg;
+    const schemeMeta = doc.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+    if (schemeMeta) schemeMeta.content = resolved;
   }
   return resolved;
 }

@@ -367,6 +367,22 @@
   --color-rose-300: var(--danger-text);
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100dvh;
+}
+
 html,
 body {
   background-color: var(--bg);

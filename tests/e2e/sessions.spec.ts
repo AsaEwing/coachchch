@@ -39,10 +39,10 @@ test('logs a session from a program, resumes after reload and advances progress'
   await page.getByRole('button', { name: '儲存' }).click();
   await expect(page.getByRole('heading', { name: '測試小明', level: 2 })).toBeVisible();
 
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('入門');
+  await dialog.getByLabel('課表名稱').fill('入門');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('2');
   await dialog.getByRole('button', { name: '建立' }).click();

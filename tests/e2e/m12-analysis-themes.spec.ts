@@ -37,7 +37,7 @@ async function seedTraineeWithWorkout(page: Page) {
   // Log a free session with Bench Press (1 completed working set)
   await page.getByRole('button', { name: /開始今天的訓練/ }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('課程計畫').selectOption({ label: '自由訓練' });
+  await dialog.getByLabel('課表').selectOption({ label: '自由訓練' });
   await dialog.getByRole('button', { name: '開始訓練' }).click();
   await page.getByRole('button', { name: '＋ 加入動作' }).click();
   await page.getByRole('dialog').getByRole('searchbox').fill('臥推');
@@ -139,6 +139,31 @@ test('all 12 palette x dark/light theme combinations pass axe-core with 0 seriou
       await expect
         .poll(() => page.evaluate(() => document.documentElement.dataset.palette))
         .toBe(palette);
+
+      // Verify html/body background, meta theme-color/color-scheme, and opaque BottomNav track the active theme
+      const chrome = await page.evaluate(() => {
+        const rootStyle = getComputedStyle(document.documentElement);
+        const bodyStyle = getComputedStyle(document.body);
+        const nav = document.querySelector('nav[aria-label]');
+        const navBg = nav ? getComputedStyle(nav).backgroundColor : '';
+        const expectedBgHex = rootStyle.getPropertyValue('--bg').trim();
+        const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+        const schemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+        return {
+          rootBg: rootStyle.backgroundColor,
+          bodyBg: bodyStyle.backgroundColor,
+          navBg,
+          expectedBgHex,
+          themeMeta: themeMeta?.content ?? '',
+          schemeMeta: schemeMeta?.content ?? '',
+          colorScheme: document.documentElement.style.colorScheme,
+        };
+      });
+      expect(chrome.themeMeta.toLowerCase()).toBe(chrome.expectedBgHex.toLowerCase());
+      expect(chrome.schemeMeta).toBe(mode);
+      expect(chrome.colorScheme).toBe(mode);
+      expect(chrome.bodyBg).toBe(chrome.rootBg);
+      expect(chrome.navBg).toMatch(/^rgb\(/);
 
       // Audit both SettingsPage and AnalysisPage under every palette x mode combination
       for (const [label, path] of [

@@ -382,7 +382,7 @@ function Logger({
           role="timer"
           aria-live="off"
           aria-label={t('session.rest')}
-          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-3 py-2"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[var(--line)] bg-[var(--surface)] px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]"
         >
           <button
             type="button"

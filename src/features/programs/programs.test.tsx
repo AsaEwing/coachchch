@@ -26,10 +26,10 @@ describe('programs', () => {
   it('creates a program from the trainee page and opens the editor', async () => {
     const { repo, trainee } = await seeded();
     renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
-    fireEvent.click(await screen.findByRole('button', { name: '新增計畫' }));
+    fireEvent.click(await screen.findByRole('button', { name: '新增課表' }));
     const dialog = await screen.findByRole('dialog');
     fireEvent.click(within(dialog).getByRole('button', { name: /從空白開始/ }));
-    fireEvent.change(within(dialog).getByLabelText('計畫名稱'), { target: { value: '八週增肌' } });
+    fireEvent.change(within(dialog).getByLabelText('課表名稱'), { target: { value: '八週增肌' } });
     fireEvent.change(within(dialog).getByLabelText('週數'), { target: { value: '8' } });
     fireEvent.click(within(dialog).getByRole('button', { name: '建立' }));
     expect(await screen.findByRole('tab', { name: '第 8 週' })).toBeInTheDocument();

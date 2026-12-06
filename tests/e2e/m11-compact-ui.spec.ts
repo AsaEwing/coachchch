@@ -70,10 +70,10 @@ test('M11 compact UI: 360px/390x844 zero overflow, 5-set fits in viewport, bulk 
   const traineeUrl = new URL(page.url()).pathname;
 
   // Create a 1-week, 1-day program with a 5-set compound squat + 1-set isolation bicep curl
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('M11 測試課表');
+  await dialog.getByLabel('課表名稱').fill('M11 測試課表');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
   await dialog.getByRole('button', { name: '建立' }).click();

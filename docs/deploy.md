@@ -68,6 +68,9 @@
 ### 1. 安全標頭（`public/_headers`）
 `npm run build` 會自動將 `public/_headers` 複製至 `dist/_headers`，Cloudflare Workers Static Assets 會自動套用下列標頭：
 - `Content-Security-Policy`：限制所有資源與腳本僅來自 `'self'`（`script-src 'self'`、`img-src 'self' data: blob:`、`connect-src 'self'`、`worker-src 'self'`、`frame-ancestors 'none'`，不含任何第三方追蹤或外部 script）
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`（不啟用 `preload`）
+- `Cross-Origin-Opener-Policy: same-origin`
+- `Cross-Origin-Resource-Policy: same-origin`
 - `X-Content-Type-Options: nosniff`
 - `Referrer-Policy: no-referrer`
 - `Permissions-Policy`（停用 `camera`、`microphone`、`geolocation`、`payment`、`usb`）
@@ -104,3 +107,6 @@
   - 舊分頁收到 `versionchange` 時會立刻關閉資料庫連線以釋放鎖定：僅於無未儲存輸入的檢視頁（首頁、學生頁、分析、進度、範本、1RM、動作庫、設定非編輯狀態）自動重新整理；若位於訓練頁、課表編輯、學生表單、課表精靈或開啟對話框／聚焦輸入欄時，改顯示手動重新整理橫幅。
   - 新分頁若遭其他分頁阻塞（`blocked`），顯示「請關閉其他 coachchch 分頁」提示頁，待舊分頁關閉後自動恢復或點按重新整理。
 - **高版本資料保護**：`kv.schemaVersion` 與 Dexie `VersionError` 雙重檢核；若本地資料版本高於目前開啟的 App bundle，畫面會顯示「請更新 App」與更新重載按鈕，避免舊程式誤讀新資料。
+
+### 3. 已知平台限制
+- **Android 已安裝 PWA（WebAPK）底部系統導覽列顏色**：一般 Android Chrome 瀏覽器分頁與 iOS Safari 的頁面背景、`<meta name="theme-color">`、`<meta name="color-scheme">` 與底部導覽列皆會即時跟隨 12 組主題切換；惟已透過「加入主畫面」安裝的 Android WebAPK，系統底部導覽列顏色由安裝時 `manifest.webmanifest` 的靜態 `background_color`（目前為預設青瓷暗色 `#26343c`）決定，Chromium 尚未支援於執行期動態變更 WebAPK 系統導覽列色（參見 `GoogleChrome/android-browser-helper#636`），因此在已安裝的 Android App 內切換明亮模式時，系統手勢列下方仍可能顯示深色帶。

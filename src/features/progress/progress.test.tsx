@@ -47,7 +47,7 @@ describe('progress', () => {
   it('shows program completion and the session history on the trainee page', async () => {
     const { repo, trainee, second } = await seeded();
     renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}` });
-    const completion = await screen.findByRole('region', { name: '課程完成度' });
+    const completion = await screen.findByRole('region', { name: '課表完成度' });
     // Sessions load after programs; wait for them before reading the rates.
     expect(await within(completion).findByText('訓練日 1 / 2')).toBeInTheDocument();
     expect(within(completion).getByText('完成率 100%')).toBeInTheDocument();

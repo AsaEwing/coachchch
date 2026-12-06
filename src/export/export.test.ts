@@ -380,7 +380,7 @@ describe('ai markdown', () => {
       'trainee: { nickname: "小明 \\"Ming\\"", sex: "M", birth_year: 1998, height_cm: 175, bodyweight_kg: 72.6 }',
     );
     expect(md).toContain('# 訓練紀錄：小明 "Ming"（2026-11-02 ~ 2026-11-10）');
-    expect(md).toContain('## 目前課程計畫：八週增肌（進度 W1D2 / W1D2）');
+    expect(md).toContain('## 目前課表：八週增肌（進度 W1D2 / W1D2）');
     expect(md).toContain('## 2026-11-02（W1D1 下肢）');
     expect(md).toContain('身體重量: 72 kg'.replace('身體重量', t('trainee.bodyweight')));
     expect(md).toContain(
@@ -452,7 +452,7 @@ describe('ai markdown', () => {
     expect(md).toContain('e1rm_formula: brzycki\n');
     expect(md).toContain('sex: null, birth_year: null, height_cm: null, bodyweight_kg: null');
     expect(md).toContain('# 訓練紀錄：阿華（—）');
-    expect(md).toContain('## 目前課程計畫：空（進度 已完成）');
+    expect(md).toContain('## 目前課表：空（進度 已完成）');
     expect(md).not.toContain('2026-11-02');
     expect(md).not.toContain('趨勢');
     const all = toAiMarkdown({

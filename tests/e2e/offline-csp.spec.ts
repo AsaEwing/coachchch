@@ -6,11 +6,16 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const HEADERS_FILE = readFileSync('public/_headers', 'utf8');
-const CSP_LINE = HEADERS_FILE.split('\n')
-  .map((l) => l.trim())
-  .find((l) => l.startsWith('Content-Security-Policy:'));
-if (!CSP_LINE) throw new Error('Content-Security-Policy not found in public/_headers');
-const CSP_VALUE = CSP_LINE.slice('Content-Security-Policy:'.length).trim();
+const SECURITY_HEADERS: Record<string, string> = {};
+for (const raw of HEADERS_FILE.split('\n')) {
+  const line = raw.trim();
+  const idx = line.indexOf(':');
+  if (!line || line === '/*' || idx === -1) continue;
+  SECURITY_HEADERS[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
+}
+if (!SECURITY_HEADERS['content-security-policy']) {
+  throw new Error('Content-Security-Policy not found in public/_headers');
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -19,7 +24,13 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('works with zero CSP violations under public/_headers policy', async ({ page }) => {
+test('works with zero CSP violations under public/_headers policy', async ({ page, context }) => {
+  // Verify required release security headers (HSTS without preload, COOP, CORP)
+  expect(SECURITY_HEADERS['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
+  expect(SECURITY_HEADERS['strict-transport-security']).not.toContain('preload');
+  expect(SECURITY_HEADERS['cross-origin-opener-policy']).toBe('same-origin');
+  expect(SECURITY_HEADERS['cross-origin-resource-policy']).toBe('same-origin');
+
   const cspViolations: string[] = [];
   const consoleErrors: string[] = [];
 
@@ -39,13 +50,17 @@ test('works with zero CSP violations under public/_headers policy', async ({ pag
     }
   });
 
+  await context.route('https://**/*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'text/html', body: '<title>external</title>' });
+  });
+
   await page.route('**/*', async (route) => {
     const response = await route.fetch();
     await route.fulfill({
       response,
       headers: {
         ...response.headers(),
-        'content-security-policy': CSP_VALUE,
+        ...SECURITY_HEADERS,
       },
     });
   });
@@ -59,9 +74,20 @@ test('works with zero CSP violations under public/_headers policy', async ({ pag
   await page.getByRole('button', { name: '儲存' }).click();
   await expect(page.getByRole('heading', { name: '安全小明', level: 2 })).toBeVisible();
 
-  // Visit lazy routes under strict CSP
+  // Visit lazy routes under strict CSP + COOP + CORP
   await page.getByRole('link', { name: '設定' }).click();
   await expect(page.getByRole('heading', { name: '設定', level: 2 })).toBeVisible();
+
+  // Verify external GitHub link opens safely in a new tab under COOP: same-origin
+  const srcLink = page.getByRole('link', { name: '原始碼' });
+  await expect(srcLink).toHaveAttribute('target', '_blank');
+  await expect(srcLink).toHaveAttribute('rel', /noopener/);
+  const popupPromise = page.waitForEvent('popup');
+  await srcLink.click();
+  const popup = await popupPromise;
+  expect(popup.url()).toContain('github.com/AsaEwing/coachchch');
+  await popup.close();
+
   await page.getByRole('link', { name: '瀏覽動作庫與回報動作' }).click();
   await expect(page.getByRole('heading', { name: '動作庫', level: 2 })).toBeVisible();
   await page.getByRole('link', { name: '1RM 計算' }).click();
@@ -102,10 +128,10 @@ test('works completely offline including never-visited lazy routes', async ({
   await expect(page.getByRole('heading', { name: '離線小明', level: 2 })).toBeVisible();
   const traineePath = new URL(page.url()).pathname;
 
-  await page.getByRole('button', { name: '新增計畫' }).click();
+  await page.getByRole('button', { name: '新增課表' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: /從空白開始/ }).click();
-  await dialog.getByLabel('計畫名稱').fill('離線課表');
+  await dialog.getByLabel('課表名稱').fill('離線課表');
   await dialog.getByLabel('週數').fill('1');
   await dialog.getByLabel('每週訓練日數').fill('1');
   await dialog.getByRole('button', { name: '建立' }).click();
