@@ -108,15 +108,21 @@ test('re-onboarding in solo mode after clearing site data on a stale URL lands o
   await page.evaluate(async () => {
     localStorage.clear();
     sessionStorage.clear();
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       const req = indexedDB.deleteDatabase('coachchch');
       req.onsuccess = () => resolve();
-      req.onerror = () => resolve();
-      req.onblocked = () => resolve();
+      req.onerror = () => reject(req.error);
     });
   });
 
   await page.goto(stalePath);
+  await expect(page.getByRole('heading', { name: '開始之前' })).toBeVisible();
+  await page.evaluate(async () => {
+    if ('serviceWorker' in navigator) {
+      await navigator.serviceWorker.getRegistration();
+    }
+  });
+  await expect(page.getByRole('button', { name: '立即更新' })).toHaveCount(0);
   await page.getByLabel('怎麼稱呼你').fill('新測試員');
   await page.getByRole('button', { name: '開始使用' }).click();
   await expect(page.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();

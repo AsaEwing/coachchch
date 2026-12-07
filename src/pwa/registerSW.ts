@@ -50,7 +50,7 @@ export function registerServiceWorker(): void {
     },
     onRegisteredSW(_swUrl, reg) {
       registration = reg;
-      if (reg?.waiting) markSwUpdateAvailable();
+      if (reg?.waiting && reg.active) markSwUpdateAvailable();
     },
   });
 
@@ -68,10 +68,11 @@ export function registerServiceWorker(): void {
     }
     lastCheckAt = Date.now();
     await reg.update();
-    if (reg.waiting) markSwUpdateAvailable();
+    const hasWaiting = Boolean(reg.waiting && reg.active);
+    if (hasWaiting) markSwUpdateAvailable();
     return {
       hasRegistration: true,
-      hasWaiting: Boolean(reg.waiting),
+      hasWaiting,
       hasInstalling: Boolean(reg.installing),
     };
   };
@@ -83,7 +84,7 @@ export function registerServiceWorker(): void {
   const waitForWaiting = async (timeoutMs: number): Promise<SwWaitOutcome> => {
     const reg = await ensureRegistration();
     if (!reg) return 'no-registration';
-    if (reg.waiting) {
+    if (reg.waiting && reg.active) {
       markSwUpdateAvailable();
       return 'ready';
     }
@@ -104,7 +105,11 @@ export function registerServiceWorker(): void {
       const watchWorker = (worker: ServiceWorker | null) => {
         if (!worker) return;
         const onStateChange = () => {
-          if (worker.state === 'installed' || worker.state === 'activated' || reg.waiting) {
+          if (
+            (worker.state === 'installed' && reg.active) ||
+            worker.state === 'activated' ||
+            (reg.waiting && reg.active)
+          ) {
             finish('ready');
           }
         };

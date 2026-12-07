@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { CURRENT_SCHEMA_VERSION } from '../../domain/schema/project';
 import { useI18n } from '../../i18n';
@@ -194,10 +194,10 @@ export function DbGuard({
   );
 }
 
-/** Keeps locationRef synced with wouter without causing DbGuard itself to re-render on navigation. */
+/** Keeps locationRef synced with wouter synchronously at commit without re-rendering DbGuard. */
 function LocationTracker({ locationRef }: { locationRef: { current: string } }) {
   const [location] = useLocation();
-  useEffect(() => {
+  useLayoutEffect(() => {
     locationRef.current = location;
   }, [location, locationRef]);
   return null;

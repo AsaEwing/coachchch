@@ -55,8 +55,15 @@ export function SettingsPage() {
 
   async function switchMode(next: AppMode) {
     if (next === currentMode) return;
-    if (next === 'solo' && activeSolo && !storedSoloId) {
-      await repo.setSoloTraineeId(activeSolo.id);
+    if (next === 'solo') {
+      const [list, existingSoloId] = await Promise.all([
+        repo.list('trainees'),
+        repo.getSoloTraineeId(),
+      ]);
+      const resolved = resolveSoloTrainee(list, existingSoloId);
+      if (resolved && !existingSoloId) {
+        await repo.setSoloTraineeId(resolved.id);
+      }
     }
     await save({ mode: next });
   }
