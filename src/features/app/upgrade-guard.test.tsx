@@ -203,4 +203,66 @@ describe('DbGuard & SwUpdateBanner', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: '原始碼' })).toHaveLength(1);
   });
+
+  it('shows a visible loading state and stalled recovery button instead of a blank screen when DB open hangs', async () => {
+    vi.useFakeTimers();
+    const reload = vi.fn();
+    const lifecycle = await import('../../storage');
+    const spy = vi
+      .spyOn(lifecycle, 'checkAndStampSchemaVersion')
+      .mockReturnValue(new Promise(() => {}));
+    try {
+      renderWithApp(
+        <DbGuard reload={reload}>
+          <p>app-content</p>
+        </DbGuard>,
+      );
+      expect(screen.getByRole('status')).toHaveTextContent('正在載入資料…');
+      expect(screen.queryByRole('button', { name: '重新整理' })).not.toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(2600);
+      });
+      expect(screen.getByRole('alert')).toHaveTextContent('載入時間比平常久');
+      fireEvent.click(screen.getByRole('button', { name: '重新整理' }));
+      expect(reload).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('ErrorBoundary', () => {
+  it('renders general and chunk error fallback screens with working Reload and Go Home actions', async () => {
+    const consoleErr = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { ErrorBoundary } = await import('./ErrorBoundary');
+    function Boom({ message }: { message: string }): never {
+      throw new Error(message);
+    }
+    try {
+      const onReload = vi.fn();
+      const onGoHome = vi.fn();
+      const general = renderWithApp(
+        <ErrorBoundary onReload={onReload} onGoHome={onGoHome}>
+          <Boom message="unexpected crash" />
+        </ErrorBoundary>,
+      );
+      expect(screen.getByRole('heading', { name: '畫面載入發生問題' })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: '重新整理' }));
+      fireEvent.click(screen.getByRole('button', { name: '回到首頁' }));
+      expect(onReload).toHaveBeenCalledTimes(1);
+      expect(onGoHome).toHaveBeenCalledTimes(1);
+      general.unmount();
+
+      renderWithApp(
+        <ErrorBoundary onReload={onReload} onGoHome={onGoHome}>
+          <Boom message="Failed to fetch dynamically imported module: /assets/Settings-old.js" />
+        </ErrorBoundary>,
+      );
+      expect(screen.getByRole('heading', { name: 'App 已更新，需要重新整理' })).toBeInTheDocument();
+    } finally {
+      consoleErr.mockRestore();
+    }
+  });
 });

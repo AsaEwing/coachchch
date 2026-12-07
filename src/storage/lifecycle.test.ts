@@ -5,26 +5,30 @@ import { CURRENT_SCHEMA_VERSION } from '../domain/schema/project';
 import {
   attachDbLifecycle,
   checkAndStampSchemaVersion,
+  isClosedDbError,
   isVersionError,
   SCHEMA_VERSION_KEY,
 } from './lifecycle';
 import { setup } from './test-helpers';
 
-describe('isVersionError', () => {
-  it('recognizes direct VersionError and Dexie wrapped inner VersionError', () => {
+describe('isVersionError & isClosedDbError', () => {
+  it('recognizes direct, wrapped, and multi-level Dexie VersionError and DatabaseClosedError', () => {
     const direct = new Error('version mismatch');
     direct.name = 'VersionError';
     expect(isVersionError(direct)).toBe(true);
+    expect(isClosedDbError(direct)).toBe(false);
 
     const wrapped = Object.assign(new Error('closed'), {
       name: 'DatabaseClosedError',
-      inner: { name: 'VersionError' },
+      inner: { name: 'OpenFailedError', inner: { name: 'VersionError' } },
     });
     expect(isVersionError(wrapped)).toBe(true);
+    expect(isClosedDbError(wrapped)).toBe(true);
 
     expect(isVersionError(new Error('other'))).toBe(false);
     expect(isVersionError(null)).toBe(false);
     expect(isVersionError('VersionError')).toBe(false);
+    expect(isClosedDbError(null)).toBe(false);
   });
 });
 
@@ -89,6 +93,22 @@ describe('checkAndStampSchemaVersion', () => {
       getSpy.mockRejectedValueOnce(new Error('disk full'));
       await expect(checkAndStampSchemaVersion(db)).rejects.toThrow('disk full');
       getSpy.mockRestore();
+    } finally {
+      await db.delete();
+    }
+  });
+
+  it('returns too_new when native IndexedDB version is higher than Dexie declared verno * 10', async () => {
+    const { db } = setup();
+    try {
+      await db.open();
+      const fakeBackend = { version: Math.round(db.verno * 10) + 10 } as IDBDatabase;
+      const backendSpy = vi.spyOn(db, 'backendDB').mockReturnValue(fakeBackend);
+      expect(await checkAndStampSchemaVersion(db)).toEqual({
+        kind: 'too_new',
+        storedVersion: null,
+      });
+      backendSpy.mockRestore();
     } finally {
       await db.delete();
     }

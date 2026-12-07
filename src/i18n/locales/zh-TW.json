@@ -809,5 +809,12 @@
   "textImport.confirm.skipCta": "不匯入，返回",
   "textImport.confirm.backupFailed": "備份下載失敗，已中止匯入。現有資料未受影響。",
   "textImport.confirm.importFailed": "匯入時發生錯誤，請稍後再試。",
-  "textImport.importedBanner": "已下載備份並完成匯入！"
+  "textImport.importedBanner": "已下載備份並完成匯入！",
+  "upgrade.dbLoading": "正在載入資料…",
+  "upgrade.dbSlowHint": "載入時間比平常久，可能正等待資料庫升級。請關閉其他開著 coachchch 的分頁，或點下方重新整理。",
+  "errorBoundary.title": "畫面載入發生問題",
+  "errorBoundary.body": "別擔心，你的訓練紀錄安全地保存在這台裝置上。請點下方重新整理以恢復畫面。",
+  "errorBoundary.chunkTitle": "App 已更新，需要重新整理",
+  "errorBoundary.chunkBody": "偵測到新版本檔案，無法載入舊版畫面模組。請點下方重新整理以切換到最新版本。",
+  "errorBoundary.goHome": "回到首頁"
 }

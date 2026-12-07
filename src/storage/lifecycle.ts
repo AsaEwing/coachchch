@@ -17,11 +17,24 @@ export interface DbLifecycleHandlers {
   onVersionChange?: (ev: IDBVersionChangeEvent) => void;
 }
 
+function hasErrorName(err: unknown, target: string): boolean {
+  let cur: unknown = err;
+  for (let depth = 0; depth < 6 && cur && typeof cur === 'object'; depth += 1) {
+    const named = cur as { name?: unknown; inner?: unknown };
+    if (named.name === target) return true;
+    cur = named.inner;
+  }
+  return false;
+}
+
 /** True when Dexie/IndexedDB rejects because on-disk DB version is higher than this app supports. */
 export function isVersionError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const named = err as { name?: unknown; inner?: { name?: unknown } };
-  return named.name === 'VersionError' || named.inner?.name === 'VersionError';
+  return hasErrorName(err, 'VersionError');
+}
+
+/** True when Dexie rejects because the connection was intentionally closed (e.g. versionchange/wipe). */
+export function isClosedDbError(err: unknown): boolean {
+  return hasErrorName(err, 'DatabaseClosedError');
 }
 
 /**
@@ -34,13 +47,16 @@ export async function checkAndStampSchemaVersion(
 ): Promise<DbGuardStatus> {
   try {
     const existing = await db.kv.get(SCHEMA_VERSION_KEY);
-    if (typeof existing?.value === 'number') {
-      if (existing.value > currentVersion) {
-        return { kind: 'too_new', storedVersion: existing.value };
-      }
-      if (existing.value === currentVersion) {
-        return { kind: 'ok' };
-      }
+    if (typeof existing?.value === 'number' && existing.value > currentVersion) {
+      return { kind: 'too_new', storedVersion: existing.value };
+    }
+    const nativeVersion = db.backendDB()?.version;
+    const maxSupportedNative = Math.round(db.verno * 10);
+    if (typeof nativeVersion === 'number' && nativeVersion > maxSupportedNative) {
+      return { kind: 'too_new', storedVersion: null };
+    }
+    if (existing?.value === currentVersion) {
+      return { kind: 'ok' };
     }
     return await db.transaction('rw', db.kv, async () => {
       const row = await db.kv.get(SCHEMA_VERSION_KEY);

@@ -8,5 +8,11 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   X-Frame-Options: DENY
 
+/
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
 /version.json
   Cache-Control: no-store
