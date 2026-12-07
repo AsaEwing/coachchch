@@ -143,13 +143,7 @@ export function TextImportPage({ exportBackup = downloadBackup }: TextImportPage
         rememberAliases,
         existingAliases: aliases ?? [],
       });
-      for (const ex of built.newCustomExercises) {
-        await repo.save('customExercises', ex);
-      }
-      const savedSession = await repo.save('sessions', built.session);
-      for (const alias of built.aliasesToSave) {
-        await repo.save('importAliases', alias);
-      }
+      const savedSession = await repo.saveImport(built);
       navigate(`/sessions/${savedSession.id}?imported=1`);
     } catch {
       setError(t('textImport.confirm.importFailed'));

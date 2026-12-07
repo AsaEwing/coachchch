@@ -3,15 +3,30 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { uuidv7 } from '../domain/ids';
+import type { Exercise } from '../domain/schema/exercise';
 import { DEFAULT_SETTINGS } from '../domain/schema/settings';
-import { makeSession, makeSet, makeTrainee } from '../domain/test-fixtures';
+import { makeImportAlias, makeSession, makeSet, makeTrainee } from '../domain/test-fixtures';
 import { getBackupState } from './backup-state';
+import type { Draft } from './repository';
 import { setup } from './test-helpers';
 
 const draftTrainee = () => {
   const { createdAt: _c, updatedAt: _u, ...draft } = makeTrainee();
   return draft;
 };
+
+const draftCustomExercise = (): Draft<Exercise> => ({
+  id: `custom:${uuidv7()}`,
+  name: { 'zh-TW': '自訂下拉' },
+  primaryMuscles: [],
+  secondaryMuscles: [],
+  equipment: ['cable'],
+  mechanic: null,
+  loadType: 'load',
+  defaultEquipmentProfileId: null,
+  unilateral: false,
+  reportedAt: null,
+});
 
 describe('Repository', () => {
   it('stamps createdAt and updatedAt, keeping createdAt on update', async () => {
@@ -131,5 +146,90 @@ describe('Repository', () => {
     expect(await repo.getSoloTraineeId()).toBe(id);
     await repo.setSoloTraineeId(null);
     expect(await repo.getSoloTraineeId()).toBeNull();
+  });
+
+  it('saveImport writes customExercises, session, and importAliases atomically', async () => {
+    const { repo, db } = setup();
+    const traineeId = uuidv7();
+    const customEx = draftCustomExercise();
+    const {
+      createdAt: _sc,
+      updatedAt: _su,
+      ...session
+    } = makeSession(traineeId, '2026-12-01', [makeSet()]);
+    const {
+      createdAt: _ac,
+      updatedAt: _au,
+      ...alias
+    } = makeImportAlias({
+      exerciseId: customEx.id,
+    });
+
+    const saved = await repo.saveImport({
+      newCustomExercises: [customEx],
+      session,
+      aliasesToSave: [alias],
+    });
+
+    expect(saved.id).toBe(session.id);
+    expect(await db.customExercises.count()).toBe(1);
+    expect(await db.sessions.count()).toBe(1);
+    expect(await db.importAliases.count()).toBe(1);
+    expect((await getBackupState(db)).changedCount).toBe(3);
+  });
+
+  it('saveImport rolls back customExercises and sessions when writing importAliases fails', async () => {
+    const { repo, db } = setup();
+    const traineeId = uuidv7();
+    const customEx = draftCustomExercise();
+    const {
+      createdAt: _sc,
+      updatedAt: _su,
+      ...session
+    } = makeSession(traineeId, '2026-12-01', [makeSet()]);
+    const {
+      createdAt: _ac,
+      updatedAt: _au,
+      ...alias
+    } = makeImportAlias({
+      exerciseId: customEx.id,
+    });
+
+    // 1. Rollback on validation failure while writing importAliases
+    await expect(
+      repo.saveImport({
+        newCustomExercises: [customEx],
+        session,
+        aliasesToSave: [{ ...alias, externalName: '' }],
+      }),
+    ).rejects.toThrow();
+
+    expect(await db.customExercises.count()).toBe(0);
+    expect(await db.sessions.count()).toBe(0);
+    expect(await db.importAliases.count()).toBe(0);
+    expect((await getBackupState(db)).changedCount).toBe(0);
+
+    // 2. Rollback on IndexedDB write failure when putting into importAliases
+    const failWrite = () => {
+      throw new Error('simulated importAliases write failure');
+    };
+    db.importAliases.hook('creating', failWrite);
+
+    try {
+      await expect(
+        repo.saveImport({
+          newCustomExercises: [customEx],
+          session,
+          aliasesToSave: [alias],
+        }),
+      ).rejects.toThrow('simulated importAliases write failure');
+    } finally {
+      db.importAliases.hook('creating').unsubscribe(failWrite);
+    }
+
+    expect(await db.customExercises.count()).toBe(0);
+    expect(await db.sessions.count()).toBe(0);
+    expect(await db.importAliases.count()).toBe(0);
+    expect((await getBackupState(db)).changedCount).toBe(0);
   });
 });

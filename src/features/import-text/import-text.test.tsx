@@ -175,6 +175,37 @@ describe('TextImportPage', () => {
     expect(await repo.list('importAliases')).toHaveLength(0);
   });
 
+  it('rolls back customExercises and sessions atomically if writing importAliases fails', async () => {
+    const { repo, self } = await setupSolo();
+    const exportBackup = vi.fn().mockResolvedValue('downloaded');
+    const failWrite = () => {
+      throw new Error('alias write failed');
+    };
+    repo.db.importAliases.hook('creating', failWrite);
+
+    try {
+      renderWithApp(<TextImportPage exportBackup={exportBackup} />, {
+        repo,
+        path: '/settings/import-text',
+      });
+
+      const textarea = await screen.findByLabelText('貼上分享文字…');
+      fireEvent.change(textarea, { target: { value: GYMWORK_SAMPLE } });
+      fireEvent.click(screen.getByRole('button', { name: '解析' }));
+      fireEvent.click(await screen.findByRole('button', { name: '下一步' }));
+      fireEvent.click(await screen.findByRole('button', { name: '匯入 9 組' }));
+
+      expect(await screen.findByText('匯入時發生錯誤，請稍後再試。')).toBeInTheDocument();
+    } finally {
+      repo.db.importAliases.hook('creating').unsubscribe(failWrite);
+    }
+
+    expect(exportBackup).toHaveBeenCalledTimes(1);
+    expect(await repo.sessionsOf(self.id)).toHaveLength(0);
+    expect(await repo.list('customExercises')).toHaveLength(0);
+    expect(await repo.list('importAliases')).toHaveLength(0);
+  });
+
   it('shows unparsed lines warning and supports manual source selection when header is missing', async () => {
     const { repo } = await setupSolo();
 
