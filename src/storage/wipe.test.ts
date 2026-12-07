@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { describe, expect, it, vi } from 'vitest';
 import { DEFAULT_SETTINGS } from '../domain/schema/settings';
-import { makeSession, makeTrainee } from '../domain/test-fixtures';
+import { makeImportAlias, makeSession, makeTrainee } from '../domain/test-fixtures';
 import { CoachchchDB } from './db';
 import { makeProgram, setup } from './test-helpers';
 import {
@@ -62,6 +62,7 @@ describe('wipeAllData', () => {
     const trainee = await repo.save('trainees', makeTrainee({ nickname: '清空小明' }));
     await repo.save('programs', makeProgram(trainee.id));
     await repo.save('sessions', makeSession(trainee.id, '2026-12-06', []));
+    await repo.save('importAliases', makeImportAlias());
     await repo.saveSettings({ ...DEFAULT_SETTINGS, mode: 'solo', ownerName: '清空小明' });
     await repo.setSoloTraineeId(trainee.id);
 
@@ -166,6 +167,7 @@ describe('wipeAllData', () => {
       expect(await reopened.sessions.count()).toBe(0);
       expect(await reopened.equipmentProfiles.count()).toBe(0);
       expect(await reopened.customExercises.count()).toBe(0);
+      expect(await reopened.importAliases.count()).toBe(0);
       expect(await reopened.kv.count()).toBe(0);
     } finally {
       reopened.close();

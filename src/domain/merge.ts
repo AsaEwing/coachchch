@@ -20,6 +20,7 @@ export interface MergeSummary {
 const COLLECTIONS = [
   'equipmentProfiles',
   'customExercises',
+  'importAliases',
   'trainees',
   'programs',
   'sessions',

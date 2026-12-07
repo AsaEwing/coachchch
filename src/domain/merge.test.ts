@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { describe, expect, it } from 'vitest';
 import { mergeCollection, mergeProjects, purgeTombstones } from './merge';
-import { makeProject, makeTrainee } from './test-fixtures';
+import { makeImportAlias, makeProject, makeTrainee } from './test-fixtures';
 
 const at = (d: string) => `2026-${d}T00:00:00Z`;
 
@@ -58,30 +58,38 @@ describe('mergeCollection', () => {
 });
 
 describe('mergeProjects', () => {
-  it('merges every collection, keeps local settings and sums the summary', () => {
+  it('merges every collection including importAliases, keeps local settings and sums the summary', () => {
     const t1 = makeTrainee();
     const t2 = makeTrainee();
-    const local = makeProject({ trainees: [t1] });
+    const a1 = makeImportAlias({ externalName: '闊背肌下拉', updatedAt: at('11-01') });
+    const a1Newer = { ...a1, exerciseId: 'cable_close_grip_pulldown', updatedAt: at('11-05') };
+    const a2 = makeImportAlias({ source: 'gymwork', externalName: '二頭彎舉機' });
+    const local = makeProject({ trainees: [t1], importAliases: [a1] });
     const incoming = makeProject({
       trainees: [t2],
+      importAliases: [a1Newer, a2],
       settings: { ...local.settings, displayUnit: 'lb' },
     });
     const { result, summary } = mergeProjects(local, incoming);
     expect(result.trainees).toHaveLength(2);
+    expect(result.importAliases).toEqual([a1Newer, a2]);
     expect(result.settings.displayUnit).toBe('kg');
-    expect(summary).toEqual({ added: 1, updated: 0, conflicts: 0 });
+    expect(summary).toEqual({ added: 2, updated: 1, conflicts: 0 });
   });
 });
 
 describe('purgeTombstones', () => {
-  it('drops tombstones older than 90 days only', () => {
+  it('drops tombstones older than 90 days across trainees and importAliases', () => {
     const live = makeTrainee();
     const recent = makeTrainee({ deletedAt: at('10-01') });
     const old = makeTrainee({ deletedAt: '2026-08-01T00:00:00Z' });
+    const liveAlias = makeImportAlias();
+    const oldAlias = makeImportAlias({ deletedAt: '2026-08-01T00:00:00Z' });
     const result = purgeTombstones(
-      makeProject({ trainees: [live, recent, old] }),
+      makeProject({ trainees: [live, recent, old], importAliases: [liveAlias, oldAlias] }),
       new Date(at('12-04')),
     );
     expect(result.trainees).toEqual([live, recent]);
+    expect(result.importAliases).toEqual([liveAlias]);
   });
 });

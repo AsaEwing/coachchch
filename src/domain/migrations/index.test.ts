@@ -25,37 +25,57 @@ describe('migrate', () => {
   });
 
   it('rejects newer versions', () => {
-    expect(() => migrate({ format: 'coachchch', schemaVersion: 4 })).toThrow(NewerVersionError);
+    expect(() => migrate({ format: 'coachchch', schemaVersion: 5 })).toThrow(NewerVersionError);
   });
 
-  it('migrates v1 and v2 project files to v3 and updates $schema URL', () => {
+  it('migrates v1, v2, and v3 project files to v4, populating importAliases and updating $schema URL', () => {
+    const { importAliases: _omit, ...baseWithoutAliases } = makeProject();
+
     const v1 = {
-      ...makeProject(),
+      ...baseWithoutAliases,
       $schema: 'https://coachchch.hui.art/schema/coachchch.v1.schema.json',
       schemaVersion: 1,
     };
     const fromV1 = parseProjectFile(v1);
     expect(fromV1.ok).toBe(true);
     if (fromV1.ok) {
-      expect(fromV1.data.schemaVersion).toBe(3);
-      expect(fromV1.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v3.schema.json');
+      expect(fromV1.data.schemaVersion).toBe(4);
+      expect(fromV1.data.importAliases).toEqual([]);
+      expect(fromV1.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v4.schema.json');
     }
 
     const v2 = {
-      ...makeProject(),
+      ...baseWithoutAliases,
       $schema: 'https://coachchch.hui.art/schema/coachchch.v2.schema.json',
       schemaVersion: 2,
     };
     const fromV2 = parseProjectFile(v2);
     expect(fromV2.ok).toBe(true);
     if (fromV2.ok) {
-      expect(fromV2.data.schemaVersion).toBe(3);
-      expect(fromV2.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v3.schema.json');
+      expect(fromV2.data.schemaVersion).toBe(4);
+      expect(fromV2.data.importAliases).toEqual([]);
+      expect(fromV2.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v4.schema.json');
     }
 
-    const v2NoSchema = parseProjectFile({ ...makeProject(), schemaVersion: 2 });
+    const v3 = {
+      ...baseWithoutAliases,
+      $schema: 'https://coachchch.hui.art/schema/coachchch.v3.schema.json',
+      schemaVersion: 3,
+    };
+    const fromV3 = parseProjectFile(v3);
+    expect(fromV3.ok).toBe(true);
+    if (fromV3.ok) {
+      expect(fromV3.data.schemaVersion).toBe(4);
+      expect(fromV3.data.importAliases).toEqual([]);
+      expect(fromV3.data.$schema).toBe('https://coachchch.hui.art/schema/coachchch.v4.schema.json');
+    }
+
+    // Preserves pre-existing importAliases if present and handles missing $schema on v1/v2/v3
+    const v3NoSchema = parseProjectFile({ ...makeProject(), schemaVersion: 3 });
+    expect(v3NoSchema.ok).toBe(true);
+    const v2NoSchema = parseProjectFile({ ...baseWithoutAliases, schemaVersion: 2 });
     expect(v2NoSchema.ok).toBe(true);
-    const v1NoSchema = parseProjectFile({ ...makeProject(), schemaVersion: 1 });
+    const v1NoSchema = parseProjectFile({ ...baseWithoutAliases, schemaVersion: 1 });
     expect(v1NoSchema.ok).toBe(true);
   });
 

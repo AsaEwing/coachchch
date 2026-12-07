@@ -3,6 +3,7 @@
 export * from './common';
 export * from './equipment';
 export * from './exercise';
+export * from './import-alias';
 export * from './program';
 export * from './project';
 export * from './session';

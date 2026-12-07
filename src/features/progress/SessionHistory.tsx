@@ -67,8 +67,10 @@ export function SessionHistory({
               }
               const label =
                 s.programId && s.weekId && s.dayId
-                  ? (dayLabels.get(`${s.programId}:${s.weekId}:${s.dayId}`) ?? t('session.free'))
-                  : t('session.free');
+                  ? (dayLabels.get(`${s.programId}:${s.weekId}:${s.dayId}`) ??
+                    s.title ??
+                    t('session.free'))
+                  : s.title || t('session.free');
               return (
                 <li key={s.id}>
                   <Link

@@ -104,7 +104,9 @@ export function renderWithApp(
         <PwaProvider persist={persist} env={pwaEnv}>
           <FeedbackConfigContext.Provider value={feedbackConfig}>
             <LibraryProvider load={load}>
-              <Router hook={location.hook}>{ui}</Router>
+              <Router hook={location.hook} searchHook={location.searchHook}>
+                {ui}
+              </Router>
             </LibraryProvider>
           </FeedbackConfigContext.Provider>
         </PwaProvider>

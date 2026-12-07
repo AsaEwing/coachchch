@@ -31,6 +31,7 @@ async function snapshot(repo: Repository, options: ExportOptions): Promise<Proje
     settings,
     equipmentProfiles: await db.equipmentProfiles.toArray(),
     customExercises: await db.customExercises.toArray(),
+    importAliases: await db.importAliases.toArray(),
     trainees: await db.trainees.toArray(),
     programs: await db.programs.toArray(),
     sessions: await db.sessions.toArray(),
@@ -108,6 +109,7 @@ export async function exportTrainee(
     sessions,
     customExercises,
     equipmentProfiles,
+    importAliases: [],
   });
 }
 

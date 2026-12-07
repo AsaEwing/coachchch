@@ -184,7 +184,7 @@ describe('Program', () => {
 describe('ProjectFile', () => {
   it('accepts the fixture project and rejects other versions', () => {
     expect(ok(ProjectFile, makeProject())).toBe(true);
-    expect(ok(ProjectFile, { ...makeProject(), schemaVersion: 4 })).toBe(false);
+    expect(ok(ProjectFile, { ...makeProject(), schemaVersion: 5 })).toBe(false);
     expect(
       ok(ProjectFile, {
         ...makeProject(),

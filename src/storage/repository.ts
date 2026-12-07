@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import { TOMBSTONE_RETENTION_DAYS } from '../domain/merge';
 import { EquipmentProfile } from '../domain/schema/equipment';
 import { Exercise } from '../domain/schema/exercise';
+import { ImportAlias } from '../domain/schema/import-alias';
 import { Program } from '../domain/schema/program';
 import { Session } from '../domain/schema/session';
 import { DEFAULT_SETTINGS, Settings } from '../domain/schema/settings';
@@ -19,6 +20,7 @@ const SCHEMAS: { [K in EntityTableName]: z.ZodType<EntityMap[K]> } = {
   sessions: Session,
   equipmentProfiles: EquipmentProfile,
   customExercises: Exercise,
+  importAliases: ImportAlias,
 };
 
 const SETTINGS_KEY = 'settings';

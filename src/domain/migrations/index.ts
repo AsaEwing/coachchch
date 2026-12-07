@@ -34,6 +34,14 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   2: (data) => ({
     ...data,
     ...(typeof data.$schema === 'string' && data.$schema.includes('coachchch.v2.schema.json')
+      ? { $schema: data.$schema.replace('coachchch.v2.schema.json', 'coachchch.v3.schema.json') }
+      : {}),
+  }),
+  // v3 -> v4: project-wide importAliases table + optional session title/durationMin.
+  3: (data) => ({
+    ...data,
+    importAliases: Array.isArray(data.importAliases) ? data.importAliases : [],
+    ...(typeof data.$schema === 'string' && data.$schema.includes('coachchch.v3.schema.json')
       ? { $schema: SCHEMA_URL }
       : {}),
   }),
