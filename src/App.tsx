@@ -141,7 +141,7 @@ function Shell({ settings }: { settings: Settings }) {
           showChrome && isSettings ? 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]' : ''
         }`}
       >
-        {coach ? <CoachLayout /> : <SoloRoutes settings={settings} />}
+        <MainLayout settings={settings} />
       </main>
       <SourceFooter padded={showChrome} />
       {showChrome && (
@@ -211,18 +211,39 @@ function ContentRoutes({
   );
 }
 
-/** Phones: list or content. Tablets and desktops: list on the left, content on the right (§12). */
-function CoachLayout() {
+/**
+ * Shared main layout for both coach and solo modes (§4.1, §12, M13).
+ * Keeping ContentRoutes at a stable tree position avoids unmounting SettingsPage
+ * when toggling between coach and solo modes.
+ */
+function MainLayout({ settings }: { settings: Settings }) {
   const { t } = useI18n();
+  const coach = settings.mode === 'coach';
+  const self = useSoloTrainee();
   const [isHome] = useRoute('/');
   const [isTemplates] = useRoute('/templates/*?');
   const [isTools] = useRoute('/tools/*?');
   const [isSettings] = useRoute('/settings/*?');
   const [isExercises] = useRoute('/exercises');
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
-  const showList = !isTemplates && !isTools && !isSettings && !isExercises && !isPrint;
+  const showList = coach && !isTemplates && !isTools && !isSettings && !isExercises && !isPrint;
+
+  const home = coach ? (
+    <p className="p-6 text-slate-400">{t('trainee.selectPrompt')}</p>
+  ) : (
+    <TodayPage settings={settings} />
+  );
+  const soloPrograms = coach ? undefined : <SoloProgramsPage settings={settings} />;
+  const soloAnalysis = coach ? undefined : self === undefined ? null : self ? (
+    <Redirect to={`/trainees/${self.id}/analysis`} replace />
+  ) : (
+    <SoloSelfRepair settings={settings} />
+  );
+
   return (
-    <div className="flex flex-1 md:grid md:grid-cols-[20rem_minmax(0,1fr)]">
+    <div
+      className={coach ? 'flex flex-1 md:grid md:grid-cols-[20rem_minmax(0,1fr)]' : 'flex flex-1'}
+    >
       {showList && (
         <aside
           className={`${isHome ? 'flex' : 'hidden md:flex'} w-full flex-col border-slate-800 md:border-r`}
@@ -231,30 +252,14 @@ function CoachLayout() {
         </aside>
       )}
       <section
-        className={`${isHome ? 'hidden md:block' : 'block'} min-w-0 flex-1 ${showList ? '' : 'md:col-span-2'}`}
+        className={
+          coach
+            ? `${isHome ? 'hidden md:block' : 'block'} min-w-0 flex-1 ${showList ? '' : 'md:col-span-2'}`
+            : 'mx-auto w-full max-w-3xl min-w-0 flex-1'
+        }
       >
-        <ContentRoutes home={<p className="p-6 text-slate-400">{t('trainee.selectPrompt')}</p>} />
+        <ContentRoutes home={home} soloPrograms={soloPrograms} soloAnalysis={soloAnalysis} />
       </section>
     </div>
-  );
-}
-
-/** Solo mode: "/" opens TodayPage, "/programs" consolidates programs/templates/tools (§4.1, M13). */
-function SoloRoutes({ settings }: { settings: Settings }) {
-  const self = useSoloTrainee();
-  const analysisRedirect =
-    self === undefined ? null : self ? (
-      <Redirect to={`/trainees/${self.id}/analysis`} replace />
-    ) : (
-      <SoloSelfRepair settings={settings} />
-    );
-  return (
-    <section className="mx-auto w-full max-w-3xl min-w-0 flex-1">
-      <ContentRoutes
-        home={<TodayPage settings={settings} />}
-        soloPrograms={<SoloProgramsPage settings={settings} />}
-        soloAnalysis={analysisRedirect}
-      />
-    </section>
   );
 }

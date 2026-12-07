@@ -93,11 +93,15 @@ describe('M13 Personal mode, Onboarding & BottomNav', () => {
     fireEvent.click(screen.getByRole('button', { name: '我自己練' }));
 
     const selfPicker = await screen.findByLabelText('作為「自己」的學生');
-    expect(selfPicker).toHaveValue(a.id);
+    await waitFor(async () => {
+      expect(selfPicker).toHaveValue(a.id);
+      expect(await repo.getSoloTraineeId()).toBe(a.id);
+    });
     fireEvent.change(selfPicker, { target: { value: b.id } });
 
     await waitFor(async () => {
       expect(await repo.getSoloTraineeId()).toBe(b.id);
+      expect(selfPicker).toHaveValue(b.id);
     });
     expect(await repo.list('trainees')).toHaveLength(2);
 

@@ -3,6 +3,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import { isSessionPath } from './reload-guard';
 import {
+  hasWaitingSwUpdate,
   markSwUpdateAvailable,
   setSwUpdateHandlers,
   type SwUpdateCheckResult,
@@ -26,6 +27,13 @@ export function registerServiceWorker(): void {
   let reloading = false;
   let applying = false;
 
+  const ensureRegistration = async (): Promise<ServiceWorkerRegistration | undefined> => {
+    if (!registration) {
+      registration = await navigator.serviceWorker.getRegistration();
+    }
+    return registration;
+  };
+
   const safeReload = () => {
     if (reloading) return;
     if (isSessionPath(window.location.pathname)) {
@@ -43,23 +51,21 @@ export function registerServiceWorker(): void {
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
-      markSwUpdateAvailable();
+      // workbox-window dispatches `waiting` whenever registration.waiting is non-null at
+      // register() time — even during a first-ever install on Firefox (active === null).
+      // Verify a real waiting worker is replacing an already-active worker before notifying UI.
+      void ensureRegistration().then((reg) => {
+        if (hasWaitingSwUpdate(reg)) markSwUpdateAvailable();
+      });
     },
     onNeedReload() {
       safeReload();
     },
     onRegisteredSW(_swUrl, reg) {
       registration = reg;
-      if (reg?.waiting) markSwUpdateAvailable();
+      if (hasWaitingSwUpdate(reg)) markSwUpdateAvailable();
     },
   });
-
-  const ensureRegistration = async (): Promise<ServiceWorkerRegistration | undefined> => {
-    if (!registration) {
-      registration = await navigator.serviceWorker.getRegistration();
-    }
-    return registration;
-  };
 
   const inspect = async (): Promise<SwUpdateCheckResult> => {
     const reg = await ensureRegistration();
@@ -68,10 +74,11 @@ export function registerServiceWorker(): void {
     }
     lastCheckAt = Date.now();
     await reg.update();
-    if (reg.waiting) markSwUpdateAvailable();
+    const hasWaiting = hasWaitingSwUpdate(reg);
+    if (hasWaiting) markSwUpdateAvailable();
     return {
       hasRegistration: true,
-      hasWaiting: Boolean(reg.waiting),
+      hasWaiting,
       hasInstalling: Boolean(reg.installing),
     };
   };
@@ -83,7 +90,7 @@ export function registerServiceWorker(): void {
   const waitForWaiting = async (timeoutMs: number): Promise<SwWaitOutcome> => {
     const reg = await ensureRegistration();
     if (!reg) return 'no-registration';
-    if (reg.waiting) {
+    if (hasWaitingSwUpdate(reg)) {
       markSwUpdateAvailable();
       return 'ready';
     }
@@ -104,7 +111,11 @@ export function registerServiceWorker(): void {
       const watchWorker = (worker: ServiceWorker | null) => {
         if (!worker) return;
         const onStateChange = () => {
-          if (worker.state === 'installed' || worker.state === 'activated' || reg.waiting) {
+          if (
+            (worker.state === 'installed' && Boolean(reg.active)) ||
+            worker.state === 'activated' ||
+            hasWaitingSwUpdate(reg)
+          ) {
             finish('ready');
           }
         };
