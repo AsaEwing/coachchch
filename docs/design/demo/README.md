@@ -10,3 +10,4 @@ do not import them into `src/`, and do not ship them in the build.
 - `Analysis.dc.html` — weekly muscle rings and muscle-location figure (M12)
 - `Palettes.dc.html` + `theme.js` — six colour themes, dark and light (M12)
 - `Personal.dc.html` — onboarding (language, theme, mode), solo "Today" home, bottom navigation (M13)
+- `Import.dc.html` — import plain-text workout shares from Hevy / Gymwork: paste, preview and map exercises, confirm (v0.2.0 candidate)

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>從其他 App 匯入</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+textarea{font:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <div style="display: flex; gap: 4px; padding: 6px 8px; background: var(--inset); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted)">
+    <span style="align-self: center">Demo 畫面：</span>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3">
+      <button onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line)">
+    <button onClick="{{back}}" aria-label="返回" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); font-size: 20px">‹</button>
+    <div style="flex: 1">
+      <div style="font-size: 17px; font-weight: 700">{{headTitle}}</div>
+      <div style="font-size: 12px; color: var(--muted)">{{headSub}}</div>
+    </div>
+  </div>
+
+  <sc-if value="{{isPaste}}">
+    <div style="flex: 1; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 13px; color: var(--muted); line-height: 1.5">在 Hevy 或 Gymwork 按「分享」→「複製文字」，再貼到下面。文字只在這台裝置上解析，不會上傳。</div>
+      <div style="display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted)">
+        <span>範例：</span>
+        <button onClick="{{useHevy}}" style="{{hevyBtn}}">Hevy</button>
+        <button onClick="{{useGym}}" style="{{gymBtn}}">Gymwork</button>
+        <button onClick="{{useClear}}" style="{{clearBtn}}">清空</button>
+      </div>
+      <textarea value="{{text}}" onInput="{{onText}}" placeholder="貼上分享文字…" style="flex: 1; min-height: 380px; resize: none; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13px; line-height: 1.5"></textarea>
+      <div style="{{detectStyle}}">{{detectText}}</div>
+    </div>
+    <div style="padding: 12px 16px 20px; border-top: 1px solid var(--line)">
+      <button onClick="{{toPreview}}" style="{{primary}}">{{pasteCta}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isPreview}}">
+    <div style="flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line)">
+        <div style="display: flex; gap: 8px; align-items: center">
+          <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--accent-dim); color: var(--text)">{{p.src}}</span>
+          <span style="font-size: 16px; font-weight: 700">{{p.title}}</span>
+        </div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px">{{p.when}}</div>
+      </div>
+      <div style="display: flex; gap: 12px; font-size: 12px; color: var(--muted)">
+        <span>✓ 已對應 {{cnt.ok}}</span><span style="color: var(--warn)">? 請確認 {{cnt.guess}}</span><span>＋ 新動作 {{cnt.neu}}</span>
+      </div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+        <div style="padding: 10px 12px; border-radius: 12px; background: var(--surface); border: {{r.border}}">
+          <div style="display: flex; gap: 8px; align-items: baseline">
+            <span style="flex: 1; font-size: 14px; font-weight: 600">{{r.ext}}</span>
+            <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; {{r.chip}}">{{r.status}}</span>
+          </div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 2px">{{r.sets}}</div>
+          <button onClick="{{r.open}}" style="margin-top: 8px; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--inset); color: var(--text); text-align: left">
+            <span style="color: var(--muted)">→</span>
+            <span style="flex: 1; font-size: 14px; {{r.targetStyle}}">{{r.target}}</span>
+            <span style="color: var(--muted)">▾</span>
+          </button>
+        </div>
+      </sc-for>
+      <sc-if value="{{hasBad}}">
+        <div style="padding: 10px 12px; border-radius: 12px; background: var(--warn-dim); font-size: 12px; line-height: 1.5">
+          <div style="font-weight: 700">有 {{badCount}} 行看不懂，將略過：</div>
+          <sc-for list="{{bad}}" as="b" hint-placeholder-count="1"><div style="font-family: monospace">{{b}}</div></sc-for>
+        </div>
+      </sc-if>
+      <div style="font-size: 12px; color: var(--muted); line-height: 1.5">熱身組一律當正式組匯入。重量照原單位保存（kg／lb 不換算）。總訓練量、卡路里、連結會忽略。</div>
+    </div>
+    <div style="padding: 12px 16px 20px; border-top: 1px solid var(--line)">
+      <button onClick="{{toConfirm}}" style="{{primary}}">下一步</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isConfirm}}">
+    <div style="flex: 1; overflow: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; color: var(--muted)">Demo 模式切換</div>
+        <div style="display: flex; gap: 8px">
+          <button onClick="{{mSelf}}" style="{{selfSeg}}">個人模式</button>
+          <button onClick="{{mCoach}}" style="{{coachSeg}}">教練模式</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 13px; color: var(--muted)">匯入到</div>
+        <sc-if value="{{isSelf}}">
+          <div style="padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-size: 15px">我（個人模式自動選定）</div>
+        </sc-if>
+        <sc-if value="{{isCoach}}">
+          <sc-for list="{{trainees}}" as="t" hint-placeholder-count="3">
+            <button onClick="{{t.pick}}" style="{{t.style}}">{{t.name}}</button>
+          </sc-for>
+        </sc-if>
+      </div>
+      <sc-if value="{{hasDup}}">
+        <div style="padding: 12px; border-radius: 12px; background: var(--warn-dim); display: flex; flex-direction: column; gap: 8px">
+          <div style="font-size: 14px; font-weight: 700">可能重複</div>
+          <div style="font-size: 13px; line-height: 1.5">{{dupText}}</div>
+          <div style="display: flex; gap: 8px">
+            <button onClick="{{dupKeep}}" style="{{dupKeepStyle}}">仍然匯入</button>
+            <button onClick="{{dupSkip}}" style="{{dupSkipStyle}}">不要匯入</button>
+          </div>
+        </div>
+      </sc-if>
+      <div style="padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+        <div style="font-weight: 700">{{p.title}}</div>
+        <div style="color: var(--muted); font-size: 13px">{{p.when}}</div>
+        <sc-for list="{{summary}}" as="s" hint-placeholder-count="4">
+          <div style="display: flex"><span style="flex: 1; color: var(--muted)">{{s.k}}</span><span>{{s.v}}</span></div>
+        </sc-for>
+      </div>
+      <button onClick="{{toggleRemember}}" style="display: flex; gap: 10px; align-items: center; min-height: 44px; border: 0; background: transparent; color: var(--text); text-align: left; padding: 0">
+        <span style="{{rememberBox}}">{{rememberMark}}</span>
+        <span style="font-size: 14px">記住這些動作對應，下次自動套用<br><span style="font-size: 12px; color: var(--muted)">存進專案檔，換手機也保留</span></span>
+      </button>
+      <div style="font-size: 12px; color: var(--muted)">匯入前會先自動下載一份備份。</div>
+    </div>
+    <div style="padding: 12px 16px 20px; border-top: 1px solid var(--line)">
+      <button onClick="{{doImport}}" style="{{importBtn}}">{{importCta}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}">
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 96px; padding: 12px 14px; border-radius: 12px; background: var(--accent); color: var(--on); font-size: 14px; font-weight: 600">{{toast}}</div>
+  </sc-if>
+
+  <sc-if value="{{sheetOpen}}">
+    <div onClick="{{closeSheet}}" style="position: absolute; inset: 0; background: rgba(0,0,0,.45)"></div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; max-height: 75%; overflow: auto; padding: 16px; border-radius: 16px 16px 0 0; background: var(--bg); border-top: 1px solid var(--line2); display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 12px; color: var(--muted)">「{{sheet.ext}}」要對應到</div>
+      <div style="height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); display: flex; align-items: center; padding: 0 12px; color: var(--muted); font-size: 14px">🔍 搜尋動作庫…</div>
+      <div style="font-size: 12px; color: var(--muted); margin-top: 4px">建議</div>
+      <sc-for list="{{sheet.cands}}" as="c" hint-placeholder-count="3">
+        <button onClick="{{c.pick}}" style="{{c.style}}">
+          <span style="flex: 1">{{c.name}}</span><span style="font-size: 12px; color: var(--muted)">{{c.score}}</span>
+        </button>
+      </sc-for>
+      <button onClick="{{sheet.asNew}}" style="{{sheet.newStyle}}"><span style="flex: 1">＋ 建立為自訂動作「{{sheet.clean}}」</span></button>
+      <button onClick="{{sheet.skip}}" style="{{sheet.skipStyle}}"><span style="flex: 1">略過這個動作，不匯入</span></button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const HEVY = `第二天 拉-背肩
+2026年8月13日星期四20:21
+
+闊背肌下拉 （滑輪機）
+組 1: 28.5 kg x 8
+組 2: 35.5 kg x 8
+組 3: 40 kg x 8
+組 4: 40 kg x 8
+組 5: 40 kg x 8
+
+坐姿滑輪划船 - 直握把
+組 1: 50 kg x 8
+組 2: 50 kg x 8
+組 3: 45 kg x 8
+組 4: 45 kg x 8
+
+坐姿斜下拉划船
+組 1: 40 kg x 8
+組 2: 36.25 kg x 8
+組 3: 36.25 kg x 8
+組 4: 32.25 kg x 8
+組 5: 32.25 kg x 8
+
+單臂飛鳥
+組 1: 2.5 kg x 10
+組 2: 2.5 kg x 10
+組 3: 2.5 kg x 10
+組 4: 2.5 kg x 10
+組 5: 2.5 kg x 10
+組 6: 2.5 kg x 10
+組 7: 3.75 kg x 10
+組 8: 3.75 kg x 10
+
+等側划船 （訓練機）
+組 1: 32 kg x 8
+組 2: 32 kg x 8
+組 3: 32 kg x 8
+
+傳教式彎舉 （訓練機）
+組 1: 46 kg x 6
+組 2: 41.5 kg x 6
+組 3: 41.5 kg x 5
+組 4: 39 kg x 6
+組 5: 32 kg x 6
+
+@hevyapp
+https://hevy.com/workout/zWBJtXLAYkA`;
+// Reconstructed Gymwork sample (structure from 書回's paste; set values illustrative).
+const GYM = `[My 拉]
+2026年 12月 6日
+1小時51分
+
+單臂滑輪划船
+34.5kg x 8次
+34.5kg x 8次
+34.5kg x 8次
+
+高位划船機
+70lbs x 8次
+70lbs x 8次
+80lbs x 8次
+
+二頭彎舉機
+25kg x 10次
+25kg x 10次
+25kg x 9次
+
+總訓練量: 8,724kg
+卡路里: 320kcal
+#짐워크`;
+// Fake exercise library: name, aliases, equipment.
+const LIB = [
+  ['滑輪下拉', ['闊背肌下拉', '寬握滑輪下拉', 'lat pulldown'], 'cable'],
+  ['坐姿纜繩划船', ['坐姿滑輪划船', 'seated cable row'], 'cable'],
+  ['單臂纜繩划船', ['單臂滑輪划船'], 'cable'],
+  ['單臂啞鈴划船', ['one arm dumbbell row'], 'dumbbell'],
+  ['機械划船', ['划船機', '高位划船', 'machine row'], 'machine'],
+  ['單邊機械划船', ['iso-lateral row'], 'machine'],
+  ['反向飛鳥', ['後三角飛鳥', '反向蝴蝶機', 'reverse fly'], 'machine'],
+  ['纜繩側平舉', ['cable lateral raise'], 'cable'],
+  ['牧師椅彎舉', ['傳教士彎舉', 'preacher curl'], 'barbell'],
+  ['機械牧師椅彎舉', ['機械傳教士彎舉', 'machine preacher curl'], 'machine'],
+  ['機械二頭彎舉', ['二頭肌訓練機'], 'machine'],
+  ['槓鈴彎舉', ['barbell curl'], 'barbell'],
+  ['槓鈴划船', ['俯身划船'], 'barbell'],
+  ['引體向上', ['pull up'], 'bodyweight'],
+  ['面拉', ['face pull'], 'cable']
+];
+const EQ = { '滑輪機': 'cable', '纜繩': 'cable', '訓練機': 'machine', '機械': 'machine', '啞鈴': 'dumbbell', '槓鈴': 'barbell' };
+// Mapping remembered from an earlier import (stored in the project file).
+const REMEMBERED = { '單臂滑輪划船': '單臂纜繩划船' };
+
+const norm = (s) => s.toLowerCase().replace(/[（(][^）)]*[）)]/g, '').replace(/[\s\-–—_·・/]/g, '');
+function bigrams(s) { const a = []; for (let i = 0; i < s.length - 1; i++) a.push(s.slice(i, i + 2)); return a.length ? a : [s]; }
+function sim(a, b) {
+  const A = bigrams(a), B = bigrams(b).slice(); let hit = 0;
+  A.forEach((g) => { const j = B.indexOf(g); if (j >= 0) { hit++; B.splice(j, 1); } });
+  return (2 * hit) / (A.length + bigrams(b).length);
+}
+function match(ext) {
+  if (REMEMBERED[ext]) return { status: 'remembered', target: REMEMBERED[ext], cands: [] };
+  const n = norm(ext), paren = (ext.match(/[（(]([^）)]*)[）)]/) || [])[1] || '';
+  const eq = Object.keys(EQ).find((k) => paren.includes(k) || ext.includes(k));
+  const scored = LIB.map(([name, al, e]) => {
+    const names = [name, ...al].map(norm);
+    if (names.includes(n)) return { name, s: 1, exact: true };
+    let s = Math.max(...names.map((x) => sim(n, x)));
+    if (eq && EQ[eq] === e) s += 0.15;
+    return { name, s: Math.min(s, 0.99) };
+  }).sort((a, b) => b.s - a.s);
+  if (scored[0].exact) return { status: 'ok', target: scored[0].name, cands: scored.slice(0, 3) };
+  const cands = scored.filter((x) => x.s >= 0.3).slice(0, 3);
+  if (cands.length && cands[0].s >= 0.45) return { status: 'guess', target: cands[0].name, cands };
+  return { status: 'new', target: null, cands };
+}
+function parse(text) {
+  const lines = text.split(/\r?\n/).map((l) => l.trim());
+  const src = /@hevyapp|hevy\.com/i.test(text) ? 'Hevy' : /#짐워크|gymwork/i.test(text) ? 'Gymwork' : null;
+  const setRe = /^(?:(?:組|set)\s*\d+\s*[:：]\s*)?([\d.,]+)\s*(kg|lbs?)\s*[x×]\s*(\d+)\s*次?$/i;
+  const ignore = /^(總訓練量|卡路里|total volume|calories|#|@|https?:)/i;
+  const dateRe = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/;
+  const durRe = /^(?:(\d+)\s*小時)?\s*(?:(\d+)\s*分)?$/;
+  let title = '', date = '', time = '', dur = '', cur = null; const ex = [], bad = [];
+  lines.forEach((l) => {
+    if (!l || ignore.test(l)) return;
+    if (!title) { title = l.replace(/^\[|\]$/g, ''); return; }
+    const d = l.match(dateRe);
+    if (d && !date) { date = d[1] + '/' + d[2] + '/' + d[3]; const t = l.match(/(\d{1,2}):(\d{2})\s*$/); if (t) time = t[1] + ':' + t[2]; return; }
+    if (!dur && !ex.length && /小時|分/.test(l) && durRe.test(l)) { dur = l; return; }
+    const m = l.match(setRe);
+    if (m) {
+      if (!cur) { bad.push(l); return; }
+      cur.sets.push({ v: parseFloat(m[1].replace(',', '')), u: /lb/i.test(m[2]) ? 'lb' : 'kg', r: +m[3] }); return;
+    }
+    if (/\d/.test(l) && /(kg|lb|次|x|×|組|set)/i.test(l)) { bad.push(l); return; }
+    cur = { ext: l, sets: [] }; ex.push(cur);
+  });
+  return { src, title, date, time, dur, ex: ex.filter((e) => e.sets.length), bad };
+}
+function setSummary(sets) {
+  const u = sets[0].u, vs = sets.map((s) => s.v), rs = sets.map((s) => s.r);
+  const lo = Math.min(...vs), hi = Math.max(...vs), rlo = Math.min(...rs), rhi = Math.max(...rs);
+  const w = lo === hi ? lo + ' ' + u : lo + '–' + hi + ' ' + u, r = rlo === rhi ? rlo : rlo + '–' + rhi;
+  return sets.length + ' 組 · ' + w + ' × ' + r;
+}
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'paste', text: HEVY, sample: 'hevy', choice: {}, sheet: null, mode: 'self', who: 0, dup: 'keep', remember: true, toast: '' };
+  }
+  renderVals() {
+    const st = this.state;
+    const go = (s) => () => this.setState({ screen: s, sheet: null, toast: '' });
+    const pill = (on) => 'height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12px; ' + (on ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--text)');
+    const seg = (on) => 'flex: 1; height: 44px; border-radius: 10px; font-size: 14px; ' + (on ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--text)');
+    const opt = (on) => 'display: flex; align-items: center; min-height: 44px; border-radius: 10px; text-align: left; padding: 0 12px; font-size: 14px; background: var(--surface); color: var(--text); border: ' + (on ? '2px solid var(--accent)' : '1px solid var(--line)');
+    const tabs = [['paste', '1 貼上'], ['preview', '2 預覽對應'], ['confirm', '3 確認匯入']].map(([k, l]) => ({
+      label: l, go: go(k),
+      style: 'height: 28px; padding: 0 8px; border-radius: 6px; font-size: 11px; ' + (st.screen === k ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--muted)')
+    }));
+    const P = parse(st.text);
+    const ok = P.ex.length > 0;
+    const rows = P.ex.map((e, i) => {
+      const m = match(e.ext), c = st.choice[e.ext];
+      const target = c ? c.target : m.target, kind = c ? c.kind : (m.status === 'new' ? 'new' : 'lib');
+      const status = c ? (kind === 'skip' ? '略過' : kind === 'new' ? '新動作' : '已選擇') : { ok: '已對應', remembered: '已記住', guess: '請確認', new: '新動作' }[m.status];
+      const warn = !c && m.status === 'guess';
+      const chip = kind === 'skip' ? 'background: var(--inset); color: var(--muted)' : warn ? 'background: var(--warn-dim); color: var(--warn)' : kind === 'new' ? 'background: var(--over-dim); color: var(--over)' : 'background: var(--accent-dim); color: var(--text)';
+      const clean = e.ext.replace(/\s*[（(][^）)]*[）)]\s*/g, '').trim();
+      return {
+        e, m, kind, clean, warn, ext: e.ext, sets: setSummary(e.sets), status, chip,
+        border: warn ? '1px solid var(--warn)' : '1px solid var(--line)',
+        target: kind === 'skip' ? '不匯入' : kind === 'new' ? '建立自訂動作「' + clean + '」' : target,
+        targetStyle: kind === 'skip' ? 'color: var(--muted); text-decoration: line-through' : '',
+        open: () => this.setState({ sheet: i })
+      };
+    });
+    const cnt = { ok: rows.filter((r) => !r.warn && r.kind === 'lib').length, guess: rows.filter((r) => r.warn).length, neu: rows.filter((r) => r.kind === 'new').length };
+    let sheet = null;
+    if (st.sheet != null && rows[st.sheet]) {
+      const r = rows[st.sheet], set = (v) => () => this.setState({ sheet: null, choice: Object.assign({}, st.choice, { [r.ext]: v }) });
+      const cands = r.m.status === 'remembered' ? [{ name: r.m.target, s: 1 }] : r.m.cands;
+      sheet = {
+        ext: r.ext, clean: r.clean,
+        cands: cands.map((c) => ({ name: c.name, score: Math.round(c.s * 100) + '%', style: opt(r.kind === 'lib' && r.target === c.name), pick: set({ kind: 'lib', target: c.name }) })),
+        asNew: set({ kind: 'new' }), newStyle: opt(r.kind === 'new'),
+        skip: set({ kind: 'skip' }), skipStyle: opt(r.kind === 'skip')
+      };
+    }
+    const used = rows.filter((r) => r.kind !== 'skip');
+    const nSets = used.reduce((a, r) => a + r.e.sets.length, 0);
+    const learn = rows.filter((r) => r.kind === 'lib' && r.m.status !== 'ok' && r.m.status !== 'remembered').length;
+    const isDup = P.src === 'Hevy';
+    const skipAll = isDup && st.dup === 'skip';
+    const trainees = ['王小明', '陳美玲', '林大偉'].map((n, i) => ({ name: n, pick: () => this.setState({ who: i }), style: opt(st.who === i) }));
+    const primary = (on) => 'width: 100%; height: 48px; border-radius: 12px; border: 0; font-size: 16px; font-weight: 700; ' + (on ? 'background: var(--accent); color: var(--on)' : 'background: var(--inset); color: var(--muted)');
+    const when = [P.date, P.time && '開始 ' + P.time, P.dur && '時長 ' + P.dur].filter(Boolean).join(' · ') || '（沒有日期，將用今天）';
+    return {
+      tabs,
+      headTitle: { paste: '從其他 App 匯入', preview: '預覽與對應動作', confirm: '確認匯入' }[st.screen],
+      headSub: { paste: '設定 › 資料 › 匯入文字紀錄', preview: '點每個動作可以更改對應', confirm: '最後一步' }[st.screen],
+      back: st.screen === 'confirm' ? go('preview') : go('paste'),
+      isPaste: st.screen === 'paste', isPreview: st.screen === 'preview', isConfirm: st.screen === 'confirm',
+      text: st.text, onText: (ev) => this.setState({ text: ev.target.value, sample: '', choice: {} }),
+      useHevy: () => this.setState({ text: HEVY, sample: 'hevy', choice: {} }),
+      useGym: () => this.setState({ text: GYM, sample: 'gym', choice: {} }),
+      useClear: () => this.setState({ text: '', sample: '', choice: {} }),
+      hevyBtn: pill(st.sample === 'hevy'), gymBtn: pill(st.sample === 'gym'), clearBtn: pill(false),
+      detectText: !st.text.trim() ? '等待貼上…' : ok ? '辨識為 ' + (P.src || '通用格式') + '：' + P.ex.length + ' 個動作、' + P.ex.reduce((a, e) => a + e.sets.length, 0) + ' 組' : '看不懂這段文字。目前支援 Hevy、Gymwork 的分享文字。',
+      detectStyle: 'font-size: 13px; padding: 10px 12px; border-radius: 10px; ' + (ok ? 'background: var(--accent-dim)' : st.text.trim() ? 'background: var(--warn-dim)' : 'color: var(--muted)'),
+      pasteCta: '解析', primary: primary(true),
+      toPreview: ok ? go('preview') : () => {},
+      p: { src: P.src || '通用', title: P.title || '未命名訓練', when },
+      rows, cnt, hasBad: P.bad.length > 0, bad: P.bad, badCount: P.bad.length,
+      toConfirm: go('confirm'),
+      sheetOpen: !!sheet, sheet: sheet || { cands: [] }, closeSheet: () => this.setState({ sheet: null }),
+      isSelf: st.mode === 'self', isCoach: st.mode === 'coach',
+      selfSeg: seg(st.mode === 'self'), coachSeg: seg(st.mode === 'coach'),
+      mSelf: () => this.setState({ mode: 'self' }), mCoach: () => this.setState({ mode: 'coach' }), trainees,
+      hasDup: isDup, dupText: P.date + ' 已經有一筆「' + P.title + '」（6 個動作）。可能是之前匯入過。',
+      dupKeep: () => this.setState({ dup: 'keep' }), dupSkip: () => this.setState({ dup: 'skip' }),
+      dupKeepStyle: seg(st.dup === 'keep'), dupSkipStyle: seg(st.dup === 'skip'),
+      summary: [
+        { k: '動作', v: used.length + ' 個' + (rows.length - used.length ? '（略過 ' + (rows.length - used.length) + '）' : '') },
+        { k: '組數', v: nSets + ' 組' },
+        { k: '新建自訂動作', v: rows.filter((r) => r.kind === 'new').length + ' 個' },
+        { k: '新記住的對應', v: (st.remember ? learn : 0) + ' 個' }
+      ],
+      toggleRemember: () => this.setState({ remember: !st.remember }),
+      rememberMark: st.remember ? '✓' : '',
+      rememberBox: 'flex: none; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; ' + (st.remember ? 'background: var(--accent); color: var(--on)' : 'border: 2px solid var(--line2)'),
+      importCta: skipAll ? '不匯入，返回' : '匯入 ' + nSets + ' 組',
+      importBtn: primary(true),
+      doImport: () => this.setState({ toast: skipAll ? '已取消匯入' : '已下載備份，並匯入 ' + nSets + ' 組到「' + (st.mode === 'self' ? '我' : ['王小明', '陳美玲', '林大偉'][st.who]) + '」' }),
+      toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
