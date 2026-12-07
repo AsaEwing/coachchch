@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>回報動作對應</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <div style="display: flex; gap: 4px; padding: 6px 8px; background: var(--inset); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted)">
+    <span style="align-self: center">Demo 畫面：</span>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2">
+      <button onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line)">
+    <button onClick="{{back}}" aria-label="返回" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); font-size: 20px">‹</button>
+    <div style="flex: 1">
+      <div style="font-size: 17px; font-weight: 700">{{headTitle}}</div>
+      <div style="font-size: 12px; color: var(--muted)">設定 › 資料 › 回報動作對應</div>
+    </div>
+  </div>
+
+  <sc-if value="{{isPick}}">
+    <div style="flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 13px; color: var(--muted); line-height: 1.5">勾選要回報的項目。只會送出動作名稱與對應關係，<b style="color: var(--text)">不包含學生姓名、重量、次數、日期</b>。</div>
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: baseline; gap: 8px">
+            <span style="flex: 1; font-size: 14px; font-weight: 700">{{g.title}}</span>
+            <button onClick="{{g.toggleAll}}" style="height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 12px">{{g.allLabel}}</button>
+          </div>
+          <div style="font-size: 12px; color: var(--muted)">{{g.hint}}</div>
+          <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+            <button onClick="{{it.toggle}}" style="display: flex; gap: 10px; align-items: center; min-height: 52px; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-align: left">
+              <span style="{{it.box}}">{{it.mark}}</span>
+              <span style="flex: 1; min-width: 0">
+                <span style="display: block; font-size: 14px; {{it.textStyle}}">{{it.main}}</span>
+                <span style="display: block; font-size: 12px; color: var(--muted)">{{it.sub}}</span>
+              </span>
+              <span style="font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--inset); color: var(--muted)">{{it.tag}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+    <div style="padding: 12px 16px 20px; border-top: 1px solid var(--line)">
+      <button onClick="{{toOut}}" style="{{nextBtn}}">{{nextLabel}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isOut}}">
+    <div style="flex: 1; overflow: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; color: var(--muted)">以下就是會送出的完整內容，請確認沒有不想公開的資訊。GitHub Issue 是公開的。</div>
+      <div style="padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line)">
+        <div style="font-size: 12px; color: var(--muted)">標題</div>
+        <div style="font-size: 14px; font-weight: 600">{{issueTitle}}</div>
+      </div>
+      <pre style="margin: 0; padding: 12px; border-radius: 12px; background: var(--inset); border: 1px solid var(--line); font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-all; color: var(--text2)">{{body}}</pre>
+      <div style="{{lenStyle}}">{{lenText}}</div>
+      <div style="display: flex; gap: 8px; font-size: 12px; color: var(--muted); align-items: center">
+        <span>Demo：模擬內容過長</span>
+        <button onClick="{{toggleLong}}" style="{{longBtn}}">{{longLabel}}</button>
+      </div>
+    </div>
+    <div style="padding: 12px 16px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px">
+      <button onClick="{{openGh}}" style="{{ghBtn}}">{{ghLabel}}</button>
+      <button onClick="{{copy}}" style="{{copyBtn}}">複製文字</button>
+      <div style="font-size: 11px; color: var(--muted); text-align: center">沒有 GitHub 帳號？複製後傳給教練或貼到 Issue 即可。</div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}">
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 150px; padding: 12px 14px; border-radius: 12px; background: var(--accent); color: var(--on); font-size: 14px; font-weight: 600">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const ALIASES = [
+  { id: 'a1', src: 'Hevy', ext: '等側划船 （訓練機）', to: '單邊機械划船', toId: 'machine_iso_row' },
+  { id: 'a2', src: 'Hevy', ext: '傳教式彎舉 （訓練機）', to: '機械牧師椅彎舉', toId: 'machine_preacher_curl' },
+  { id: 'a3', src: 'Gymwork', ext: '高位划船機', to: '機械高位划船', toId: 'machine_high_row' },
+  { id: 'a4', src: 'Gymwork', ext: '二頭彎舉機', to: '機械二頭彎舉', toId: 'machine_curl' }
+];
+const CUSTOM = [
+  { id: 'c1', name: '坐姿斜下拉划船', eq: '纜繩', mus: '背闊肌、菱形肌', from: 'Hevy 匯入' },
+  { id: 'c2', name: '單臂飛鳥', eq: '纜繩', mus: '三角肌後束', from: 'Hevy 匯入' },
+  { id: 'c3', name: '地雷管單臂推', eq: '槓鈴', mus: '胸大肌上部、三角肌前束', from: '手動新增' }
+];
+const UNMATCHED = [
+  { id: 'u1', src: 'Hevy', ext: '單臂飛鳥', note: '已建立為自訂動作' },
+  { id: 'u2', src: 'Gymwork', ext: '史密斯機分腿蹲', note: '匯入時略過' }
+];
+const GH_LIMIT = 8000;
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const on = {}; [...ALIASES, ...CUSTOM, ...UNMATCHED].forEach((x) => { on[x.id] = true; });
+    this.state = { screen: 'pick', on, long: false, toast: '' };
+  }
+  renderVals() {
+    const st = this.state;
+    const go = (s) => () => this.setState({ screen: s, toast: '' });
+    const tabs = [['pick', '1 選擇項目'], ['out', '2 預覽與送出']].map(([k, l]) => ({
+      label: l, go: go(k),
+      style: 'height: 28px; padding: 0 8px; border-radius: 6px; font-size: 11px; ' + (st.screen === k ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--muted)')
+    }));
+    const flip = (id) => () => this.setState({ on: Object.assign({}, st.on, { [id]: !st.on[id] }) });
+    const item = (x, main, sub, tag) => ({
+      main, sub, tag, toggle: flip(x.id), mark: st.on[x.id] ? '✓' : '',
+      textStyle: st.on[x.id] ? '' : 'color: var(--muted); text-decoration: line-through',
+      box: 'flex: none; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 700; ' + (st.on[x.id] ? 'background: var(--accent); color: var(--on)' : 'border: 2px solid var(--line2)')
+    });
+    const grp = (title, hint, list, fn) => {
+      const all = list.every((x) => st.on[x.id]);
+      return {
+        title: title + '（' + list.filter((x) => st.on[x.id]).length + '/' + list.length + '）', hint,
+        allLabel: all ? '全部取消' : '全選',
+        toggleAll: () => { const on = Object.assign({}, st.on); list.forEach((x) => { on[x.id] = !all; }); this.setState({ on }); },
+        items: list.map(fn)
+      };
+    };
+    const groups = [
+      grp('動作對應', '你在匯入時確認或改選過的對應', ALIASES, (x) => item(x, x.ext + ' → ' + x.to, x.toId, x.src)),
+      grp('自訂動作', '動作庫沒有、由你新增的動作', CUSTOM, (x) => item(x, x.name, x.eq + ' · ' + x.mus, x.from)),
+      grp('比對不到的名稱', '匯入時找不到對應的外部名稱', UNMATCHED, (x) => item(x, x.ext, x.note, x.src))
+    ];
+    const a = ALIASES.filter((x) => st.on[x.id]), c = CUSTOM.filter((x) => st.on[x.id]), u = UNMATCHED.filter((x) => st.on[x.id]);
+    const n = a.length + c.length + u.length;
+    const lines = ['<!-- coachchch exercise report v1 -->', 'App 版本：v0.1.0 (1376191)', ''];
+    if (a.length) { lines.push('## 動作對應', '| 來源 | 外部名稱 | 對應動作 |', '|---|---|---|'); a.forEach((x) => lines.push('| ' + x.src + ' | ' + x.ext + ' | ' + x.to + ' (`' + x.toId + '`) |')); lines.push(''); }
+    if (c.length) { lines.push('## 自訂動作', '| 名稱 | 器材 | 主要肌群 |', '|---|---|---|'); c.forEach((x) => lines.push('| ' + x.name + ' | ' + x.eq + ' | ' + x.mus + ' |')); lines.push(''); }
+    if (u.length) { lines.push('## 比對不到的名稱', '| 來源 | 外部名稱 |', '|---|---|'); u.forEach((x) => lines.push('| ' + x.src + ' | ' + x.ext + ' |')); lines.push(''); }
+    const json = { v: 1, app: '1376191', aliases: a.map((x) => ({ source: x.src.toLowerCase(), name: x.ext, exerciseId: x.toId })), custom: c.map((x) => ({ name: x.name, equipment: x.eq, muscles: x.mus })), unmatched: u.map((x) => ({ source: x.src.toLowerCase(), name: x.ext })) };
+    lines.push('<details><summary>機器可讀資料</summary>', '', '```json', JSON.stringify(json), '```', '</details>');
+    const body = lines.join('\n');
+    const len = st.long ? 9420 : encodeURIComponent(body).length;
+    const tooLong = len > GH_LIMIT;
+    const btn = (on, primary) => 'width: 100%; height: 48px; border-radius: 12px; font-size: 16px; font-weight: 700; ' + (!on ? 'border: 0; background: var(--inset); color: var(--muted)' : primary ? 'border: 0; background: var(--accent); color: var(--on)' : 'border: 1px solid var(--line2); background: transparent; color: var(--text)');
+    return {
+      tabs, groups,
+      headTitle: st.screen === 'pick' ? '回報動作對應' : '預覽與送出',
+      back: go('pick'),
+      isPick: st.screen === 'pick', isOut: st.screen === 'out',
+      nextLabel: n ? '預覽（' + n + ' 項）' : '請至少勾選一項', nextBtn: btn(n > 0, true), toOut: n ? go('out') : () => {},
+      issueTitle: '[動作回報] ' + a.length + ' 個對應、' + c.length + ' 個自訂動作、' + u.length + ' 個未對應',
+      body,
+      lenText: tooLong ? '內容太長（' + len + ' 字元），無法直接帶進 GitHub。請按「複製文字」，再開 Issue 貼上。' : '長度 ' + len + ' / ' + GH_LIMIT + ' 字元，可以直接開 GitHub Issue。',
+      lenStyle: 'font-size: 12px; padding: 8px 12px; border-radius: 10px; ' + (tooLong ? 'background: var(--warn-dim)' : 'background: var(--accent-dim)'),
+      toggleLong: () => this.setState({ long: !st.long }), longLabel: st.long ? '開' : '關',
+      longBtn: 'height: 32px; padding: 0 12px; border-radius: 999px; font-size: 12px; ' + (st.long ? 'border: 0; background: var(--accent); color: var(--on)' : 'border: 1px solid var(--line); background: transparent; color: var(--text)'),
+      ghLabel: tooLong ? '複製並開啟空白 Issue' : '在 GitHub 回報 ↗',
+      ghBtn: btn(true, true),
+      openGh: () => this.setState({ toast: tooLong ? '已複製，並在新分頁開啟空白 Issue（Demo）' : '已在新分頁開啟 GitHub Issue（Demo）' }),
+      copyBtn: btn(true, false),
+      copy: () => this.setState({ toast: '已複製 ' + n + ' 項內容（Demo）' }),
+      toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

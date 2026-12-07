@@ -11,3 +11,4 @@ do not import them into `src/`, and do not ship them in the build.
 - `Palettes.dc.html` + `theme.js` — six colour themes, dark and light (M12)
 - `Personal.dc.html` — onboarding (language, theme, mode), solo "Today" home, bottom navigation (M13)
 - `Import.dc.html` — import plain-text workout shares from Hevy / Gymwork: paste, preview and map exercises, confirm (v0.2.0 candidate)
+- `Report.dc.html` — report exercise mappings and custom exercises via a prefilled GitHub Issue or copied text (v0.2.0 candidate)
