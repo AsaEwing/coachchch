@@ -5,7 +5,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { uuidv7 } from '../domain/ids';
 import type { EquipmentProfile } from '../domain/schema/equipment';
 import type { Exercise } from '../domain/schema/exercise';
-import { makeProject, makeSession, makeSet, makeTrainee, T0 } from '../domain/test-fixtures';
+import {
+  makeImportAlias,
+  makeProject,
+  makeSession,
+  makeSet,
+  makeTrainee,
+  T0,
+} from '../domain/test-fixtures';
 import { getBackupState, markExported, markFirstPromptShown } from './backup-state';
 import { encrypt } from './crypto';
 import {
@@ -95,7 +102,7 @@ describe('exportProject', () => {
     await repo.saveSettings({ ...(await repo.getSettings()), ownerName: '測試教練', mode: 'solo' });
     const p = await exportProject(repo, OPTS, NOW);
     expect(p).toMatchObject({
-      $schema: 'https://coachchch.hui.art/schema/coachchch.v3.schema.json',
+      $schema: 'https://coachchch.hui.art/schema/coachchch.v4.schema.json',
       scope: 'project',
       exportedAt: '2026-12-04T13:30:00.000Z',
       exportedBy: { mode: 'solo', name: '測試教練' },
@@ -103,6 +110,7 @@ describe('exportProject', () => {
     });
     expect(p.trainees).toHaveLength(2);
     expect(p.programs).toHaveLength(3);
+    expect(p.importAliases).toEqual([]);
   });
 
   it('falls back to coach mode and no name', async () => {
@@ -200,7 +208,7 @@ describe('readProjectFile', () => {
       issues: [],
     });
     expect(await readProjectFile('{"format":"other"}')).toMatchObject({ error: 'unknown_format' });
-    expect(await readProjectFile('{"format":"coachchch","schemaVersion":4}')).toMatchObject({
+    expect(await readProjectFile('{"format":"coachchch","schemaVersion":5}')).toMatchObject({
       error: 'newer_version',
     });
     const bad = await readProjectFile(
@@ -295,5 +303,25 @@ describe('mergeInto', () => {
     expect((await repo.get('trainees', b.id))?.notes).toBe('');
     expect((await repo.getSettings()).displayUnit).toBe('lb');
     expect((await getBackupState(db)).changedCount).toBe(2);
+  });
+
+  it('exports, replaces, and merges importAliases across project files', async () => {
+    const { repo } = setup();
+    const alias1 = await repo.save(
+      'importAliases',
+      makeImportAlias({ source: 'hevy', externalName: '闊背肌下拉' }),
+    );
+    const exported = await exportProject(repo, OPTS, NOW);
+    expect(exported.importAliases).toHaveLength(1);
+    expect(exported.importAliases[0]?.id).toBe(alias1.id);
+
+    const { repo: repo2 } = setup();
+    await replaceAll(repo2, exported, { backup: async () => undefined });
+    expect((await repo2.list('importAliases')).map((a) => a.id)).toEqual([alias1.id]);
+
+    const alias2 = makeImportAlias({ source: 'gymwork', externalName: '高位划船機' });
+    const summary = await mergeInto(repo2, makeProject({ importAliases: [alias2] }), NOW);
+    expect(summary).toEqual({ added: 1, updated: 0, conflicts: 0 });
+    expect(await repo2.list('importAliases')).toHaveLength(2);
   });
 });

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Link } from 'wouter';
 import type { ProjectFile } from '../../domain/schema/project';
 import type { Settings } from '../../domain/schema/settings';
 import { formatDateTime, useI18n } from '../../i18n';
@@ -127,6 +128,12 @@ export function BackupSection({
         <Button onClick={() => fileInputRef.current?.click()}>
           {t('settings.backup.importFile')}
         </Button>
+        <Link
+          href="/settings/import-text"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] transition-colors hover:bg-[var(--inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        >
+          {t('settings.backup.importText')}
+        </Link>
         <input
           ref={fileInputRef}
           type="file"

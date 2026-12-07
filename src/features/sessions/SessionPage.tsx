@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'wouter';
+import { Link, useLocation, useSearch } from 'wouter';
 import { resolveProfileId, traineeOverrideFor } from '../../domain/equipment';
 import { positionLabel, slotLabels } from '../../domain/program-ops';
 import type { PlannedSet, Program } from '../../domain/schema/program';
@@ -27,7 +27,8 @@ import {
   type SetRef,
 } from '../../domain/session-ops';
 import { sessionVolume } from '../../domain/volume';
-import { formatNumber, useI18n } from '../../i18n';
+import { formatDate, formatDateTime, formatNumber, useI18n } from '../../i18n';
+import { formatDurationText } from '../import-text/format';
 import { Button } from '../../ui/Button';
 import { ConfirmDialog, Dialog } from '../../ui/Dialog';
 import { Field, NumberInput, TextArea } from '../../ui/Field';
@@ -110,6 +111,8 @@ function Logger({
   const { t, locale } = useI18n();
   const repo = useRepo();
   const [, navigate] = useLocation();
+  const search = useSearch();
+  const importedNotice = new URLSearchParams(search).get('imported') === '1';
   const profiles = useEquipmentProfiles();
   const { byId } = useLibrary();
   const [session, setSession] = useState<Session>(initial);
@@ -188,7 +191,7 @@ function Logger({
   const title =
     week && day
       ? `${positionLabel({ weekIndex: week.index, dayIndex: day.index })}${day.name ? ` ${day.name}` : ''}`
-      : t('session.free');
+      : session.title || t('session.free');
 
   const nextSetNumber = useMemo(() => {
     if (!next) return null;
@@ -281,10 +284,23 @@ function Logger({
           <h2 className="truncate text-base font-semibold text-slate-100">{title}</h2>
           <p className="truncate text-xs text-slate-400">
             {trainee.nickname}
-            {session.startedAt && (
+            {session.startedAt && (active || session.endedAt) ? (
               <>
                 {' · '}
                 {t('session.elapsed')} <Elapsed from={session.startedAt} to={session.endedAt} />
+              </>
+            ) : (
+              <>
+                {' · '}
+                {session.startedAt
+                  ? formatDateTime(session.startedAt, locale)
+                  : formatDate(session.date, locale)}
+                {session.durationMin !== undefined && (
+                  <>
+                    {' · '}
+                    {formatDurationText(session.durationMin, t)}
+                  </>
+                )}
               </>
             )}
             {' · '}
@@ -308,6 +324,14 @@ function Logger({
       </header>
 
       <div className="flex flex-col gap-3 px-3">
+        {importedNotice && (
+          <p
+            role="status"
+            className="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-bg)] px-3 py-2 text-sm font-medium text-[var(--accent)]"
+          >
+            {t('textImport.importedBanner')}
+          </p>
+        )}
         {!active && (
           <p role="status" className="rounded-lg bg-slate-800 p-2 text-sm text-slate-300">
             {t(`session.status.${session.status}`)}

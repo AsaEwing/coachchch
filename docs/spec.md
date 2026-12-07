@@ -674,15 +674,15 @@ CLA.md                        # 個人貢獻者授權協議
 
 ---
 
-## 13. 資料結構（Schema v3）
+## 13. 資料結構（Schema v4）
 
 共通欄位：每個實體都有 `id`（UUID v7）、`createdAt`、`updatedAt`（ISO 8601），可選的 `deletedAt`。
 
 ```jsonc
 {
-  "$schema": "https://coachchch.hui.art/schema/coachchch.v3.schema.json",
+  "$schema": "https://coachchch.hui.art/schema/coachchch.v4.schema.json",
   "format": "coachchch",
-  "schemaVersion": 3,
+  "schemaVersion": 4,
   "appVersion": "0.1.0",
   "scope": "project",            // "project" | "trainee"
   "exportedAt": "2026-12-04T21:30:00+08:00",
@@ -788,10 +788,12 @@ CLA.md                        # 個人貢獻者授權協議
     {
       "id": "01JF...",
       "traineeId": "01JF...",
-      "programId": "01JF...", "weekId": "...", "dayId": "...",   // 自由訓練時為 null
+      "programId": "01JF...", "weekId": "...", "dayId": "...",   // 自由訓練或文字匯入時為 null
+      "title": "下肢推拉",           // 選填；自由訓練或匯入紀錄的標題
       "date": "2026-12-02",
-      "startedAt": "2026-12-02T19:05:00+08:00",
-      "endedAt": "2026-12-02T20:10:00+08:00",
+      "startedAt": "2026-12-02T19:05:00+08:00",  // 時間未知時為 null
+      "endedAt": "2026-12-02T20:10:00+08:00",    // 尚未結束或匯入未含結束時間時為 null
+      "durationMin": 65,             // 選填；外部匯入附帶的總時長（分鐘），不推算 endedAt
       "status": "completed",         // planned | in_progress | completed | skipped
       "bodyweight": { "value": 72.0, "unit": "kg" },
       "note": "",
@@ -827,6 +829,17 @@ CLA.md                        # 個人貢獻者授權協議
           ]
         }
       ]
+    }
+  ],
+
+  "importAliases": [
+    {
+      "id": "01JF...",
+      "source": "hevy",              // "hevy" | "gymwork"
+      "externalName": "incline bench press",  // 正規化後的外部動作名稱
+      "exerciseId": "bb_incline_bench_press",
+      "createdAt": "2026-12-04T21:20:00+08:00",
+      "updatedAt": "2026-12-04T21:20:00+08:00"
     }
   ],
 

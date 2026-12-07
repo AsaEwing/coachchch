@@ -54,6 +54,11 @@ const ProgramWizardPage = lazy(() =>
     default: m.ProgramWizardPage,
   })),
 );
+const TextImportPage = lazy(() =>
+  import('./features/import-text/TextImportPage').then((m) => ({
+    default: m.TextImportPage,
+  })),
+);
 
 export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
@@ -87,7 +92,7 @@ function AppBody() {
 
 function SourceFooter({ padded }: { padded: boolean }) {
   const { t } = useI18n();
-  const [isSettings] = useRoute('/settings');
+  const [isSettings] = useRoute('/settings/*?');
   const [isSession] = useRoute('/sessions/:id');
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
   if (isSettings || isPrint) return null;
@@ -115,7 +120,7 @@ function Shell({ settings }: { settings: Settings }) {
   const soloTrainee = useSoloTrainee();
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
   const [isSession] = useRoute('/sessions/:id');
-  const [isSettings] = useRoute('/settings');
+  const [isSettings] = useRoute('/settings/*?');
   const showChrome = !isSession && !isPrint;
 
   return (
@@ -192,6 +197,9 @@ function ContentRoutes({
         <Route path="/exercises">
           <ExercisesPage />
         </Route>
+        <Route path="/settings/import-text">
+          <TextImportPage />
+        </Route>
         <Route path="/settings">
           <SettingsPage />
         </Route>
@@ -209,7 +217,7 @@ function CoachLayout() {
   const [isHome] = useRoute('/');
   const [isTemplates] = useRoute('/templates/*?');
   const [isTools] = useRoute('/tools/*?');
-  const [isSettings] = useRoute('/settings');
+  const [isSettings] = useRoute('/settings/*?');
   const [isExercises] = useRoute('/exercises');
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
   const showList = !isTemplates && !isTools && !isSettings && !isExercises && !isPrint;

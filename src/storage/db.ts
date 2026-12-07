@@ -3,6 +3,7 @@
 import Dexie, { type Table } from 'dexie';
 import type { EquipmentProfile } from '../domain/schema/equipment';
 import type { Exercise } from '../domain/schema/exercise';
+import type { ImportAlias } from '../domain/schema/import-alias';
 import type { Program } from '../domain/schema/program';
 import type { Session } from '../domain/schema/session';
 import type { Trainee } from '../domain/schema/trainee';
@@ -18,6 +19,7 @@ export interface EntityMap {
   sessions: Session;
   equipmentProfiles: EquipmentProfile;
   customExercises: Exercise;
+  importAliases: ImportAlias;
 }
 export type EntityTableName = keyof EntityMap;
 
@@ -27,6 +29,7 @@ export const ENTITY_TABLES: readonly EntityTableName[] = [
   'sessions',
   'equipmentProfiles',
   'customExercises',
+  'importAliases',
 ];
 
 export const DB_NAME = 'coachchch';
@@ -38,6 +41,7 @@ export class CoachchchDB extends Dexie {
   sessions!: Table<Session, string>;
   equipmentProfiles!: Table<EquipmentProfile, string>;
   customExercises!: Table<Exercise, string>;
+  importAliases!: Table<ImportAlias, string>;
   kv!: Table<KvRow, string>;
 
   constructor(name: string = DB_NAME) {
@@ -49,6 +53,9 @@ export class CoachchchDB extends Dexie {
       equipmentProfiles: '&id',
       customExercises: '&id',
       kv: '&key',
+    });
+    this.version(2).stores({
+      importAliases: '&id, [source+externalName]',
     });
   }
 

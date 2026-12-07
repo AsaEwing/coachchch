@@ -4,13 +4,14 @@ import { z } from 'zod';
 import { IsoDateTime } from './common';
 import { EquipmentProfile } from './equipment';
 import { Exercise } from './exercise';
+import { ImportAlias } from './import-alias';
 import { Program } from './program';
 import { Session } from './session';
 import { Settings } from './settings';
 import { Trainee } from './trainee';
 
-export const CURRENT_SCHEMA_VERSION = 3;
-export const SCHEMA_URL = 'https://coachchch.hui.art/schema/coachchch.v3.schema.json';
+export const CURRENT_SCHEMA_VERSION = 4;
+export const SCHEMA_URL = 'https://coachchch.hui.art/schema/coachchch.v4.schema.json';
 
 export const ProjectFile = z.object({
   $schema: z.string().optional(),
@@ -23,6 +24,7 @@ export const ProjectFile = z.object({
   settings: Settings,
   equipmentProfiles: z.array(EquipmentProfile),
   customExercises: z.array(Exercise),
+  importAliases: z.array(ImportAlias).default([]),
   trainees: z.array(Trainee),
   programs: z.array(Program),
   sessions: z.array(Session),

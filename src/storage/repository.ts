@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import { TOMBSTONE_RETENTION_DAYS } from '../domain/merge';
 import { EquipmentProfile } from '../domain/schema/equipment';
 import { Exercise } from '../domain/schema/exercise';
+import { ImportAlias } from '../domain/schema/import-alias';
 import { Program } from '../domain/schema/program';
 import { Session } from '../domain/schema/session';
 import { DEFAULT_SETTINGS, Settings } from '../domain/schema/settings';
@@ -19,6 +20,7 @@ const SCHEMAS: { [K in EntityTableName]: z.ZodType<EntityMap[K]> } = {
   sessions: Session,
   equipmentProfiles: EquipmentProfile,
   customExercises: Exercise,
+  importAliases: ImportAlias,
 };
 
 const SETTINGS_KEY = 'settings';
@@ -29,11 +31,34 @@ export type Draft<T> = Omit<T, 'createdAt' | 'updatedAt'> & {
   updatedAt?: string;
 };
 
+/** Payload written atomically when importing a workout from external text. */
+export interface ImportSavePayload {
+  readonly newCustomExercises: readonly Draft<Exercise>[];
+  readonly session: Draft<Session>;
+  readonly aliasesToSave: readonly Draft<ImportAlias>[];
+}
+
 export class Repository {
   constructor(
     readonly db: CoachchchDB,
     private readonly clock: Clock = systemClock,
   ) {}
+
+  private async putInTx<K extends EntityTableName>(
+    name: K,
+    draft: Draft<EntityMap[K]>,
+    iso: string,
+  ): Promise<EntityMap[K]> {
+    const table = this.db.entityTable(name);
+    const existing = await table.get(draft.id);
+    const record = SCHEMAS[name].parse({
+      ...draft,
+      createdAt: existing?.createdAt ?? draft.createdAt ?? iso,
+      updatedAt: iso,
+    });
+    await table.put(record);
+    return record;
+  }
 
   /** Validate, stamp createdAt/updatedAt and write; marks the entity as changed since export. */
   async save<K extends EntityTableName>(
@@ -43,16 +68,35 @@ export class Repository {
     const now = this.clock.now();
     const table = this.db.entityTable(name);
     return this.db.transaction('rw', table, this.db.kv, async () => {
-      const existing = await table.get(draft.id);
-      const record = SCHEMAS[name].parse({
-        ...draft,
-        createdAt: existing?.createdAt ?? draft.createdAt ?? now.toISOString(),
-        updatedAt: now.toISOString(),
-      });
-      await table.put(record);
+      const record = await this.putInTx(name, draft, now.toISOString());
       await markChanged(this.db, [`${name}:${draft.id}`], now);
       return record;
     });
+  }
+
+  /** Atomically write imported custom exercises, session, and aliases inside a single transaction. */
+  async saveImport(payload: ImportSavePayload): Promise<Session> {
+    const now = this.clock.now();
+    const iso = now.toISOString();
+    return this.db.transaction(
+      'rw',
+      [this.db.customExercises, this.db.sessions, this.db.importAliases, this.db.kv],
+      async () => {
+        const changedIds: string[] = [];
+        for (const ex of payload.newCustomExercises) {
+          await this.putInTx('customExercises', ex, iso);
+          changedIds.push(`customExercises:${ex.id}`);
+        }
+        const savedSession = await this.putInTx('sessions', payload.session, iso);
+        changedIds.push(`sessions:${savedSession.id}`);
+        for (const alias of payload.aliasesToSave) {
+          await this.putInTx('importAliases', alias, iso);
+          changedIds.push(`importAliases:${alias.id}`);
+        }
+        await markChanged(this.db, changedIds, now);
+        return savedSession;
+      },
+    );
   }
 
   /** Live (not deleted) entity by id. */
