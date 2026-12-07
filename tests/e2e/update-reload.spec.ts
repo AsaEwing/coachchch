@@ -298,7 +298,7 @@ test('cross-Dexie-version (v1 -> v2) update with a second open tab shows blocked
   }
 });
 
-test('real IndexedDB VersionError shows "please update app" instead of crashing LibraryProvider to blank screen', async ({
+test('future native IndexedDB version (without kv.schemaVersion) shows "please update app" instead of crashing to blank screen', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -308,7 +308,8 @@ test('real IndexedDB VersionError shows "please update app" instead of crashing 
   const pageErrors: string[] = [];
   page.on('pageerror', (e) => pageErrors.push(String(e)));
 
-  // Seed coachchch DB at IDB version 999 from /version.json (no app JS loaded yet) so the first load of / hits a genuine VersionError
+  // Seed coachchch DB at IDB version 999 with an empty kv store (no kv.schemaVersion) from /version.json
+  // so the first load of / exercises the native-version fallback guard cleanly without page errors.
   await page.goto('/version.json');
   await page.evaluate(async () => {
     await new Promise<void>((resolve, reject) => {

@@ -98,16 +98,36 @@ describe('checkAndStampSchemaVersion', () => {
     }
   });
 
-  it('returns too_new when native IndexedDB version is higher than Dexie declared verno * 10', async () => {
+  it('uses native IndexedDB version only as fallback when kv.schemaVersion is absent', async () => {
     const { db } = setup();
     try {
       await db.open();
-      const fakeBackend = { version: Math.round(db.verno * 10) + 10 } as IDBDatabase;
-      const backendSpy = vi.spyOn(db, 'backendDB').mockReturnValue(fakeBackend);
+      // Simulate Dexie SchemaDiff bumping native version (e.g. 20 -> 21) while kv.schemaVersion is present.
+      const bumpedBackend = { version: Math.round(db.verno * 10) + 1 } as IDBDatabase;
+      const backendSpy = vi.spyOn(db, 'backendDB').mockReturnValue(bumpedBackend);
+
+      // 1. Native version > verno * 10, AND no kv.schemaVersion -> too_new
       expect(await checkAndStampSchemaVersion(db)).toEqual({
         kind: 'too_new',
         storedVersion: null,
       });
+
+      // 2. Native version > verno * 10, AND kv.schemaVersion === currentVersion -> ok (must NOT lock out!)
+      await db.kv.put({ key: SCHEMA_VERSION_KEY, value: CURRENT_SCHEMA_VERSION });
+      expect(await checkAndStampSchemaVersion(db)).toEqual({ kind: 'ok' });
+
+      // 3. Native version > verno * 10, AND kv.schemaVersion < currentVersion -> upgrades cleanly to ok
+      await db.kv.put({ key: SCHEMA_VERSION_KEY, value: 1 });
+      expect(await checkAndStampSchemaVersion(db)).toEqual({ kind: 'ok' });
+      expect((await db.kv.get(SCHEMA_VERSION_KEY))?.value).toBe(CURRENT_SCHEMA_VERSION);
+
+      // 4. Native version > verno * 10, AND kv.schemaVersion > currentVersion -> too_new with storedVersion
+      await db.kv.put({ key: SCHEMA_VERSION_KEY, value: CURRENT_SCHEMA_VERSION + 1 });
+      expect(await checkAndStampSchemaVersion(db)).toEqual({
+        kind: 'too_new',
+        storedVersion: CURRENT_SCHEMA_VERSION + 1,
+      });
+
       backendSpy.mockRestore();
     } finally {
       await db.delete();

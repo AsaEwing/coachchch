@@ -47,16 +47,21 @@ export async function checkAndStampSchemaVersion(
 ): Promise<DbGuardStatus> {
   try {
     const existing = await db.kv.get(SCHEMA_VERSION_KEY);
-    if (typeof existing?.value === 'number' && existing.value > currentVersion) {
-      return { kind: 'too_new', storedVersion: existing.value };
-    }
-    const nativeVersion = db.backendDB()?.version;
-    const maxSupportedNative = Math.round(db.verno * 10);
-    if (typeof nativeVersion === 'number' && nativeVersion > maxSupportedNative) {
-      return { kind: 'too_new', storedVersion: null };
-    }
-    if (existing?.value === currentVersion) {
-      return { kind: 'ok' };
+    if (typeof existing?.value === 'number') {
+      if (existing.value > currentVersion) {
+        return { kind: 'too_new', storedVersion: existing.value };
+      }
+      if (existing.value === currentVersion) {
+        return { kind: 'ok' };
+      }
+    } else {
+      // Fallback only when kv.schemaVersion is absent: catch a future DB opened silently by Dexie 4
+      // without falsely locking out users whose native version was auto-incremented by Dexie SchemaDiff.
+      const nativeVersion = db.backendDB()?.version;
+      const maxSupportedNative = Math.round(db.verno * 10);
+      if (typeof nativeVersion === 'number' && nativeVersion > maxSupportedNative) {
+        return { kind: 'too_new', storedVersion: null };
+      }
     }
     return await db.transaction('rw', db.kv, async () => {
       const row = await db.kv.get(SCHEMA_VERSION_KEY);
