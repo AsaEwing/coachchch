@@ -5,6 +5,7 @@ import {
   applySwUpdate,
   checkForSwUpdate,
   getSwUpdateSnapshot,
+  hasWaitingSwUpdate,
   markSwUpdateAvailable,
   resetSwUpdateStore,
   runManualUpdateCheck,
@@ -24,6 +25,22 @@ function makeJsonResponse(body: unknown, ok = true): Response {
 }
 
 describe('sw-update store', () => {
+  it('hasWaitingSwUpdate returns true only when waiting replaces a distinct active worker', () => {
+    const workerA = { scriptURL: 'https://coachchch.hui.art/sw.js', state: 'activated' };
+    const workerB = { scriptURL: 'https://coachchch.hui.art/sw.js', state: 'installed' };
+
+    expect(hasWaitingSwUpdate(null)).toBe(false);
+    expect(hasWaitingSwUpdate(undefined)).toBe(false);
+    // Initial SW install on Firefox: waiting is briefly populated while active is still null
+    expect(hasWaitingSwUpdate({ active: null, waiting: workerB })).toBe(false);
+    // Already activated, no waiting update
+    expect(hasWaitingSwUpdate({ active: workerA, waiting: null })).toBe(false);
+    // Same worker reference cannot be an update to itself
+    expect(hasWaitingSwUpdate({ active: workerA, waiting: workerA })).toBe(false);
+    // Genuine update: a new waiting worker alongside an older active worker
+    expect(hasWaitingSwUpdate({ active: workerA, waiting: workerB })).toBe(true);
+  });
+
   it('notifies subscribers once when an update becomes available', () => {
     const listener = vi.fn();
     const unsub = subscribeSwUpdate(listener);

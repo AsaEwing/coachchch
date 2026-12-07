@@ -15,6 +15,20 @@ export interface SwUpdateCheckResult {
   hasInstalling: boolean;
 }
 
+export interface SwRegistrationLike {
+  readonly active?: unknown;
+  readonly waiting?: unknown;
+}
+
+/**
+ * Returns true only when a new Service Worker is waiting to replace an already-active worker.
+ * During an initial SW installation (active === null), browsers such as Firefox can briefly expose
+ * the first worker on `registration.waiting` before it auto-activates; that is NOT an update.
+ */
+export function hasWaitingSwUpdate(reg: SwRegistrationLike | null | undefined): boolean {
+  return Boolean(reg?.waiting && reg?.active && reg.waiting !== reg.active);
+}
+
 export type SwWaitOutcome = 'ready' | 'timeout' | 'no-registration';
 
 export type ManualUpdateOutcome =
