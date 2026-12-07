@@ -3,6 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { LibraryExercise } from '../../domain/schema/library';
+import { isClosedDbError, isVersionError } from '../../storage';
 import { useRepo } from '../app/repo';
 import {
   customToPicker,
@@ -35,7 +36,14 @@ export function LibraryProvider({
       alive = false;
     };
   }, [load]);
-  const custom = useLiveQuery(() => repo.list('customExercises'), [repo]);
+  const custom = useLiveQuery(async () => {
+    try {
+      return await repo.list('customExercises');
+    } catch (err) {
+      if (isVersionError(err) || isClosedDbError(err)) return [];
+      throw err;
+    }
+  }, [repo]);
 
   const value = useMemo<LibraryValue>(() => {
     const exercises: PickerExercise[] = [

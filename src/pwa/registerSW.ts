@@ -19,7 +19,12 @@ const UPDATE_CHECK_INTERVAL_MS = 60_000;
  *   manual Settings update checks, and recovery screens.
  * - Re-checks for updates when the app returns to the foreground (debounced).
  */
-export function registerServiceWorker(): void {
+export interface RegisterSwOptions {
+  /** Optional cleanup run right before reloading (e.g. closing IndexedDB before a Dexie upgrade). */
+  beforeReload?: () => void;
+}
+
+export function registerServiceWorker(options: RegisterSwOptions = {}): void {
   if (!('serviceWorker' in navigator)) return;
 
   let registration: ServiceWorkerRegistration | undefined;
@@ -41,6 +46,11 @@ export function registerServiceWorker(): void {
       return;
     }
     reloading = true;
+    try {
+      options.beforeReload?.();
+    } catch {
+      // Never block reload if DB close throws.
+    }
     window.location.reload();
   };
 
@@ -139,10 +149,30 @@ export function registerServiceWorker(): void {
     applying = true;
     await updateSW(true);
     const reg = await ensureRegistration().catch(() => undefined);
-    reg?.waiting?.postMessage({ type: 'SKIP_WAITING' });
-    // Fallback in case the waiting SW already activated or controllerchange didn't fire.
+    const waiting = reg?.waiting;
+    if (waiting) {
+      const onState = () => {
+        if (waiting.state === 'activated') {
+          waiting.removeEventListener('statechange', onState);
+          safeReload();
+        }
+      };
+      waiting.addEventListener('statechange', onState);
+      waiting.postMessage({ type: 'SKIP_WAITING' });
+    }
+    // Fallback if the waiting SW already activated or controllerchange didn't fire (e.g. uncontrolled tab).
     window.setTimeout(() => {
-      safeReload();
+      void ensureRegistration()
+        .then((latest) => {
+          if (!latest?.waiting) {
+            safeReload();
+          } else {
+            latest.waiting.postMessage({ type: 'SKIP_WAITING' });
+          }
+        })
+        .catch(() => {
+          safeReload();
+        });
     }, 2500);
   };
 

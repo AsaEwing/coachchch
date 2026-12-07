@@ -5,26 +5,30 @@ import { CURRENT_SCHEMA_VERSION } from '../domain/schema/project';
 import {
   attachDbLifecycle,
   checkAndStampSchemaVersion,
+  isClosedDbError,
   isVersionError,
   SCHEMA_VERSION_KEY,
 } from './lifecycle';
 import { setup } from './test-helpers';
 
-describe('isVersionError', () => {
-  it('recognizes direct VersionError and Dexie wrapped inner VersionError', () => {
+describe('isVersionError & isClosedDbError', () => {
+  it('recognizes direct, wrapped, and multi-level Dexie VersionError and DatabaseClosedError', () => {
     const direct = new Error('version mismatch');
     direct.name = 'VersionError';
     expect(isVersionError(direct)).toBe(true);
+    expect(isClosedDbError(direct)).toBe(false);
 
     const wrapped = Object.assign(new Error('closed'), {
       name: 'DatabaseClosedError',
-      inner: { name: 'VersionError' },
+      inner: { name: 'OpenFailedError', inner: { name: 'VersionError' } },
     });
     expect(isVersionError(wrapped)).toBe(true);
+    expect(isClosedDbError(wrapped)).toBe(true);
 
     expect(isVersionError(new Error('other'))).toBe(false);
     expect(isVersionError(null)).toBe(false);
     expect(isVersionError('VersionError')).toBe(false);
+    expect(isClosedDbError(null)).toBe(false);
   });
 });
 
@@ -89,6 +93,42 @@ describe('checkAndStampSchemaVersion', () => {
       getSpy.mockRejectedValueOnce(new Error('disk full'));
       await expect(checkAndStampSchemaVersion(db)).rejects.toThrow('disk full');
       getSpy.mockRestore();
+    } finally {
+      await db.delete();
+    }
+  });
+
+  it('uses native IndexedDB version only as fallback when kv.schemaVersion is absent', async () => {
+    const { db } = setup();
+    try {
+      await db.open();
+      // Simulate Dexie SchemaDiff bumping native version (e.g. 20 -> 21) while kv.schemaVersion is present.
+      const bumpedBackend = { version: Math.round(db.verno * 10) + 1 } as IDBDatabase;
+      const backendSpy = vi.spyOn(db, 'backendDB').mockReturnValue(bumpedBackend);
+
+      // 1. Native version > verno * 10, AND no kv.schemaVersion -> too_new
+      expect(await checkAndStampSchemaVersion(db)).toEqual({
+        kind: 'too_new',
+        storedVersion: null,
+      });
+
+      // 2. Native version > verno * 10, AND kv.schemaVersion === currentVersion -> ok (must NOT lock out!)
+      await db.kv.put({ key: SCHEMA_VERSION_KEY, value: CURRENT_SCHEMA_VERSION });
+      expect(await checkAndStampSchemaVersion(db)).toEqual({ kind: 'ok' });
+
+      // 3. Native version > verno * 10, AND kv.schemaVersion < currentVersion -> upgrades cleanly to ok
+      await db.kv.put({ key: SCHEMA_VERSION_KEY, value: 1 });
+      expect(await checkAndStampSchemaVersion(db)).toEqual({ kind: 'ok' });
+      expect((await db.kv.get(SCHEMA_VERSION_KEY))?.value).toBe(CURRENT_SCHEMA_VERSION);
+
+      // 4. Native version > verno * 10, AND kv.schemaVersion > currentVersion -> too_new with storedVersion
+      await db.kv.put({ key: SCHEMA_VERSION_KEY, value: CURRENT_SCHEMA_VERSION + 1 });
+      expect(await checkAndStampSchemaVersion(db)).toEqual({
+        kind: 'too_new',
+        storedVersion: CURRENT_SCHEMA_VERSION + 1,
+      });
+
+      backendSpy.mockRestore();
     } finally {
       await db.delete();
     }

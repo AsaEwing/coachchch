@@ -6,9 +6,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
+import { ErrorBoundary } from './features/app/ErrorBoundary';
 import { RepoProvider } from './features/app/RepoProvider';
 import { SettingsI18nProvider } from './features/app/SettingsI18nProvider';
 import { LibraryProvider } from './features/exercises/LibraryProvider';
+import { attachPreloadErrorHandler, setChunkRecoveryBeforeReload } from './pwa/chunk-recovery';
 import { PwaProvider } from './pwa/PwaProvider';
 import { registerServiceWorker } from './pwa/registerSW';
 import { applyTheme, readThemePreference } from './pwa/theme';
@@ -20,19 +22,27 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Root element #root not found');
 
 const repo = new Repository(new CoachchchDB());
+const closeDbBeforeReload = () => repo.db.close({ disableAutoOpen: true });
+
+setChunkRecoveryBeforeReload(closeDbBeforeReload);
+attachPreloadErrorHandler(window, { beforeReload: closeDbBeforeReload });
 
 createRoot(root).render(
   <StrictMode>
-    <RepoProvider repo={repo}>
-      <SettingsI18nProvider>
-        <PwaProvider>
-          <LibraryProvider>
-            <App />
-          </LibraryProvider>
-        </PwaProvider>
-      </SettingsI18nProvider>
-    </RepoProvider>
+    <ErrorBoundary>
+      <RepoProvider repo={repo}>
+        <SettingsI18nProvider>
+          <ErrorBoundary>
+            <PwaProvider>
+              <LibraryProvider>
+                <App />
+              </LibraryProvider>
+            </PwaProvider>
+          </ErrorBoundary>
+        </SettingsI18nProvider>
+      </RepoProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );
 
-registerServiceWorker();
+registerServiceWorker({ beforeReload: closeDbBeforeReload });

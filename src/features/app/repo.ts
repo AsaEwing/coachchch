@@ -7,7 +7,7 @@ import type { EquipmentProfile } from '../../domain/schema/equipment';
 import { Settings } from '../../domain/schema/settings';
 import type { Trainee } from '../../domain/schema/trainee';
 import { resolveSoloTrainee } from '../../domain/solo-today';
-import { isVersionError, type Repository } from '../../storage';
+import { isClosedDbError, isVersionError, type Repository } from '../../storage';
 
 export const RepoContext = createContext<Repository | null>(null);
 
@@ -29,7 +29,7 @@ export function useStoredSettings(): Settings | null | undefined {
       const parsed = Settings.safeParse(row?.value);
       return parsed.success && parsed.data.mode ? parsed.data : null;
     } catch (err) {
-      if (isVersionError(err)) return null;
+      if (isVersionError(err) || isClosedDbError(err)) return null;
       throw err;
     }
   }, [repo]);

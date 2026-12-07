@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import { lazy, Suspense, type ReactNode } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Link, Redirect, Route, Switch, useRoute } from 'wouter';
 import type { Settings } from './domain/schema/settings';
 import { BackupBanner } from './features/app/BackupBanner';
 import { DbGuard } from './features/app/DbGuard';
+import { ErrorBoundary } from './features/app/ErrorBoundary';
 import { Onboarding } from './features/app/Onboarding';
 import { useSoloTrainee, useStoredSettings } from './features/app/repo';
 import { scopeFrom } from './features/export/scope';
@@ -16,45 +17,46 @@ import { TraineeForm } from './features/trainees/TraineeForm';
 import { TraineeList } from './features/trainees/TraineeList';
 import { TraineePage } from './features/trainees/TraineePage';
 import { useI18n } from './i18n';
+import { lazyWithRecovery } from './pwa/chunk-recovery';
 import { IosInstallBanner, IosInstallDialog } from './pwa/IosInstallGuide';
 import { SwUpdateBanner } from './pwa/SwUpdateBanner';
 import { BottomNav } from './ui/BottomNav';
 
 // Secondary routes are code-split; home, TodayPage and SessionPage stay eager for <100ms set logging (§12).
 // All chunks are precached by Workbox (globPatterns in vite.config.ts) so offline navigation works.
-const ExercisesPage = lazy(() =>
+const ExercisesPage = lazyWithRecovery(() =>
   import('./features/exercises/ExercisesPage').then((m) => ({ default: m.ExercisesPage })),
 );
-const PrintSchedule = lazy(() =>
+const PrintSchedule = lazyWithRecovery(() =>
   import('./features/export/PrintSchedule').then((m) => ({ default: m.PrintSchedule })),
 );
-const ExerciseTrend = lazy(() =>
+const ExerciseTrend = lazyWithRecovery(() =>
   import('./features/progress/ExerciseTrend').then((m) => ({ default: m.ExerciseTrend })),
 );
-const AnalysisPage = lazy(() =>
+const AnalysisPage = lazyWithRecovery(() =>
   import('./features/analysis/AnalysisPage').then((m) => ({ default: m.AnalysisPage })),
 );
-const ProgressPage = lazy(() =>
+const ProgressPage = lazyWithRecovery(() =>
   import('./features/progress/ProgressPage').then((m) => ({ default: m.ProgressPage })),
 );
-const SettingsPage = lazy(() =>
+const SettingsPage = lazyWithRecovery(() =>
   import('./features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
-const OneRmCalculator = lazy(() =>
+const OneRmCalculator = lazyWithRecovery(() =>
   import('./features/tools/OneRmCalculator').then((m) => ({ default: m.OneRmCalculator })),
 );
-const ProgramEditor = lazy(() =>
+const ProgramEditor = lazyWithRecovery(() =>
   import('./features/programs/ProgramEditor').then((m) => ({ default: m.ProgramEditor })),
 );
-const TemplateList = lazy(() =>
+const TemplateList = lazyWithRecovery(() =>
   import('./features/programs/TemplateList').then((m) => ({ default: m.TemplateList })),
 );
-const ProgramWizardPage = lazy(() =>
+const ProgramWizardPage = lazyWithRecovery(() =>
   import('./features/programs/wizard/ProgramWizardPage').then((m) => ({
     default: m.ProgramWizardPage,
   })),
 );
-const TextImportPage = lazy(() =>
+const TextImportPage = lazyWithRecovery(() =>
   import('./features/import-text/TextImportPage').then((m) => ({
     default: m.TextImportPage,
   })),
@@ -64,15 +66,27 @@ export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
 export default function App() {
   return (
-    <DbGuard>
-      <AppBody />
-    </DbGuard>
+    <ErrorBoundary>
+      <DbGuard>
+        <AppBody />
+      </DbGuard>
+    </ErrorBoundary>
   );
 }
 
 function AppBody() {
+  const { t } = useI18n();
   const settings = useStoredSettings();
-  if (settings === undefined) return <div className="min-h-dvh bg-slate-900" />;
+  if (settings === undefined) {
+    return (
+      <main
+        role="status"
+        className="flex min-h-dvh items-center justify-center bg-[var(--bg)] p-4 text-sm text-[var(--muted)]"
+      >
+        {t('common.loading')}
+      </main>
+    );
+  }
   return (
     <div className="flex min-h-dvh flex-col bg-slate-900 text-slate-100">
       <SwUpdateBanner />

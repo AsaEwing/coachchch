@@ -809,5 +809,12 @@
   "textImport.confirm.skipCta": "Cancel & go back",
   "textImport.confirm.backupFailed": "Backup download failed; import aborted. Existing data is untouched.",
   "textImport.confirm.importFailed": "Import failed. Please try again.",
-  "textImport.importedBanner": "Backup downloaded and workout imported!"
+  "textImport.importedBanner": "Backup downloaded and workout imported!",
+  "upgrade.dbLoading": "Loading your data…",
+  "upgrade.dbSlowHint": "Loading is taking longer than usual—a database upgrade may be waiting. Please close any other coachchch tabs or tap Reload below.",
+  "errorBoundary.title": "Something went wrong",
+  "errorBoundary.body": "Don't worry—your training data is safely stored on this device. Reload the page to recover.",
+  "errorBoundary.chunkTitle": "App updated—reload needed",
+  "errorBoundary.chunkBody": "A newer version was deployed and an older page module could not be loaded. Tap Reload to switch to the latest version.",
+  "errorBoundary.goHome": "Back to home"
 }

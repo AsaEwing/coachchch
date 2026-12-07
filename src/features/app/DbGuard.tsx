@@ -44,7 +44,14 @@ export function DbGuard({
     replaceHomeRef.current = replaceHome;
   }, [reload, replaceHome]);
   const [status, setStatus] = useState<DbGuardStatus | null>(null);
+  const [stalled, setStalled] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (status !== null) return;
+    const timer = window.setTimeout(() => setStalled(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [status]);
 
   useEffect(() => {
     let active = true;
@@ -125,7 +132,28 @@ export function DbGuard({
   }
 
   if (status === null) {
-    return <div className="min-h-dvh bg-[var(--bg)]" />;
+    return (
+      <main
+        role={stalled ? 'alert' : 'status'}
+        className="mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center gap-4 bg-[var(--bg)] px-4 py-8 text-[var(--text)]"
+      >
+        <section className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6">
+          <p className="text-base font-medium">{t('upgrade.dbLoading')}</p>
+          {stalled && (
+            <>
+              <p className="text-sm leading-relaxed text-[var(--text2)]">
+                {t('upgrade.dbSlowHint')}
+              </p>
+              <div className="flex justify-end">
+                <Button variant="primary" onClick={reload}>
+                  {t('upgrade.reload')}
+                </Button>
+              </div>
+            </>
+          )}
+        </section>
+      </main>
+    );
   }
 
   if (status.kind === 'blocked') {
