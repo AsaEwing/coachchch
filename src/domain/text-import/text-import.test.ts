@@ -554,5 +554,43 @@ describe('text-import duplicate detection & session building', () => {
     });
     expect(builtDefaultTzBoth.session.entries).toHaveLength(1);
     expect(builtDefaultTzBoth.session.endedAt).toMatch(/^2026-08-13T21:21:00[+-]\d{2}:\d{2}$/);
+
+    // Verify unmatchedToRecord records ANY final choice 'new' or 'skip', including a 'guess' changed to 'skip'
+    const builtUnmatched = buildTextImportPayload({
+      parsed: {
+        ...parsedHevy,
+        exercises: parsedHevy.exercises.slice(0, 3),
+      },
+      items: [
+        {
+          externalName: parsedHevy.exercises[0]!.externalName,
+          match: { status: 'matched', exerciseId: 'cable_lat_pulldown', candidates: [] },
+          choice: { kind: 'exercise', exerciseId: 'cable_lat_pulldown' },
+          userChanged: false,
+        },
+        {
+          externalName: parsedHevy.exercises[1]!.externalName,
+          match: { status: 'guess', exerciseId: 'cable_seated_row', candidates: [] },
+          choice: { kind: 'skip' },
+          userChanged: true,
+        },
+        {
+          externalName: parsedHevy.exercises[2]!.externalName,
+          match: { status: 'new', candidates: [] },
+          choice: { kind: 'new' },
+          userChanged: false,
+        },
+      ],
+      traineeId,
+      resolvedDate: '2026-08-13',
+      locale: 'zh-TW',
+      rememberAliases: true,
+      existingAliases: [],
+    });
+    expect(builtUnmatched.customOrigin).toBe('hevy');
+    expect(builtUnmatched.unmatchedToRecord).toEqual([
+      { source: 'hevy', name: parsedHevy.exercises[1]!.externalName, outcome: 'skipped' },
+      { source: 'hevy', name: parsedHevy.exercises[2]!.externalName, outcome: 'custom' },
+    ]);
   });
 });

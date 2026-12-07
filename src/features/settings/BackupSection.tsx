@@ -134,6 +134,12 @@ export function BackupSection({
         >
           {t('settings.backup.importText')}
         </Link>
+        <Link
+          href="/settings/exercise-report"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-sm text-[var(--text)] transition-colors hover:bg-[var(--inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        >
+          {t('settings.backup.exerciseReport')}
+        </Link>
         <input
           ref={fileInputRef}
           type="file"

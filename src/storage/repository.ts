@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import type { z } from 'zod';
+import { daysBetween } from '../domain/dates';
+import { mergeUnmatchedRecords, type UnmatchedImportRecord } from '../domain/exercise-report';
 import { TOMBSTONE_RETENTION_DAYS } from '../domain/merge';
 import { EquipmentProfile } from '../domain/schema/equipment';
 import { Exercise } from '../domain/schema/exercise';
-import { ImportAlias } from '../domain/schema/import-alias';
+import { ImportAlias, type ImportSource } from '../domain/schema/import-alias';
 import { Program } from '../domain/schema/program';
 import { Session } from '../domain/schema/session';
 import { DEFAULT_SETTINGS, Settings } from '../domain/schema/settings';
 import { Trainee } from '../domain/schema/trainee';
-import { daysBetween } from '../domain/dates';
 import { markChanged } from './backup-state';
 import { systemClock, type Clock } from './clock';
 import { ENTITY_TABLES, type CoachchchDB, type EntityMap, type EntityTableName } from './db';
@@ -24,6 +25,8 @@ const SCHEMAS: { [K in EntityTableName]: z.ZodType<EntityMap[K]> } = {
 };
 
 const SETTINGS_KEY = 'settings';
+export const UNMATCHED_IMPORT_NAMES_KEY = 'unmatchedImportNames';
+export const CUSTOM_EXERCISE_ORIGINS_KEY = 'customExerciseOrigins';
 
 /** What callers pass to save(): timestamps are filled in by the repository. */
 export type Draft<T> = Omit<T, 'createdAt' | 'updatedAt'> & {
@@ -36,6 +39,39 @@ export interface ImportSavePayload {
   readonly newCustomExercises: readonly Draft<Exercise>[];
   readonly session: Draft<Session>;
   readonly aliasesToSave: readonly Draft<ImportAlias>[];
+  readonly unmatchedToRecord?: readonly Omit<UnmatchedImportRecord, 'recordedAt'>[];
+  readonly customOrigin?: ImportSource;
+}
+
+function parseUnmatchedList(raw: unknown): UnmatchedImportRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const out: UnmatchedImportRecord[] = [];
+  for (const item of raw) {
+    if (
+      item &&
+      typeof item === 'object' &&
+      ((item as { source?: unknown }).source === 'hevy' ||
+        (item as { source?: unknown }).source === 'gymwork') &&
+      typeof (item as { name?: unknown }).name === 'string' &&
+      ((item as { outcome?: unknown }).outcome === 'custom' ||
+        (item as { outcome?: unknown }).outcome === 'skipped') &&
+      typeof (item as { recordedAt?: unknown }).recordedAt === 'string'
+    ) {
+      out.push(item as UnmatchedImportRecord);
+    }
+  }
+  return out;
+}
+
+function parseOriginMap(raw: unknown): Record<string, ImportSource> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, ImportSource> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (v === 'hevy' || v === 'gymwork') {
+      out[k] = v;
+    }
+  }
+  return out;
 }
 
 export class Repository {
@@ -74,7 +110,7 @@ export class Repository {
     });
   }
 
-  /** Atomically write imported custom exercises, session, and aliases inside a single transaction. */
+  /** Atomically write imported custom exercises, session, aliases, and device-local report hints inside a single transaction. */
   async saveImport(payload: ImportSavePayload): Promise<Session> {
     const now = this.clock.now();
     const iso = now.toISOString();
@@ -92,6 +128,26 @@ export class Repository {
         for (const alias of payload.aliasesToSave) {
           await this.putInTx('importAliases', alias, iso);
           changedIds.push(`importAliases:${alias.id}`);
+        }
+        if (payload.customOrigin && payload.newCustomExercises.length > 0) {
+          const prevOrigins = parseOriginMap(
+            (await this.db.kv.get(CUSTOM_EXERCISE_ORIGINS_KEY))?.value,
+          );
+          for (const ex of payload.newCustomExercises) {
+            prevOrigins[ex.id] = payload.customOrigin;
+          }
+          await this.db.kv.put({ key: CUSTOM_EXERCISE_ORIGINS_KEY, value: prevOrigins });
+        }
+        if (payload.unmatchedToRecord && payload.unmatchedToRecord.length > 0) {
+          const prevUnmatched = parseUnmatchedList(
+            (await this.db.kv.get(UNMATCHED_IMPORT_NAMES_KEY))?.value,
+          );
+          const incoming: UnmatchedImportRecord[] = payload.unmatchedToRecord.map((u) => ({
+            ...u,
+            recordedAt: iso,
+          }));
+          const merged = mergeUnmatchedRecords(prevUnmatched, incoming);
+          await this.db.kv.put({ key: UNMATCHED_IMPORT_NAMES_KEY, value: merged });
         }
         await markChanged(this.db, changedIds, now);
         return savedSession;
@@ -189,5 +245,17 @@ export class Repository {
     } else {
       await this.db.kv.delete('soloTraineeId');
     }
+  }
+
+  /** Device-local list of recent unmatched external exercise names (capped at 200; not in project files). */
+  async getUnmatchedImportNames(): Promise<UnmatchedImportRecord[]> {
+    const row = await this.db.kv.get(UNMATCHED_IMPORT_NAMES_KEY);
+    return parseUnmatchedList(row?.value);
+  }
+
+  /** Device-local map of custom exercise IDs created via text import to their source app (not in project files). */
+  async getCustomExerciseOrigins(): Promise<Record<string, ImportSource>> {
+    const row = await this.db.kv.get(CUSTOM_EXERCISE_ORIGINS_KEY);
+    return parseOriginMap(row?.value);
   }
 }

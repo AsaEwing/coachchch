@@ -61,6 +61,11 @@ const TextImportPage = lazyWithRecovery(() =>
     default: m.TextImportPage,
   })),
 );
+const ExerciseReportPage = lazyWithRecovery(() =>
+  import('./features/exercise-report/ExerciseReportPage').then((m) => ({
+    default: m.ExerciseReportPage,
+  })),
+);
 
 export const SOURCE_CODE_URL = 'https://github.com/AsaEwing/coachchch';
 
@@ -213,6 +218,9 @@ function ContentRoutes({
         </Route>
         <Route path="/settings/import-text">
           <TextImportPage />
+        </Route>
+        <Route path="/settings/exercise-report">
+          <ExerciseReportPage />
         </Route>
         <Route path="/settings">
           <SettingsPage />

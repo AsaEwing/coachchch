@@ -232,4 +232,75 @@ describe('Repository', () => {
     expect(await db.importAliases.count()).toBe(0);
     expect((await getBackupState(db)).changedCount).toBe(0);
   });
+
+  it('saveImport persists device-local unmatchedImportNames (deduped, capped at 200) and customExerciseOrigins atomically', async () => {
+    const { repo, db } = setup();
+    const traineeId = uuidv7();
+    const customEx1 = draftCustomExercise();
+    const customEx2 = draftCustomExercise();
+    const {
+      createdAt: _c1,
+      updatedAt: _u1,
+      ...s1
+    } = makeSession(traineeId, '2026-12-01', [makeSet()]);
+    const {
+      createdAt: _c2,
+      updatedAt: _u2,
+      ...s2
+    } = makeSession(traineeId, '2026-12-02', [makeSet()]);
+
+    expect(await repo.getUnmatchedImportNames()).toEqual([]);
+    expect(await repo.getCustomExerciseOrigins()).toEqual({});
+
+    await repo.saveImport({
+      newCustomExercises: [customEx1],
+      session: s1,
+      aliasesToSave: [],
+      customOrigin: 'hevy',
+      unmatchedToRecord: [
+        { source: 'hevy', name: '單臂飛鳥', outcome: 'custom' },
+        { source: 'hevy', name: '神秘划船', outcome: 'skipped' },
+      ],
+    });
+
+    expect(await repo.getCustomExerciseOrigins()).toEqual({ [customEx1.id]: 'hevy' });
+    const first = await repo.getUnmatchedImportNames();
+    expect(first.map((r) => [r.source, r.name, r.outcome])).toEqual([
+      ['hevy', '單臂飛鳥', 'custom'],
+      ['hevy', '神秘划船', 'skipped'],
+    ]);
+
+    // Second import merges, dedupes, and enforces 200 cap
+    const bulk = Array.from({ length: 205 }, (_, i) => ({
+      source: 'gymwork' as const,
+      name: `Gymwork Ex ${i}`,
+      outcome: 'skipped' as const,
+    }));
+    await repo.saveImport({
+      newCustomExercises: [customEx2],
+      session: s2,
+      aliasesToSave: [],
+      customOrigin: 'gymwork',
+      unmatchedToRecord: [{ source: 'hevy', name: '神秘划船', outcome: 'custom' }, ...bulk],
+    });
+    expect(await repo.getCustomExerciseOrigins()).toEqual({
+      [customEx1.id]: 'hevy',
+      [customEx2.id]: 'gymwork',
+    });
+    const afterBulk = await repo.getUnmatchedImportNames();
+    expect(afterBulk).toHaveLength(200);
+    expect(afterBulk[afterBulk.length - 1]!.name).toBe('Gymwork Ex 204');
+
+    // Malformed kv values are ignored defensively
+    await db.kv.put({
+      key: 'unmatchedImportNames',
+      value: ['bad', { source: 'invalid', name: 'x', outcome: 'custom', recordedAt: 't' }],
+    });
+    await db.kv.put({
+      key: 'customExerciseOrigins',
+      value: { ok: 'hevy', bad: 'other' },
+    });
+    expect(await repo.getUnmatchedImportNames()).toEqual([]);
+    expect(await repo.getCustomExerciseOrigins()).toEqual({ ok: 'hevy' });
+  });
 });
