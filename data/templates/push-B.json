@@ -1,0 +1,69 @@
+{
+  "id": "push-B",
+  "status": "draft",
+  "name": { "zh-TW": "推日 B（肩為主）", "en": "Push B (Shoulder Focus)" },
+  "slots": [
+    {
+      "pattern": "vertical_push",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_overhead_press", "bb_seated_overhead_press", "machine_shoulder_press"],
+        "dumbbell": ["db_standing_shoulder_press", "db_shoulder_press", "db_arnold_press"],
+        "bodyweight": ["bw_decline_push_up", "bw_handstand_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_incline_bench_press", "smith_incline_bench_press", "db_incline_bench_press"],
+        "dumbbell": ["db_incline_bench_press", "db_neutral_grip_bench_press", "db_bench_press"],
+        "bodyweight": ["bw_incline_push_up", "bw_push_up", "bw_wide_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bw_chest_dip", "machine_chest_press", "db_bench_press"],
+        "dumbbell": ["db_floor_press", "db_bench_press", "db_neutral_grip_bench_press"],
+        "bodyweight": ["bw_push_up", "bw_chest_dip", "bw_wide_push_up"]
+      }
+    },
+    {
+      "pattern": "isolation_push",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["db_lateral_raise", "cable_lateral_raise", "cable_front_raise"],
+        "dumbbell": ["db_lateral_raise", "db_front_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "triceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": [
+          "cable_overhead_triceps_extension",
+          "db_overhead_triceps_extension",
+          "machine_triceps_extension"
+        ],
+        "dumbbell": [
+          "db_overhead_triceps_extension",
+          "db_lying_triceps_extension",
+          "db_triceps_kickback"
+        ],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_chest",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_incline_fly", "machine_pec_deck", "db_fly"],
+        "dumbbell": ["db_fly"],
+        "bodyweight": []
+      }
+    }
+  ]
+}

@@ -207,7 +207,7 @@ Rackside(iPhone)  ✅            ✅               ✅             ❌
 | PG-8 | 快速填寫：「4×8 @ 75%」可一次產生 4 組 | P1 |
 | PG-9 | 拖曳排序動作與組 | P1 |
 | PG-10 | 漸進規則（M14 雙重漸進）：開始訓練時依上次同動作正式組與器材設定檔自動建議重量／次數並預填，僅適用於「正式組＋次數範圍＋明確重量」，不改動原課表；詳見 §14.1 M14 | P1 |
-| PG-11 | 課表精靈：建立課程計畫時，可以選「用精靈建立」或「從空白開始」。精靈會問 4～5 題，推薦分化方式，並產生可編輯的課程計畫草稿。不使用 AI，也不連網 | P0 |
+| PG-11 | 課表精靈：建立課程計畫時，可以選「用精靈建立」或「從空白開始」。精靈會問 4～5 題，推薦分化方式並可展開預覽每日動作，再產生可編輯的課程計畫草稿。不使用 AI，也不連網。支援 17 種分化（2 天：`full_body_2`、`upper_lower_2`；3 天：`full_body_3`、`upper_lower_full_3`、`ppl_3`、`cb_sa_l_3`；4 天：`upper_lower_4`、`ppl_full_4`、`torso_limbs_4`、`ul_glute_4`；5 天：`upper_lower_ppl_5`、`upper_lower_full_5`、`bro_5`；6 天：`ppl_ab_6`〔推薦〕、`ppl_6`、`cb_sa_l_6`、`upper_lower_6`）與 22 份單日範本（原有 10 份＋新增 `push-B`、`pull-B`、`legs-B`、`chest-back`、`shoulders-arms`、`chest`、`back`、`shoulders`、`arms`、`torso`、`limbs`、`lower-glute`） | P0 |
 
 ### 5.4 訓練紀錄（核心）
 
@@ -943,7 +943,7 @@ CLA.md                        # 個人貢獻者授權協議
 - **M15 堂數／套票管理**：學生剩餘堂數、扣堂與到期紀錄（實作前需經書回確認詳細規格）。
 - **M16 學生月報 PDF/PNG**：彙整單月訓練出勤、總訓練量、肌群達成率與 PR 的可分享報表（實作前需經書回確認詳細規格）。
 - **M17 0.2.0 整合**：將 M14／M15 的 schema 變更合併為單次版本提升，完成 migration 測試、雙語 i18n、四瀏覽器 E2E 與部署準備（實作前需經書回確認詳細規格）。
-- **更多分化**：部位分化（胸／背／肩／腿／手臂）、阿諾分化（胸背／肩臂／腿）、PHUL、全身×4；需新增單日範本並經書回審閱。
+- **更多分化（已實作）**：已於課表精靈新增 12 份單日範本（`push-B`、`pull-B`、`legs-B`、`chest-back`、`shoulders-arms`、`chest`、`back`、`shoulders`、`arms`、`torso`、`limbs`、`lower-glute`）與 6 種分化（`cb_sa_l_3`、`torso_limbs_4`、`ul_glute_4`、`bro_5`、`ppl_ab_6`〔6 天推薦〕、`cb_sa_l_6`）；後續可視需求再評估 PHUL、全身×4。
 
 ### 候選清單（未排程）
 - 今日一鍵開練

@@ -1,0 +1,65 @@
+{
+  "id": "limbs",
+  "status": "draft",
+  "name": { "zh-TW": "四肢（腿、手臂）", "en": "Limbs (Legs, Arms)" },
+  "slots": [
+    {
+      "pattern": "squat",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_back_squat", "machine_hack_squat", "bb_front_squat"],
+        "dumbbell": ["db_squat", "db_plie_squat", "db_split_squat"],
+        "bodyweight": ["bw_squat"]
+      }
+    },
+    {
+      "pattern": "hinge",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_romanian_deadlift", "bb_deadlift", "bb_hip_thrust"],
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
+      }
+    },
+    {
+      "pattern": "isolation_lower",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_lying_leg_curl", "machine_seated_leg_curl", "machine_glute_ham_raise"],
+        "dumbbell": ["bw_single_leg_glute_bridge", "bw_glute_bridge"],
+        "bodyweight": ["bw_single_leg_glute_bridge", "bw_glute_bridge"]
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["db_curl", "bb_curl", "cable_curl"],
+        "dumbbell": ["db_curl", "db_hammer_curl", "db_incline_curl"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "triceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_rope_pushdown", "cable_triceps_pushdown", "machine_triceps_extension"],
+        "dumbbell": [
+          "db_overhead_triceps_extension",
+          "db_lying_triceps_extension",
+          "db_triceps_kickback"
+        ],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "triceps_compound",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bw_triceps_dip", "bb_close_grip_bench_press", "machine_dip"],
+        "dumbbell": ["db_floor_press", "db_neutral_grip_bench_press"],
+        "bodyweight": ["bw_close_push_up", "bw_bench_dip", "bw_triceps_dip"]
+      }
+    }
+  ]
+}

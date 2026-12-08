@@ -1,0 +1,61 @@
+{
+  "id": "lower-glute",
+  "status": "draft",
+  "name": { "zh-TW": "下肢 B（臀部重點）", "en": "Lower Body B (Glute Focus)" },
+  "slots": [
+    {
+      "pattern": "hinge",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_hip_thrust", "bb_glute_bridge", "bb_romanian_deadlift"],
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
+      }
+    },
+    {
+      "pattern": "lunge",
+      "role": "compound",
+      "candidates": {
+        "gym": ["db_split_squat", "smith_split_squat", "bb_walking_lunge"],
+        "dumbbell": ["db_split_squat", "db_reverse_lunge", "db_lunge"],
+        "bodyweight": ["bw_walking_lunge"]
+      }
+    },
+    {
+      "pattern": "hinge",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_romanian_deadlift", "bb_stiff_leg_deadlift", "cable_pull_through"],
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_single_leg_glute_bridge", "bw_glute_bridge"],
+        "bodyweight": ["bw_single_leg_glute_bridge", "bw_glute_bridge"]
+      }
+    },
+    {
+      "pattern": "isolation_glute",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_hip_abduction", "cable_glute_kickback", "bw_glute_bridge"],
+        "dumbbell": ["bw_single_leg_glute_bridge", "bw_glute_bridge"],
+        "bodyweight": ["bw_single_leg_glute_bridge", "bw_glute_bridge"]
+      }
+    },
+    {
+      "pattern": "isolation_lower",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_seated_leg_curl", "machine_lying_leg_curl", "machine_glute_ham_raise"],
+        "dumbbell": ["bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge"]
+      }
+    },
+    {
+      "pattern": "core",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_crunch", "bw_plank", "bw_side_plank"],
+        "dumbbell": ["bw_plank", "bw_dead_bug", "db_side_bend"],
+        "bodyweight": ["bw_plank", "bw_dead_bug", "bw_side_plank"]
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import {
   buildWizardPreview,
   canUsePct1RM,
   materializeSets,
+  NEW_SPLIT_IDS,
   overrideKey,
   pickCandidate,
   prescribeSlot,
@@ -15,6 +16,7 @@ import {
   SPLIT_TEMPLATES,
   WizardAnswers,
   type WizardDays,
+  type WizardEquipment,
   type WizardExperience,
 } from './index';
 
@@ -49,29 +51,47 @@ describe('recommendSplits', () => {
       'full_body_3',
       'upper_lower_full_3',
       'ppl_3',
+      'cb_sa_l_3',
     ]);
+    expect(recommendSplits(3, 'beginner').recommended.id).toBe('full_body_3');
     expect(recommendSplits(3, 'intermediate').options.map((o) => o.id)).toEqual([
       'ppl_3',
       'upper_lower_full_3',
       'full_body_3',
+      'cb_sa_l_3',
     ]);
     expect(recommendSplits(3, 'advanced').options.map((o) => o.id)).toEqual([
       'ppl_3',
       'upper_lower_full_3',
       'full_body_3',
+      'cb_sa_l_3',
     ]);
 
     expect(recommendSplits(4, 'beginner').options.map((o) => o.id)).toEqual([
       'upper_lower_4',
       'ppl_full_4',
+      'torso_limbs_4',
+      'ul_glute_4',
     ]);
     expect(recommendSplits(5, 'intermediate').options.map((o) => o.id)).toEqual([
       'upper_lower_ppl_5',
       'upper_lower_full_5',
+      'bro_5',
     ]);
+    expect(recommendSplits(6, 'advanced').recommended.id).toBe('ppl_ab_6');
     expect(recommendSplits(6, 'advanced').options.map((o) => o.id)).toEqual([
+      'ppl_ab_6',
       'ppl_6',
+      'cb_sa_l_6',
       'upper_lower_6',
+    ]);
+    expect([...NEW_SPLIT_IDS].sort()).toEqual([
+      'bro_5',
+      'cb_sa_l_3',
+      'cb_sa_l_6',
+      'ppl_ab_6',
+      'torso_limbs_4',
+      'ul_glute_4',
     ]);
   });
 });
@@ -332,7 +352,7 @@ describe('pickCandidate, buildWizardPreview and buildProgramFromWizard', () => {
       equipment: 'gym',
       minutesPerSession: 90,
     });
-    const split = recommendSplits(6, 'intermediate').recommended;
+    const split = recommendSplits(6, 'intermediate').options.find((o) => o.id === 'ppl_6')!;
     const preview = buildWizardPreview({
       answers,
       split,
@@ -350,6 +370,55 @@ describe('pickCandidate, buildWizardPreview and buildProgramFromWizard', () => {
     expect(preview[0]?.slots[1]?.exerciseId).toBe('bb_overhead_press');
     expect(preview[0]?.slots[0]?.prescription.warmupSets).toBe(1);
     expect(preview[0]?.slots[1]?.prescription.warmupSets).toBe(0);
+  });
+
+  it('builds 6-day recommended ppl_ab_6 with distinct A/B exercises and builds non-empty schedules for all splits across gym/dumbbell/bodyweight', () => {
+    const abSplit = recommendSplits(6, 'intermediate').recommended;
+    expect(abSplit.id).toBe('ppl_ab_6');
+    const abPreview = buildWizardPreview({
+      answers: WizardAnswers.parse({
+        goal: 'hypertrophy',
+        daysPerWeek: 6,
+        experience: 'intermediate',
+        equipment: 'gym',
+        minutesPerSession: 60,
+      }),
+      split: abSplit,
+      locale: 'zh-TW',
+    });
+    expect(abPreview).toHaveLength(6);
+    const day1Ids = abPreview[0]!.slots.map((s) => s.exerciseId);
+    const day4Ids = abPreview[3]!.slots.map((s) => s.exerciseId);
+    expect(day4Ids).not.toEqual(day1Ids);
+    expect(abPreview[3]!.slots[0]!.exerciseId).toBe('bb_overhead_press');
+    expect(abPreview[4]!.slots[0]!.exerciseId).toBe('bb_deadlift');
+    expect(abPreview[5]!.slots[0]!.exerciseId).toBe('bb_front_squat');
+
+    const equipments: WizardEquipment[] = ['gym', 'dumbbell', 'bodyweight'];
+    for (const days of [2, 3, 4, 5, 6] as const) {
+      for (const opt of recommendSplits(days, 'intermediate').options) {
+        for (const equipment of equipments) {
+          const preview = buildWizardPreview({
+            answers: WizardAnswers.parse({
+              goal: 'hypertrophy',
+              daysPerWeek: days,
+              experience: 'intermediate',
+              equipment,
+              minutesPerSession: 60,
+            }),
+            split: opt,
+            locale: 'zh-TW',
+          });
+          expect(preview).toHaveLength(days);
+          for (const d of preview) {
+            expect(
+              d.slots.length,
+              `${opt.id} day ${d.dayIndex + 1} (${d.templateId}) under ${equipment} empty`,
+            ).toBeGreaterThan(0);
+          }
+        }
+      }
+    }
   });
 
   it('defaults optional preview args and materializes a valid Program schema draft', () => {

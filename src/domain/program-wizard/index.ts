@@ -15,7 +15,12 @@ export {
   slotCountForDuration,
   type SlotPrescription,
 } from './prescribe';
-export { recommendSplits, type SplitOption, type SplitRecommendation } from './recommend';
+export {
+  NEW_SPLIT_IDS,
+  recommendSplits,
+  type SplitOption,
+  type SplitRecommendation,
+} from './recommend';
 export {
   SlotPattern,
   SlotRole,
