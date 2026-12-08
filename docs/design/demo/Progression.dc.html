@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>M14 自動加重建議</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <div style="display: flex; gap: 4px; padding: 6px 8px; background: var(--inset); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted)">
+    <span style="align-self: center">Demo 畫面：</span>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2">
+      <button onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line)">
+    <div style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px">‹</div>
+    <div style="flex: 1">
+      <div style="font-size: 17px; font-weight: 700">{{headTitle}}</div>
+      <div style="font-size: 12px; color: var(--muted)">{{headSub}}</div>
+    </div>
+  </div>
+
+  <sc-if value="{{isLog}}">
+    <div style="flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+      <div style="font-size: 12px; color: var(--text2); background: var(--accent-dim); border-radius: 10px; padding: 8px 12px">↑ 表示依上次表現自動帶入的建議。點 ↑ 看原因，可一鍵改回上次的值。</div>
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+        <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <div style="flex: 1">
+              <div style="font-size: 16px; font-weight: 700">{{c.name}}</div>
+              <div style="font-size: 12px; color: var(--muted)">{{c.target}} · 上次 {{c.last}}</div>
+            </div>
+            <button onClick="{{c.toggle}}" style="{{c.badgeStyle}}">{{c.badge}}</button>
+          </div>
+          <sc-if value="{{c.open}}">
+            <div style="margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--inset); font-size: 13px; line-height: 1.6">
+              <div>{{c.reason}}</div>
+              <div style="display: flex; gap: 8px; margin-top: 8px">
+                <button onClick="{{c.revert}}" style="flex: 1; height: 44px; border-radius: 10px; border: 1px solid var(--line2); background: transparent; color: var(--text)">{{c.revertLabel}}</button>
+                <button onClick="{{c.toggle}}" style="flex: 1; height: 44px; border-radius: 10px; border: 0; background: var(--accent); color: var(--on); font-weight: 700">好</button>
+              </div>
+            </div>
+          </sc-if>
+          <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{c.sets}}" as="s" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 8px; height: 40px">
+                <div style="width: 28px; color: var(--muted); font-size: 13px; text-align: center">{{s.no}}</div>
+                <div style="{{s.wStyle}}">{{s.w}}</div>
+                <div style="color: var(--muted)">×</div>
+                <div style="{{s.rStyle}}">{{s.r}}</div>
+                <div style="flex: 1"></div>
+                <div style="width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--line2); display: flex; align-items: center; justify-content: center; color: var(--muted)">✓</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isRule}}">
+    <div style="flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; align-items: center; gap: 12px">
+        <div style="flex: 1">
+          <div style="font-size: 15px; font-weight: 700">自動加重建議</div>
+          <div style="font-size: 12px; color: var(--muted)">開始訓練時依上次表現預填重量與次數</div>
+        </div>
+        <button onClick="{{flipOn}}" style="{{switchStyle}}">{{switchLabel}}</button>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 13px; line-height: 1.7">
+        <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px">規則：雙重漸進</div>
+        <div>以課表的次數範圍（例如 8–12 下）為準，只看上次同一動作的正式組：</div>
+        <div style="margin-top: 6px">① <b>每一組都做到上限</b> → 重量加到器材的下一個可用重量，次數回到下限。</div>
+        <div>② <b>有組沒做到上限</b> → 重量不變，每組目標比上次多 1 下（不超過上限）。</div>
+        <div>③ <b>連續兩次有組低於下限</b> → 不自動減重，只顯示提醒，由教練決定。</div>
+        <div style="margin-top: 6px; color: var(--muted)">只有「次數範圍」＋「重量」的組才會套用；用 %1RM、時間或距離的動作不建議。</div>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 13px; line-height: 1.7">
+        <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px">加多少：依器材設定檔</div>
+        <sc-for list="{{eqRows}}" as="e" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 6px 0"><span>{{e.k}}</span><span style="color: var(--text2)">{{e.v}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toast}}">
+    <div style="position: absolute; left: 16px; right: 16px; bottom: 20px; padding: 12px 14px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 14px">{{toast}}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const EX = [
+  { id: 'bp', name: '槓鈴臥推', range: [8, 12], sets: 3, lastW: 60, lastR: [12, 12, 12], unit: 'kg',
+    sugW: 62.5, sugR: [8, 8, 8], badge: '↑ +2.5 kg',
+    reason: '上次 3 組都做到 12 下（範圍上限），所以加到槓鈴下一個可用重量 62.5 kg，次數回到 8 下。' },
+  { id: 'db', name: '啞鈴肩推', range: [8, 12], sets: 3, lastW: 20, lastR: [12, 11, 9], unit: 'kg',
+    sugW: 20, sugR: [12, 12, 10], badge: '↑ 次數',
+    reason: '上次第 2、3 組沒做到 12 下，重量維持 20 kg，每組目標多 1 下（12 / 12 / 10）。全部做到 12 下後，下次會換成 22 kg 那副。' },
+  { id: 'lp', name: '機械腿推', range: [10, 15], sets: 3, lastW: 120, lastR: [9, 8, 8], unit: 'kg',
+    sugW: 120, sugR: [10, 9, 9], badge: '⚠ 留意',
+    reason: '已連續兩次有組低於 10 下（範圍下限）。不會自動減重，建議教練評估是否降重量或調整範圍。' }
+];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'log', on: true, open: {}, reverted: {}, toast: '' };
+  }
+  renderVals() {
+    const st = this.state;
+    const go = (s) => () => this.setState({ screen: s, toast: '' });
+    const tabs = [['log', '1 訓練紀錄'], ['rule', '2 設定與規則']].map(([k, l]) => ({
+      label: l, go: go(k),
+      style: 'height: 28px; padding: 0 8px; border-radius: 6px; font-size: 11px; ' + (st.screen === k ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--muted)')
+    }));
+    const cell = (hl, w) => 'width: ' + w + 'px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; ' + (hl ? 'background: var(--accent-dim); color: var(--accent-hi); font-weight: 700' : 'background: var(--inset)');
+    const cards = EX.map((x) => {
+      const rev = !!st.reverted[x.id];
+      const useSug = st.on && !rev;
+      const warn = x.badge.startsWith('⚠');
+      const w = useSug ? x.sugW : x.lastW;
+      const reps = useSug ? x.sugR : x.lastR;
+      const sets = reps.map((r, i) => ({
+        no: i + 1,
+        w: w + ' ' + x.unit, r: r + ' 下',
+        wStyle: cell(useSug && x.sugW !== x.lastW, 92),
+        rStyle: cell(useSug && r !== x.lastR[i], 64)
+      }));
+      return {
+        name: x.name,
+        target: '目標 ' + x.range[0] + '–' + x.range[1] + ' 下 × ' + x.sets + ' 組',
+        last: x.lastW + ' ' + x.unit + ' × ' + x.lastR.join('/'),
+        badge: !st.on ? '' : rev ? '已改回上次' : x.badge,
+        badgeStyle: !st.on ? 'display: none' : 'height: 32px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; ' + (rev ? 'border: 1px solid var(--line); background: transparent; color: var(--muted)' : warn ? 'border: 0; background: var(--warn-dim); color: var(--warn)' : 'border: 0; background: var(--accent-dim); color: var(--accent-hi)'),
+        open: st.on && !!st.open[x.id],
+        toggle: () => this.setState({ open: Object.assign({}, st.open, { [x.id]: !st.open[x.id] }) }),
+        reason: rev ? '已改回上次的重量與次數。' : x.reason,
+        revertLabel: rev ? '套用建議' : '改回上次的值',
+        revert: () => this.setState({ reverted: Object.assign({}, st.reverted, { [x.id]: !rev }), open: Object.assign({}, st.open, { [x.id]: false }), toast: rev ? x.name + '：已套用建議' : x.name + '：已改回上次的值' }),
+        sets
+      };
+    });
+    return {
+      tabs, cards,
+      isLog: st.screen === 'log', isRule: st.screen === 'rule',
+      headTitle: st.screen === 'log' ? '王小明 · 推日 A' : '自動加重建議',
+      headSub: st.screen === 'log' ? '訓練紀錄（Demo 資料為虛構）' : '設定 › 訓練',
+      flipOn: () => this.setState({ on: !st.on }),
+      switchLabel: st.on ? '開' : '關',
+      switchStyle: 'width: 64px; height: 44px; border-radius: 999px; font-weight: 700; ' + (st.on ? 'border: 0; background: var(--accent); color: var(--on)' : 'border: 1px solid var(--line2); background: transparent; color: var(--muted)'),
+      eqRows: [
+        { k: '槓鈴（20 kg 槓＋1.25 kg 槓片）', v: '+2.5 kg' },
+        { k: '啞鈴（每 2 kg 一副）', v: '下一副' },
+        { k: '機械（每片 5 kg）', v: '+5 kg' },
+        { k: '沒設定器材', v: '不建議加重，只加次數' }
+      ],
+      toast: st.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
