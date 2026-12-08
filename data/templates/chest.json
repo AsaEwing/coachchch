@@ -1,0 +1,52 @@
+{
+  "id": "chest",
+  "status": "draft",
+  "name": { "zh-TW": "胸日", "en": "Chest" },
+  "slots": [
+    {
+      "pattern": "horizontal_push",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_bench_press", "machine_chest_press", "smith_bench_press"],
+        "dumbbell": ["db_bench_press", "db_floor_press", "db_neutral_grip_bench_press"],
+        "bodyweight": ["bw_incline_push_up", "bw_push_up", "bw_wide_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["db_incline_bench_press", "bb_incline_bench_press", "machine_incline_chest_press"],
+        "dumbbell": ["db_incline_bench_press", "db_neutral_grip_bench_press", "db_floor_press"],
+        "bodyweight": ["bw_push_up", "bw_wide_push_up", "bw_decline_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bw_chest_dip", "machine_chest_press", "smith_incline_bench_press"],
+        "dumbbell": ["db_floor_press", "db_neutral_grip_bench_press", "db_bench_press"],
+        "bodyweight": ["bw_wide_push_up", "bw_decline_push_up", "bw_chest_dip"]
+      }
+    },
+    {
+      "pattern": "isolation_chest",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_crossover", "machine_pec_deck", "db_fly"],
+        "dumbbell": ["db_fly"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_chest",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_pec_deck", "cable_low_crossover", "cable_incline_fly"],
+        "dumbbell": ["db_fly"],
+        "bodyweight": []
+      }
+    }
+  ]
+}

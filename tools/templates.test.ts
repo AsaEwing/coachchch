@@ -33,9 +33,26 @@ const STRICT_ISOLATION_PATTERNS = new Set<SlotPattern>([
   'isolation_push',
   'isolation_chest',
   'isolation_pull',
+  'isolation_traps',
+  'isolation_glute',
   'biceps',
   'triceps',
   'calves',
+]);
+
+const NEW_TEMPLATE_IDS = new Set([
+  'push-B',
+  'pull-B',
+  'legs-B',
+  'chest-back',
+  'shoulders-arms',
+  'chest',
+  'back',
+  'shoulders',
+  'arms',
+  'torso',
+  'limbs',
+  'lower-glute',
 ]);
 
 describe('data/templates', () => {
@@ -44,9 +61,9 @@ describe('data/templates', () => {
     tpl: SplitTemplate.parse(readJson(`data/templates/${file}`)),
   }));
 
-  it('contains all 10 expected templates matching SPLIT_TEMPLATE_LIST and filenames', () => {
-    expect(parsed).toHaveLength(10);
-    expect(SPLIT_TEMPLATE_LIST).toHaveLength(10);
+  it('contains all 22 expected templates matching SPLIT_TEMPLATE_LIST and filenames', () => {
+    expect(parsed).toHaveLength(22);
+    expect(SPLIT_TEMPLATE_LIST).toHaveLength(22);
     for (const { file, tpl } of parsed) {
       expect(file).toBe(`${tpl.id}.json`);
       expect(SPLIT_TEMPLATES[tpl.id]).toEqual(tpl);
@@ -72,7 +89,11 @@ describe('data/templates', () => {
     for (const { tpl } of parsed) {
       for (const eq of equipments) {
         const nonEmptySlots = tpl.slots.filter((s) => s.candidates[eq].length > 0);
-        expect(nonEmptySlots.length, `${tpl.id} (${eq}) has no playable slots`).toBeGreaterThan(0);
+        const minPlayable = eq === 'bodyweight' && NEW_TEMPLATE_IDS.has(tpl.id) ? 3 : 1;
+        expect(
+          nonEmptySlots.length,
+          `${tpl.id} (${eq}) has fewer than ${minPlayable} playable slots`,
+        ).toBeGreaterThanOrEqual(minPlayable);
       }
       for (const slot of tpl.slots) {
         const allowed = new Set(PATTERN_EXERCISES[slot.pattern]);
@@ -128,7 +149,7 @@ describe('data/templates', () => {
   });
 
   it('every lower-body / leg day includes non-empty squat and hinge for all equipment tiers within its first 4 slots', () => {
-    for (const id of ['lower-A', 'lower-B', 'legs'] as const) {
+    for (const id of ['lower-A', 'lower-B', 'legs', 'legs-B'] as const) {
       const first4 = SPLIT_TEMPLATES[id].slots.slice(0, 4);
       const squat = first4.find((s) => s.pattern === 'squat');
       const hinge = first4.find((s) => s.pattern === 'hinge');
@@ -139,6 +160,11 @@ describe('data/templates', () => {
         expect(hinge!.candidates[eq].length, `${id} hinge (${eq}) empty`).toBeGreaterThan(0);
       }
     }
+    const gluteFirst4 = SPLIT_TEMPLATES['lower-glute'].slots.slice(0, 4);
+    const gluteHinge = gluteFirst4.find((s) => s.pattern === 'hinge');
+    const gluteLunge = gluteFirst4.find((s) => s.pattern === 'lunge');
+    expect(gluteHinge, 'lower-glute missing hinge in first 4 slots').toBeDefined();
+    expect(gluteLunge, 'lower-glute missing lunge in first 4 slots').toBeDefined();
   });
 
   it('keeps push and pull slot counts balanced across full-body, upper, and PPL splits', () => {

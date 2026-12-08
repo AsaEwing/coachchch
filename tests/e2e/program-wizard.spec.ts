@@ -98,3 +98,55 @@ test('program wizard creates a 3-day beginner dumbbell program and opens the edi
   await expect(page.getByRole('heading', { name: '啞鈴寬距相撲蹲', level: 4 })).toBeVisible();
   await expect(page.getByRole('heading', { level: 4 })).toHaveCount(6);
 });
+
+test('program wizard recommends 6-day PPL A/B with distinct Day 4 vs Day 1 exercises', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /我是教練/ }).click();
+  await page.getByLabel(/教練名稱/).fill('虛構教練');
+  await page.getByRole('button', { name: '開始使用' }).click();
+
+  await page.getByRole('link', { name: '新增學生' }).click();
+  await page.getByLabel('暱稱').fill('虛構小華');
+  await page.getByRole('button', { name: '儲存' }).click();
+  await expect(page.getByRole('heading', { name: '虛構小華', level: 2 })).toBeVisible();
+
+  await page.getByRole('button', { name: '新增課表' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /用精靈建立/ })
+    .click();
+
+  await page.getByRole('button', { name: /增肌/ }).click();
+  await page.getByRole('button', { name: '下一步' }).click();
+  await page.getByRole('button', { name: '每週 6 天' }).click();
+  await page.getByRole('button', { name: '下一步' }).click();
+  await page.getByRole('button', { name: /中階/ }).click();
+  await page.getByRole('button', { name: '下一步' }).click();
+  await page.getByRole('button', { name: /完整健身房/ }).click();
+  await page.getByRole('button', { name: '下一步' }).click();
+  await page.getByRole('button', { name: '下一步' }).click();
+
+  // Recommended 6-day split is Push/Pull/Legs A/B with New & Recommended badges
+  const abCard = page.getByRole('button', { name: /推／拉／腿 A／B.*新.*推薦/ });
+  await expect(abCard).toHaveAttribute('aria-pressed', 'true');
+  await abCard.click();
+  await expect(page.getByText(/第 4 天 · 推日 B（肩為主）/)).toBeVisible();
+
+  await page.getByRole('button', { name: '下一步' }).click();
+  await page.getByRole('button', { name: '建立課表草稿' }).click();
+  await expect(page.getByRole('tab', { name: '第 8 週' })).toBeVisible();
+
+  const dayTabs = page.getByRole('tablist').nth(1).getByRole('tab');
+  await expect(dayTabs).toHaveCount(6);
+
+  // Day 1 (Push) vs Day 4 (Push B) must have different exercises
+  const day1Exercises = await page.getByRole('heading', { level: 4 }).allTextContents();
+  expect(day1Exercises.length).toBeGreaterThan(0);
+
+  await dayTabs.nth(3).click();
+  await expect(page.getByRole('heading', { name: '槓鈴站姿肩推', level: 4 })).toBeVisible();
+  const day4Exercises = await page.getByRole('heading', { level: 4 }).allTextContents();
+  expect(day4Exercises).not.toEqual(day1Exercises);
+});

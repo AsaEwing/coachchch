@@ -1,0 +1,61 @@
+{
+  "id": "shoulders",
+  "status": "draft",
+  "name": { "zh-TW": "肩日", "en": "Shoulders" },
+  "slots": [
+    {
+      "pattern": "vertical_push",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_overhead_press", "machine_shoulder_press", "db_shoulder_press"],
+        "dumbbell": ["db_shoulder_press", "db_standing_shoulder_press", "db_arnold_press"],
+        "bodyweight": ["bw_decline_push_up", "bw_handstand_push_up"]
+      }
+    },
+    {
+      "pattern": "isolation_push",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["db_lateral_raise", "cable_lateral_raise", "cable_front_raise"],
+        "dumbbell": ["db_lateral_raise", "db_front_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_reverse_fly", "cable_rear_delt_fly", "db_reverse_fly"],
+        "dumbbell": ["db_reverse_fly", "db_rear_delt_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_traps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["bb_shrug", "db_shrug", "cable_shrug"],
+        "dumbbell": ["db_shrug"],
+        "bodyweight": ["bw_scapular_pull_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_face_pull", "machine_high_row", "cable_seated_row"],
+        "dumbbell": ["db_chest_supported_row", "db_bent_over_row"],
+        "bodyweight": ["bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "core",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_pallof_press", "bw_side_plank", "bw_plank"],
+        "dumbbell": ["bw_side_plank", "bw_plank", "db_side_bend"],
+        "bodyweight": ["bw_side_plank", "bw_plank", "bw_dead_bug"]
+      }
+    }
+  ]
+}

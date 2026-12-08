@@ -7,6 +7,7 @@ import {
   buildProgramFromWizard,
   buildWizardPreview,
   canUsePct1RM,
+  NEW_SPLIT_IDS,
   overrideKey,
   recommendSplits,
   SPLIT_TEMPLATES,
@@ -146,6 +147,7 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
   const [equipment, setEquipment] = useState<WizardEquipment | null>(null);
   const [minutesPerSession, setMinutesPerSession] = useState<WizardDuration>(60);
   const [selectedSplitId, setSelectedSplitId] = useState<SplitOption['id'] | null>(null);
+  const [expandedSplitId, setExpandedSplitId] = useState<SplitOption['id'] | null>(null);
 
   const [customName, setCustomName] = useState<string | null>(null);
   const [weeks, setWeeks] = useState<number | null>(8);
@@ -353,29 +355,99 @@ export function ProgramWizardPage({ traineeId }: { traineeId: string | null }) {
         </section>
       )}
 
-      {step === 5 && recommendation && selectedSplit && (
-        <section aria-labelledby="wizard-split" className="flex flex-col gap-3">
-          <h3 id="wizard-split" className="text-lg font-medium">
-            {t('wizard.split.title')}
-          </h3>
-          {recommendation.options.map((opt) => {
-            const isRecommended = opt.id === recommendation.recommended.id;
-            return (
-              <OptionCard
-                key={opt.id}
-                selected={selectedSplit.id === opt.id}
-                title={t(`wizard.split.${opt.id}` as MessageKey)}
-                badge={isRecommended ? t('wizard.split.recommended') : undefined}
-                description={splitDaysSummary(opt)}
-                onClick={() => {
-                  setSelectedSplitId(opt.id);
-                  setOverrides({});
-                }}
-              />
-            );
-          })}
-        </section>
-      )}
+      {step === 5 &&
+        recommendation &&
+        selectedSplit &&
+        goal &&
+        daysPerWeek &&
+        experience &&
+        equipment && (
+          <section aria-labelledby="wizard-split" className="flex flex-col gap-3">
+            <div>
+              <h3 id="wizard-split" className="text-lg font-medium">
+                {t('wizard.split.title')}
+              </h3>
+              <p className="mt-0.5 text-xs text-[var(--muted)]">{t('wizard.split.expandHint')}</p>
+            </div>
+            {recommendation.options.map((opt) => {
+              const isSelected = selectedSplit.id === opt.id;
+              const isRecommended = opt.id === recommendation.recommended.id;
+              const isNew = NEW_SPLIT_IDS.has(opt.id);
+              const isExpanded = expandedSplitId === opt.id;
+              const dayDetails = isExpanded
+                ? buildWizardPreview({
+                    answers: { goal, daysPerWeek, experience, equipment, minutesPerSession },
+                    split: opt,
+                    locale,
+                    usePct1RM: effectiveUsePct1RM,
+                    isTimeExercise: (id) => library.byId.get(id)?.loadType === 'time',
+                  })
+                : null;
+              const sep = locale === 'zh-TW' ? '、' : ', ';
+
+              return (
+                <div
+                  key={opt.id}
+                  className={`rounded-xl bg-[var(--surface)] transition-colors ${
+                    isSelected ? 'border-2 border-[var(--accent)]' : 'border border-[var(--line)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    aria-expanded={isExpanded}
+                    onClick={() => {
+                      if (selectedSplit.id !== opt.id) {
+                        setSelectedSplitId(opt.id);
+                        setOverrides({});
+                      }
+                      setExpandedSplitId((cur) => (cur === opt.id ? null : opt.id));
+                    }}
+                    className="flex min-h-16 w-full flex-col gap-1 rounded-xl p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-semibold text-[var(--text)]">
+                        {t(`wizard.split.${opt.id}` as MessageKey)}
+                      </span>
+                      {isNew && (
+                        <span className="rounded-full border border-[var(--warn)] bg-[var(--warn-dim)] px-2 py-0.5 text-xs font-bold text-[var(--text)]">
+                          {t('wizard.split.new')}
+                        </span>
+                      )}
+                      {isRecommended && (
+                        <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs font-bold text-[var(--on)]">
+                          {t('wizard.split.recommended')}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs text-[var(--muted)]">{splitDaysSummary(opt)}</span>
+                    <span className="text-xs text-[var(--text2)]">
+                      {t(`wizard.splitDesc.${opt.id}` as MessageKey)}
+                    </span>
+                  </button>
+
+                  {dayDetails && (
+                    <div className="flex flex-col gap-2 px-3 pb-3">
+                      {dayDetails.map((d) => (
+                        <div
+                          key={d.dayIndex}
+                          className="rounded-lg bg-[var(--inset)] px-3 py-2 text-xs"
+                        >
+                          <div className="font-semibold text-[var(--text)]">
+                            {t('program.day', { n: d.dayIndex + 1 })} · {d.dayName}
+                          </div>
+                          <p className="mt-0.5 leading-relaxed text-[var(--text2)]">
+                            {d.slots.map((s) => labelForExercise(s.exerciseId)).join(sep)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        )}
 
       {step === 6 && selectedSplit && (
         <form onSubmit={submit} className="flex flex-col gap-5">

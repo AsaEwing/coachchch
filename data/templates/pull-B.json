@@ -1,0 +1,61 @@
+{
+  "id": "pull-B",
+  "status": "draft",
+  "name": { "zh-TW": "拉日 B（背厚度）", "en": "Pull B (Back Thickness)" },
+  "slots": [
+    {
+      "pattern": "hinge",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_deadlift", "bb_romanian_deadlift", "bb_sumo_deadlift"],
+        "dumbbell": ["db_stiff_leg_deadlift", "bw_glute_bridge", "bw_single_leg_glute_bridge"],
+        "bodyweight": ["bw_glute_bridge", "bw_single_leg_glute_bridge", "bw_nordic_curl"]
+      }
+    },
+    {
+      "pattern": "vertical_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_lat_pulldown", "cable_v_bar_pulldown", "bw_pull_up"],
+        "dumbbell": ["db_pullover"],
+        "bodyweight": ["bw_chin_up", "bw_inverted_row", "bw_pull_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["db_one_arm_row", "cable_single_arm_row", "machine_row"],
+        "dumbbell": ["db_one_arm_row", "db_chest_supported_row", "db_bent_over_row"],
+        "bodyweight": ["bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["machine_reverse_fly", "cable_rear_delt_fly", "db_reverse_fly"],
+        "dumbbell": ["db_reverse_fly", "db_rear_delt_raise"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["db_hammer_curl", "cable_rope_hammer_curl", "machine_curl"],
+        "dumbbell": ["db_hammer_curl", "db_concentration_curl", "db_alternating_curl"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_traps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["bb_shrug", "db_shrug", "cable_shrug"],
+        "dumbbell": ["db_shrug"],
+        "bodyweight": ["bw_scapular_pull_up"]
+      }
+    }
+  ]
+}

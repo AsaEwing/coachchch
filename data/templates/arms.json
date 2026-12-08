@@ -1,0 +1,65 @@
+{
+  "id": "arms",
+  "status": "draft",
+  "name": { "zh-TW": "手臂日", "en": "Arms" },
+  "slots": [
+    {
+      "pattern": "triceps_compound",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_close_grip_bench_press", "machine_dip", "bw_triceps_dip"],
+        "dumbbell": ["db_floor_press", "db_neutral_grip_bench_press"],
+        "bodyweight": ["bw_close_push_up", "bw_bench_dip", "bw_triceps_dip"]
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["bb_curl", "cable_curl", "machine_preacher_curl"],
+        "dumbbell": ["db_curl", "db_incline_curl", "db_alternating_curl"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "triceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_rope_pushdown", "cable_triceps_pushdown", "machine_triceps_extension"],
+        "dumbbell": [
+          "db_overhead_triceps_extension",
+          "db_lying_triceps_extension",
+          "db_triceps_kickback"
+        ],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "biceps",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["db_hammer_curl", "cable_rope_hammer_curl", "machine_curl"],
+        "dumbbell": ["db_hammer_curl", "db_concentration_curl", "db_alternating_curl"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "triceps_compound",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bw_triceps_dip", "machine_dip", "bb_close_grip_bench_press"],
+        "dumbbell": ["db_neutral_grip_bench_press", "db_floor_press"],
+        "bodyweight": ["bw_bench_dip", "bw_triceps_dip", "bw_close_push_up"]
+      }
+    },
+    {
+      "pattern": "vertical_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_underhand_pulldown", "bw_chin_up", "cable_close_grip_pulldown"],
+        "dumbbell": ["db_pullover"],
+        "bodyweight": ["bw_chin_up", "bw_inverted_row"]
+      }
+    }
+  ]
+}

@@ -145,4 +145,43 @@ describe('ProgramWizardPage', () => {
     expect(saved!.traineeId).toBeNull();
     expect(saved!.weeks[0]!.days).toHaveLength(2);
   });
+
+  it('recommends 6-day ppl_ab_6 with New badge, expands daily exercises on click, and creates distinct Day 1 vs Day 4 exercises', async () => {
+    const { repo, trainee } = await seeded('coach');
+    renderWithApp(<App />, { repo, path: `/trainees/${trainee.id}/programs/wizard` });
+
+    expect(await screen.findByRole('heading', { name: '課表精靈', level: 2 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /增肌/ }));
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    fireEvent.click(screen.getByRole('button', { name: '每週 6 天' }));
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    fireEvent.click(screen.getByRole('button', { name: /中階/ }));
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    fireEvent.click(screen.getByRole('button', { name: /完整健身房/ }));
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+
+    // 6-day split recommends ppl_ab_6 with both "新" and "推薦" badges
+    const abBtn = screen.getByRole('button', { name: /推／拉／腿 A／B.*新.*推薦/ });
+    expect(abBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /胸背／肩臂／腿 ×2.*新/ })).toBeInTheDocument();
+
+    // Clicking the card expands the daily exercise list
+    fireEvent.click(abBtn);
+    expect(abBtn).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText(/第 4 天 · 推日 B（肩為主）/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '下一步' }));
+    fireEvent.click(screen.getByRole('button', { name: '建立課表草稿' }));
+    expect(await screen.findByRole('tab', { name: '第 8 週' })).toBeInTheDocument();
+
+    const [saved] = await repo.list('programs');
+    const days = saved!.weeks[0]!.days;
+    expect(days).toHaveLength(6);
+    const day1Ex = days[0]!.slots.map((s) => s.exerciseId);
+    const day4Ex = days[3]!.slots.map((s) => s.exerciseId);
+    expect(day4Ex).not.toEqual(day1Ex);
+    expect(day1Ex[0]).toBe('bb_bench_press');
+    expect(day4Ex[0]).toBe('bb_overhead_press');
+  });
 });

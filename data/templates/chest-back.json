@@ -1,0 +1,61 @@
+{
+  "id": "chest-back",
+  "status": "draft",
+  "name": { "zh-TW": "胸＋背", "en": "Chest + Back" },
+  "slots": [
+    {
+      "pattern": "horizontal_push",
+      "role": "primary",
+      "candidates": {
+        "gym": ["bb_bench_press", "machine_chest_press", "smith_bench_press"],
+        "dumbbell": ["db_bench_press", "db_floor_press", "db_neutral_grip_bench_press"],
+        "bodyweight": ["bw_incline_push_up", "bw_push_up", "bw_wide_push_up"]
+      }
+    },
+    {
+      "pattern": "horizontal_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["bb_bent_over_row", "cable_seated_row", "machine_t_bar_row"],
+        "dumbbell": ["db_one_arm_row", "db_bent_over_row", "db_chest_supported_row"],
+        "bodyweight": ["bw_inverted_row"]
+      }
+    },
+    {
+      "pattern": "horizontal_push",
+      "role": "compound",
+      "candidates": {
+        "gym": ["db_incline_bench_press", "bb_incline_bench_press", "machine_incline_chest_press"],
+        "dumbbell": ["db_incline_bench_press", "db_neutral_grip_bench_press", "db_floor_press"],
+        "bodyweight": ["bw_push_up", "bw_wide_push_up", "bw_decline_push_up"]
+      }
+    },
+    {
+      "pattern": "vertical_pull",
+      "role": "compound",
+      "candidates": {
+        "gym": ["cable_lat_pulldown", "cable_v_bar_pulldown", "bw_pull_up"],
+        "dumbbell": ["db_pullover"],
+        "bodyweight": ["bw_chin_up", "bw_inverted_row", "bw_pull_up"]
+      }
+    },
+    {
+      "pattern": "isolation_chest",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_crossover", "machine_pec_deck", "db_fly"],
+        "dumbbell": ["db_fly"],
+        "bodyweight": []
+      }
+    },
+    {
+      "pattern": "isolation_pull",
+      "role": "isolation",
+      "candidates": {
+        "gym": ["cable_straight_arm_pulldown", "cable_rear_delt_fly", "machine_reverse_fly"],
+        "dumbbell": ["db_reverse_fly", "db_rear_delt_raise"],
+        "bodyweight": []
+      }
+    }
+  ]
+}
