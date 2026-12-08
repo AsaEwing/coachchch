@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>更多分化課表範本</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <div style="display: flex; gap: 4px; padding: 6px 8px; background: var(--inset); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted); flex-wrap: wrap">
+    <span style="align-self: center">每週天數：</span>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+      <button onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line)">
+    <div style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 20px">‹</div>
+    <div style="flex: 1">
+      <div style="font-size: 17px; font-weight: 700">選擇分化方式</div>
+      <div style="font-size: 12px; color: var(--muted)">課表精靈 · 步驟 3／4（{{daysLabel}}）</div>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 12px; color: var(--text2); background: var(--accent-dim); border-radius: 10px; padding: 8px 12px">標「新」的是這次要加的範本。點卡片看每天的動作。</div>
+    <sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+      <div style="{{o.cardStyle}}">
+        <button onClick="{{o.pick}}" style="width: 100%; min-height: 64px; border: 0; background: transparent; color: var(--text); text-align: left; padding: 12px; display: flex; align-items: center; gap: 10px">
+          <div style="{{o.radio}}"></div>
+          <div style="flex: 1">
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap">
+              <span style="font-size: 15px; font-weight: 700">{{o.name}}</span>
+              <sc-if value="{{o.isNew}}"><span style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--warn-dim); color: var(--warn)">新</span></sc-if>
+              <sc-if value="{{o.isRec}}"><span style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--accent-dim); color: var(--accent-hi)">推薦</span></sc-if>
+            </div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px">{{o.days}}</div>
+            <div style="font-size: 12px; color: var(--text2); margin-top: 2px">{{o.fit}}</div>
+          </div>
+        </button>
+        <sc-if value="{{o.open}}">
+          <div style="padding: 0 12px 12px; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{o.detail}}" as="d" hint-placeholder-count="3">
+              <div style="background: var(--inset); border-radius: 10px; padding: 8px 10px">
+                <div style="font-size: 13px; font-weight: 700">{{d.t}}</div>
+                <div style="font-size: 12px; color: var(--text2); line-height: 1.6">{{d.ex}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="padding: 12px; border-top: 1px solid var(--line)">
+    <button style="width: 100%; height: 48px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on); font-size: 16px; font-weight: 700">下一步：預覽課表</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const D = {
+  push: { t: '推（胸、肩、三頭）', ex: '槓鈴臥推、上斜啞鈴臥推、站姿肩推、側平舉、繩索三頭下壓' },
+  pull: { t: '拉（背、後三角、二頭）', ex: '引體向上、槓鈴划船、坐姿划船、臉拉、啞鈴彎舉' },
+  legs: { t: '腿', ex: '槓鈴深蹲、羅馬尼亞硬舉、腿推、腿後勾、提踵' },
+  pushB: { t: '推 B（肩為主）', ex: '站姿肩推、上斜槓鈴臥推、雙槓撐體、側平舉、過頭三頭伸展' },
+  pullB: { t: '拉 B（背厚度）', ex: '硬舉、滑輪下拉、單臂啞鈴划船、反向飛鳥、錘式彎舉' },
+  legsB: { t: '腿 B（後側鏈）', ex: '前蹲舉、臀推、保加利亞分腿蹲、腿後勾、坐姿提踵' },
+  chestBack: { t: '胸＋背', ex: '槓鈴臥推、槓鈴划船、上斜啞鈴臥推、滑輪下拉、繩索夾胸' },
+  shArms: { t: '肩＋手臂', ex: '站姿肩推、側平舉、反向飛鳥、槓鈴彎舉、繩索三頭下壓' },
+  chest: { t: '胸', ex: '槓鈴臥推、上斜啞鈴臥推、雙槓撐體、繩索夾胸' },
+  back: { t: '背', ex: '引體向上、槓鈴划船、坐姿划船、直臂下拉' },
+  shoulder: { t: '肩', ex: '站姿肩推、側平舉、反向飛鳥、聳肩' },
+  arms: { t: '手臂', ex: '槓鈴彎舉、錘式彎舉、窄握臥推、繩索三頭下壓' },
+  torso: { t: '軀幹（胸、背、肩）', ex: '槓鈴臥推、槓鈴划船、站姿肩推、滑輪下拉、側平舉' },
+  limbs: { t: '四肢（腿、手臂）', ex: '槓鈴深蹲、羅馬尼亞硬舉、腿後勾、啞鈴彎舉、繩索三頭下壓' },
+  upper: { t: '上半身', ex: '槓鈴臥推、槓鈴划船、站姿肩推、滑輪下拉、彎舉、三頭下壓' },
+  lower: { t: '下半身', ex: '槓鈴深蹲、羅馬尼亞硬舉、腿推、腿後勾、提踵' },
+  glute: { t: '下半身 B（臀部重點）', ex: '臀推、保加利亞分腿蹲、羅馬尼亞硬舉、髖外展、腿後勾' },
+  full: { t: '全身', ex: '槓鈴深蹲、槓鈴臥推、槓鈴划船、站姿肩推、腿後勾' }
+};
+const OPTS = {
+  3: [
+    { id: 'ppl_3', name: '推／拉／腿', rec: true, days: ['push', 'pull', 'legs'], fit: '每個部位一週練 1 次，適合有經驗者' },
+    { id: 'full_body_3', name: '全身 ×3', days: ['full', 'full', 'full'], fit: '每個部位一週 3 次，適合新手' },
+    { id: 'cb_sa_l_3', name: '胸背／肩臂／腿', isNew: true, days: ['chestBack', 'shArms', 'legs'], fit: '新：上半身拮抗肌配對，手臂與肩有專門的一天' }
+  ],
+  4: [
+    { id: 'upper_lower_4', name: '上下半身 ×2', rec: true, days: ['upper', 'lower', 'upper', 'lower'], fit: '每個部位一週 2 次，最平衡' },
+    { id: 'ppl_full_4', name: '推／拉／腿＋全身', days: ['push', 'pull', 'legs', 'full'], fit: '第 4 天補全身' },
+    { id: 'torso_limbs_4', name: '軀幹／四肢 ×2', isNew: true, days: ['torso', 'limbs', 'torso', 'limbs'], fit: '新：手臂與腿同一天，上半身大肌群集中練' },
+    { id: 'ul_glute_4', name: '上下半身（臀部加強）', isNew: true, days: ['upper', 'lower', 'upper', 'glute'], fit: '新：第 2 個下半身日改為臀部重點，常見於女性學員需求' }
+  ],
+  5: [
+    { id: 'upper_lower_ppl_5', name: '上下＋推拉腿', rec: true, days: ['upper', 'lower', 'push', 'pull', 'legs'], fit: '每個部位約一週 2 次' },
+    { id: 'upper_lower_full_5', name: '上下 ×2＋全身', days: ['upper', 'lower', 'upper', 'lower', 'full'], fit: '頻率最高' },
+    { id: 'bro_5', name: '五分化（胸／背／腿／肩／手臂）', isNew: true, days: ['chest', 'back', 'legs', 'shoulder', 'arms'], fit: '新：每天專練一個部位，健美風格，學員常主動要求' }
+  ],
+  6: [
+    { id: 'ppl_ab_6', name: '推／拉／腿 A／B', isNew: true, rec: true, days: ['push', 'pull', 'legs', 'pushB', 'pullB', 'legsB'], fit: '新：取代原本重複同一份的 PPL ×2，後 3 天換動作與重點' },
+    { id: 'ppl_6', name: '推／拉／腿 ×2（原本）', days: ['push', 'pull', 'legs', 'push', 'pull', 'legs'], fit: '前後 3 天動作完全相同' },
+    { id: 'cb_sa_l_6', name: '胸背／肩臂／腿 ×2', isNew: true, days: ['chestBack', 'shArms', 'legs', 'chestBack', 'shArms', 'legs'], fit: '新：3 天版重複兩輪' },
+    { id: 'upper_lower_6', name: '上下半身 ×3', days: ['upper', 'lower', 'upper', 'lower', 'upper', 'lower'], fit: '每個部位一週 3 次' }
+  ]
+};
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { days: 4, sel: 'torso_limbs_4', open: 'torso_limbs_4' }; }
+  renderVals() {
+    const st = this.state;
+    const tabs = [3, 4, 5, 6].map((n) => ({
+      label: n + ' 天', go: () => { const f = OPTS[n].find((o) => o.isNew); this.setState({ days: n, sel: f.id, open: f.id }); },
+      style: 'height: 28px; padding: 0 10px; border-radius: 6px; font-size: 11px; ' + (st.days === n ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--muted)')
+    }));
+    const opts = OPTS[st.days].map((o) => {
+      const on = st.sel === o.id;
+      return {
+        name: o.name, isNew: !!o.isNew, isRec: !!o.rec, fit: o.fit,
+        days: o.days.map((d) => D[d].t.replace(/（.*）/, '')).join(' → '),
+        pick: () => this.setState({ sel: o.id, open: st.open === o.id ? '' : o.id }),
+        open: st.open === o.id,
+        detail: o.days.map((d, i) => ({ t: '第 ' + (i + 1) + ' 天 · ' + D[d].t, ex: D[d].ex })),
+        cardStyle: 'background: var(--surface); border-radius: 14px; ' + (on ? 'border: 2px solid var(--accent)' : 'border: 1px solid var(--line)'),
+        radio: 'flex: none; width: 22px; height: 22px; border-radius: 999px; box-sizing: border-box; ' + (on ? 'border: 7px solid var(--accent)' : 'border: 2px solid var(--line2)')
+      };
+    });
+    return { tabs, opts, daysLabel: '每週 ' + st.days + ' 天' };
+  }
+}
+</script>
+</body>
+</html>
