@@ -181,6 +181,7 @@ export function TodayPage({ settings }: { settings: Settings }) {
   async function launchWorkout(program: Program | null, dayId: string | null) {
     if (starting || !trainee) return;
     setStarting(true);
+    const autoProgression = await repo.getAutoProgression();
     const draft = startSession(
       {
         trainee,
@@ -190,6 +191,7 @@ export function TodayPage({ settings }: { settings: Settings }) {
         settings,
         profiles,
         exercise: (id) => byId.get(id),
+        autoProgression,
       },
       program,
       dayId,

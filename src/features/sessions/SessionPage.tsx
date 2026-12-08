@@ -4,6 +4,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearch } from 'wouter';
 import { resolveProfileId, traineeOverrideFor } from '../../domain/equipment';
+import { exerciseName } from '../../domain/library';
+import {
+  applyProgressionToEntry,
+  suggestProgression,
+  type ProgressionSuggestion,
+} from '../../domain/progression';
 import { positionLabel, slotLabels } from '../../domain/program-ops';
 import type { PlannedSet, Program } from '../../domain/schema/program';
 import type { LoggedSet, Session } from '../../domain/schema/session';
@@ -23,6 +29,7 @@ import {
   resolveSessionRestSec,
   skipSession,
   uncompleteSet,
+  updateEntry,
   updateSet,
   type SetRef,
 } from '../../domain/session-ops';
@@ -127,12 +134,22 @@ function Logger({
     settings.defaultRestSec ?? DEFAULT_REST_SEC,
   );
   const [restScope, setRestScope] = useState<'entry' | 'session'>('entry');
+  const [revertedEntries, setRevertedEntries] = useState<Set<string>>(() => new Set());
+  const [progressionToast, setProgressionToast] = useState<string>('');
 
   const stored = useLiveQuery(() => repo.sessionsOf(trainee.id), [repo, trainee.id]);
+  const storedAutoProgression = useLiveQuery(() => repo.getAutoProgression(), [repo]);
+  const autoProgression = storedAutoProgression ?? true;
   const history = useMemo(() => stored ?? [], [stored]);
   const alert = settings.restAlert ?? DEFAULT_REST_ALERT;
   const active = session.status === 'in_progress';
   useWakeLock(active);
+
+  useEffect(() => {
+    if (!progressionToast) return;
+    const id = setTimeout(() => setProgressionToast(''), 3000);
+    return () => clearTimeout(id);
+  }, [progressionToast]);
 
   const latest = useRef(session);
   function update(fn: (s: Session) => Session): Session {
@@ -161,6 +178,43 @@ function Logger({
     }
     return { plannedRest: restMap, plannedSlotSets: slotMap };
   }, [program]);
+
+  const suggestionsByEntry = useMemo(() => {
+    const map = new Map<string, ProgressionSuggestion>();
+    if (!active || !autoProgression) return map;
+    for (const entry of session.entries) {
+      if (!entry.slotId) continue;
+      const plannedSets = plannedSlotSets.get(entry.slotId);
+      if (!plannedSets) continue;
+      const ex = byId.get(entry.exerciseId);
+      const sug = suggestProgression({
+        plannedSets,
+        history,
+        trainee,
+        exerciseId: entry.exerciseId,
+        before: session.date,
+        excludeSessionId: session.id,
+        exerciseDefaultProfileId: ex?.defaultEquipmentProfileId,
+        slotProfileId: entry.equipmentProfileId,
+        profiles,
+        displayUnit: settings.displayUnit,
+      });
+      if (sug) map.set(entry.id, sug);
+    }
+    return map;
+  }, [
+    active,
+    autoProgression,
+    session.entries,
+    session.date,
+    session.id,
+    plannedSlotSets,
+    history,
+    trainee,
+    byId,
+    profiles,
+    settings.displayUnit,
+  ]);
 
   const volume = useMemo(
     () =>
@@ -337,6 +391,19 @@ function Logger({
             {t(`session.status.${session.status}`)}
           </p>
         )}
+        {active && autoProgression && suggestionsByEntry.size > 0 && (
+          <p className="rounded-xl border border-[var(--accent)] bg-[var(--accent-dim)] px-3 py-2 text-xs text-[var(--text)]">
+            {t('progression.banner')}
+          </p>
+        )}
+        {progressionToast && (
+          <p
+            role="status"
+            className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2 text-xs font-medium text-[var(--text)]"
+          >
+            {progressionToast}
+          </p>
+        )}
 
         {session.entries.length === 0 && <p className="text-slate-400">{t('program.noSlots')}</p>}
         <ol className="flex flex-col gap-3">
@@ -347,6 +414,37 @@ function Logger({
               traineeOverride: traineeOverrideFor(trainee, entry.exerciseId),
               slotOverride: entry.equipmentProfileId,
             });
+            const suggestion = suggestionsByEntry.get(entry.id) ?? null;
+            const entryTitle = exercise ? exerciseName(exercise, locale) : entry.exerciseId;
+            let isReverted = revertedEntries.has(entry.id);
+            if (!isReverted && suggestion) {
+              const eligibleIdx = new Map<string, number>();
+              suggestion.eligiblePlannedSetIds.forEach((pid, i) => eligibleIdx.set(pid, i));
+              const hasDiff =
+                suggestion.load.value !== suggestion.previousLoad.value ||
+                suggestion.load.unit !== suggestion.previousLoad.unit ||
+                suggestion.reps.some(
+                  (r, i) => suggestion.previousReps[i] !== null && r !== suggestion.previousReps[i],
+                );
+              const uncompletedEligible = entry.sets.filter(
+                (s) => !s.completed && s.plannedSetId && eligibleIdx.has(s.plannedSetId),
+              );
+              if (
+                hasDiff &&
+                uncompletedEligible.length > 0 &&
+                uncompletedEligible.every((s) => {
+                  const wi = eligibleIdx.get(s.plannedSetId!)!;
+                  const prevR = suggestion.previousReps[wi];
+                  return (
+                    s.actual.load?.value === suggestion.previousLoad.value &&
+                    s.actual.load?.unit === suggestion.previousLoad.unit &&
+                    (prevR === null || prevR === undefined || s.actual.reps === prevR)
+                  );
+                })
+              ) {
+                isReverted = true;
+              }
+            }
             return (
               <EntryCard
                 key={entry.id}
@@ -364,6 +462,38 @@ function Logger({
                 next={next}
                 focusedSetId={focusedSetId}
                 prs={prs}
+                suggestion={suggestion}
+                reverted={isReverted}
+                onRevertProgression={
+                  suggestion
+                    ? () => {
+                        update((s) =>
+                          updateEntry(s, entry.id, (e) =>
+                            applyProgressionToEntry(e, suggestion, 'revert'),
+                          ),
+                        );
+                        setRevertedEntries((prev) => new Set(prev).add(entry.id));
+                        setProgressionToast(t('progression.toast.reverted', { name: entryTitle }));
+                      }
+                    : undefined
+                }
+                onReapplyProgression={
+                  suggestion
+                    ? () => {
+                        update((s) =>
+                          updateEntry(s, entry.id, (e) =>
+                            applyProgressionToEntry(e, suggestion, 'apply'),
+                          ),
+                        );
+                        setRevertedEntries((prev) => {
+                          const nextSet = new Set(prev);
+                          nextSet.delete(entry.id);
+                          return nextSet;
+                        });
+                        setProgressionToast(t('progression.toast.applied', { name: entryTitle }));
+                      }
+                    : undefined
+                }
                 onFocusSet={setFocusedSetId}
                 onSetChange={(setId, fn) => update((s) => updateSet(s, entry.id, setId, fn))}
                 onToggle={(set) => toggle(entry.id, set)}

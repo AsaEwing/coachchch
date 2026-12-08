@@ -5,6 +5,7 @@ import { bodyweightKgFor, currentE1rm, setE1rm, type E1rmOptions } from './e1rm'
 import { availableWeights, resolveProfileId, traineeOverrideFor } from './equipment';
 import { uuidv7 } from './ids';
 import { pctToLoad } from './pct';
+import { suggestProgression } from './progression';
 import type { IdGen } from './program-ops';
 import type { EquipmentProfile } from './schema/equipment';
 import type { LoadType } from './schema/exercise';
@@ -126,6 +127,8 @@ export interface StartContext {
   settings: Pick<Settings, 'e1rmFormula' | 'e1rmUseRpe' | 'pctRounding' | 'displayUnit'>;
   profiles: readonly EquipmentProfile[];
   exercise: (id: string) => ExerciseInfo | undefined;
+  /** Device-local double-progression toggle (M14); defaults to false when omitted. */
+  autoProgression?: boolean;
 }
 
 function e1rmOptions(settings: StartContext['settings']): E1rmOptions {
@@ -181,7 +184,7 @@ export function targetSnapshot(planned: PlannedSet, load: Weight | null): Perfor
   };
 }
 
-/** Start a session from a program day, or a free session when program is null (§5.4 LG-1, LG-2). */
+/** Start a session from a program day, or a free session when program is null (§5.4 LG-1, LG-2, M14). */
 export function startSession(
   ctx: StartContext,
   program: Pick<Program, 'id' | 'weeks'> | null,
@@ -195,6 +198,22 @@ export function startSession(
     const last = lastPerformance(ctx.history, ctx.trainee.id, slot.exerciseId, {
       before: ctx.date,
     });
+    const suggestion = ctx.autoProgression
+      ? suggestProgression({
+          plannedSets: slot.sets,
+          history: ctx.history,
+          trainee: ctx.trainee,
+          exerciseId: slot.exerciseId,
+          before: ctx.date,
+          exerciseDefaultProfileId: info?.defaultEquipmentProfileId,
+          slotProfileId: slot.equipmentProfileId,
+          profiles: ctx.profiles,
+          displayUnit: ctx.settings.displayUnit,
+        })
+      : null;
+    const eligibleIndexById = new Map<string, number>();
+    suggestion?.eligiblePlannedSetIds.forEach((pid, idx) => eligibleIndexById.set(pid, idx));
+
     return {
       id: id(),
       slotId: slot.id,
@@ -207,6 +226,15 @@ export function startSession(
           planned,
           resolveTargetLoad(planned, slot.exerciseId, slot.equipmentProfileId, ctx),
         );
+        const sugIdx = eligibleIndexById.get(planned.id);
+        if (suggestion && sugIdx !== undefined) {
+          const actual: Performance = {
+            ...target,
+            load: { ...suggestion.load },
+            reps: suggestion.reps[sugIdx]!,
+          };
+          return newLoggedSet(actual, planned.type, id, target, planned.id);
+        }
         const previous = last?.sets[Math.min(i, last.sets.length - 1)]?.actual.load ?? null;
         const actual: Performance = {
           ...target,

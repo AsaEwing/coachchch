@@ -75,6 +75,7 @@ describe('wipeAllData', () => {
       ],
     });
     await db.kv.put({ key: 'customExerciseOrigins', value: { 'custom:1': 'hevy' } });
+    await repo.setAutoProgression(false);
     await repo.saveSettings({ ...DEFAULT_SETTINGS, mode: 'solo', ownerName: '清空小明' });
     await repo.setSoloTraineeId(trainee.id);
 
