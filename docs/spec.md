@@ -568,6 +568,35 @@ App ──▶ │ 有 GitHub 帳號？       │
 **(d) 翻譯貢獻**
 - `locales/*.json` 同樣開放 PR。0.2.0 之後若社群規模夠大，可以評估 Weblate 等翻譯平台。
 
+### 9.4 動作對應回報（v0.2.0）
+
+- 入口：設定 › 資料 › **回報動作對應**（路由 `/settings/exercise-report`）。
+- 資料來源：
+  1. **動作對應**：專案內活著的 `importAliases`。若指向自訂動作（`custom:<uuid>`），不輸出 UUID，改以自訂動作名稱並標示為「自訂」。
+  2. **自訂動作**：專案內活著的 `customExercises`，來源由裝置端 `kv.customExerciseOrigins` 與既有 `importAliases` 推導（`hevy`／`gymwork`／`manual`），不更動專案檔結構、不升 `schemaVersion`。
+  3. **比對不到的名稱**：文字匯入時最終選擇為「建立自訂動作」或「略過」的外部名稱，保存在裝置端 `kv.unmatchedImportNames`（去重、FIFO 上限 200 筆、不寫入專案檔、一鍵清除資料時一併刪除）。
+- 輸出格式（Markdown＋內嵌機器可讀 JSON v1）：
+  - Markdown 第一行固定為 `<!-- coachchch exercise report v1 -->`，接著為 App 版本與已勾選之區塊表格（動作對應、自訂動作、比對不到的名稱；空白區塊省略，儲存格跳脫 `|` 與換行）。
+  - 結尾以 `<details><summary>機器可讀資料</summary>` 包住精簡 JSON：
+    ```json
+    {
+      "v": 1,
+      "app": "<commit>",
+      "aliases": [
+        { "source": "hevy", "name": "等側划船 （訓練機）", "exerciseId": "machine_iso_row" },
+        { "source": "hevy", "name": "單臂飛鳥", "customName": "單臂飛鳥" }
+      ],
+      "custom": [
+        { "name": "坐姿斜下拉划船", "equipment": "cable", "muscles": ["lats"], "origin": "hevy" }
+      ],
+      "unmatched": [
+        { "source": "hevy", "name": "單臂飛鳥" }
+      ]
+    }
+    ```
+- 送出方式：全程在裝置上組裝，**絕不呼叫 GitHub API 或任何網路請求**。完整編碼後 URL 未超過 `GITHUB_URL_LIMIT`（8000 字元）時，透過新分頁開啟預填之 GitHub Issue（`labels=exercise-report`）；超過上限時引導使用者複製文字並開啟僅帶標題與標籤的空白 Issue。
+- 隱私邊界：報告僅允許包含動作名稱、器材、主要肌群、來源 App 與內建 `exerciseId`，**嚴禁包含**學生姓名、教練名稱、重量、次數、日期、紀錄 ID 或自訂動作 UUID。
+
 ---
 
 ## 10. 多語系（i18n）

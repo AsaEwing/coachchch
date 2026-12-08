@@ -63,6 +63,18 @@ describe('wipeAllData', () => {
     await repo.save('programs', makeProgram(trainee.id));
     await repo.save('sessions', makeSession(trainee.id, '2026-12-06', []));
     await repo.save('importAliases', makeImportAlias());
+    await db.kv.put({
+      key: 'unmatchedImportNames',
+      value: [
+        {
+          source: 'hevy',
+          name: '神秘動作',
+          outcome: 'skipped',
+          recordedAt: '2026-12-06T00:00:00Z',
+        },
+      ],
+    });
+    await db.kv.put({ key: 'customExerciseOrigins', value: { 'custom:1': 'hevy' } });
     await repo.saveSettings({ ...DEFAULT_SETTINGS, mode: 'solo', ownerName: '清空小明' });
     await repo.setSoloTraineeId(trainee.id);
 

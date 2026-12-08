@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
+import type { UnmatchedImportRecord } from '../exercise-report/types';
 import { uuidv7 } from '../ids';
 import { CUSTOM_PREFIX } from '../schema/common';
 import type { Exercise } from '../schema/exercise';
-import type { ImportAlias } from '../schema/import-alias';
+import type { ImportAlias, ImportSource } from '../schema/import-alias';
 import type { Session, SessionEntry } from '../schema/session';
 import { cleanCustomExerciseName } from './common';
 import { inferEquipmentFromHint, normalizeExerciseName } from './match';
@@ -34,6 +35,8 @@ export interface BuiltTextImport {
   session: Omit<Session, 'createdAt' | 'updatedAt'>;
   newCustomExercises: Omit<Exercise, 'createdAt' | 'updatedAt'>[];
   aliasesToSave: Omit<ImportAlias, 'createdAt' | 'updatedAt'>[];
+  unmatchedToRecord: Omit<UnmatchedImportRecord, 'recordedAt'>[];
+  customOrigin: ImportSource;
 }
 
 function formatOffset(offsetMinutes: number): string {
@@ -89,12 +92,13 @@ export function shouldRememberItem(item: ResolvedImportItem): boolean {
   return item.userChanged;
 }
 
-/** Build the Session, new custom Exercises, and ImportAliases ready to save in Dexie. */
+/** Build the Session, new custom Exercises, ImportAliases, and device-local unmatched records ready to save in Dexie. */
 export function buildTextImportPayload(input: BuildTextImportInput): BuiltTextImport {
   const idGen = input.idGen ?? uuidv7;
   const newCustomExercises: Omit<Exercise, 'createdAt' | 'updatedAt'>[] = [];
   const entries: SessionEntry[] = [];
   const aliasByKey = new Map<string, Omit<ImportAlias, 'createdAt' | 'updatedAt'>>();
+  const unmatchedToRecord: Omit<UnmatchedImportRecord, 'recordedAt'>[] = [];
 
   const existingByNorm = new Map<string, ImportAlias>();
   for (const a of input.existingAliases) {
@@ -108,11 +112,25 @@ export function buildTextImportPayload(input: BuildTextImportInput): BuiltTextIm
 
   input.parsed.exercises.forEach((parsedExercise, index) => {
     const item = input.items[index];
-    if (!item || item.choice.kind === 'skip') return;
+    if (!item) return;
+
+    if (item.choice.kind === 'skip') {
+      unmatchedToRecord.push({
+        source: input.parsed.source,
+        name: item.externalName,
+        outcome: 'skipped',
+      });
+      return;
+    }
 
     const norm = normalizeExerciseName(item.externalName);
     let exerciseId: string;
     if (item.choice.kind === 'new') {
+      unmatchedToRecord.push({
+        source: input.parsed.source,
+        name: item.externalName,
+        outcome: 'custom',
+      });
       const existingNewId = createdCustomIdByNorm.get(norm);
       if (existingNewId) {
         exerciseId = existingNewId;
@@ -207,5 +225,7 @@ export function buildTextImportPayload(input: BuildTextImportInput): BuiltTextIm
     session,
     newCustomExercises,
     aliasesToSave: [...aliasByKey.values()],
+    unmatchedToRecord,
+    customOrigin: input.parsed.source,
   };
 }
