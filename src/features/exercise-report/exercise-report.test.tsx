@@ -187,12 +187,60 @@ describe('ExerciseReportPage', () => {
 
     const blankCta = screen.getByRole('button', { name: '複製並開啟空白 Issue' });
     fireEvent.click(blankCta);
-    await vi.waitFor(() => expect(openExternal).toHaveBeenCalledTimes(1));
+    expect(openExternal).toHaveBeenCalledTimes(1);
     expect(copyText).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('已複製到剪貼簿')).toBeInTheDocument();
 
     const blankUrl = new URL(openExternal.mock.calls[0]![0] as string);
     expect(blankUrl.pathname).toBe('/AsaEwing/coachchch/issues/new');
     expect(blankUrl.searchParams.get('labels')).toBe(GITHUB_REPORT_LABEL);
     expect(blankUrl.searchParams.get('body')).toBeNull();
+  });
+
+  it('calls openExternal synchronously before copyText resolves on iOS Safari and keeps manual fallback if copy fails', async () => {
+    const events: string[] = [];
+    let settleCopy!: { resolve: () => void; reject: (err: Error) => void };
+    const copyText = vi.fn().mockImplementation(
+      () =>
+        new Promise<void>((resolve, reject) => {
+          events.push('copy-started');
+          settleCopy = { resolve, reject };
+        }),
+    );
+    const openExternal = vi.fn().mockImplementation(() => {
+      events.push('open-external');
+    });
+
+    const { repo } = renderWithApp(
+      <ExerciseReportPage copyText={copyText} openExternal={openExternal} />,
+    );
+    const many = Array.from({ length: 120 }, (_, i) => ({
+      source: 'hevy' as const,
+      name: `同步開啟測試動作_${String(i).padStart(3, '0')}_滑輪機械器材`,
+      outcome: 'skipped' as const,
+      recordedAt: '2026-08-13T00:00:00Z',
+    }));
+    await repo.db.kv.put({ key: 'unmatchedImportNames', value: many });
+
+    fireEvent.click(await screen.findByRole('button', { name: '預覽（120 項）' }));
+    const blankCta = await screen.findByRole('button', { name: '複製並開啟空白 Issue' });
+
+    // 1. Click with an unsettled promise: openExternal MUST fire synchronously before resolve
+    fireEvent.click(blankCta);
+    expect(openExternal).toHaveBeenCalledTimes(1);
+    expect(events).toEqual(['copy-started', 'open-external']);
+    expect(screen.queryByText('已複製到剪貼簿')).not.toBeInTheDocument();
+
+    settleCopy.resolve();
+    expect(await screen.findByText('已複製到剪貼簿')).toBeInTheDocument();
+
+    // 2. Click again when copy later rejects: openExternal still fires synchronously and fallback textarea appears
+    fireEvent.click(blankCta);
+    expect(openExternal).toHaveBeenCalledTimes(2);
+    settleCopy.reject(new Error('NotAllowedError'));
+    expect(
+      await screen.findByText(/無法自動複製，已為你選取下方內容，請手動複製/),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('手動複製文字框')).toBeInTheDocument();
   });
 });

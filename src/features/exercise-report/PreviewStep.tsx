@@ -67,8 +67,11 @@ export function PreviewStep({
   }
 
   async function handleCopyAndOpenBlank() {
-    await handleCopy();
+    // Start clipboard write and openExternal synchronously inside the user gesture before any await,
+    // so iOS Safari never blocks the new tab.
+    const copyPromise = handleCopy();
     openExternal(blankIssueUrl);
+    await copyPromise;
   }
 
   return (
