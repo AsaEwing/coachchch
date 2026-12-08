@@ -27,6 +27,7 @@ const SCHEMAS: { [K in EntityTableName]: z.ZodType<EntityMap[K]> } = {
 const SETTINGS_KEY = 'settings';
 export const UNMATCHED_IMPORT_NAMES_KEY = 'unmatchedImportNames';
 export const CUSTOM_EXERCISE_ORIGINS_KEY = 'customExerciseOrigins';
+export const AUTO_PROGRESSION_KEY = 'autoProgression';
 
 /** What callers pass to save(): timestamps are filled in by the repository. */
 export type Draft<T> = Omit<T, 'createdAt' | 'updatedAt'> & {
@@ -257,5 +258,16 @@ export class Repository {
   async getCustomExerciseOrigins(): Promise<Record<string, ImportSource>> {
     const row = await this.db.kv.get(CUSTOM_EXERCISE_ORIGINS_KEY);
     return parseOriginMap(row?.value);
+  }
+
+  /** Device-local toggle for M14 double-progression suggestions (defaults to true; not in project files). */
+  async getAutoProgression(): Promise<boolean> {
+    const row = await this.db.kv.get(AUTO_PROGRESSION_KEY);
+    return row?.value === false ? false : true;
+  }
+
+  /** Persist the device-local toggle for M14 double-progression suggestions. */
+  async setAutoProgression(enabled: boolean): Promise<void> {
+    await this.db.kv.put({ key: AUTO_PROGRESSION_KEY, value: enabled });
   }
 }

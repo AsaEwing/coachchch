@@ -130,6 +130,32 @@ describe('startSession', () => {
     const s = startSession(ctx(), null, null);
     expect(s).toMatchObject({ programId: null, weekId: null, dayId: null, entries: [] });
   });
+
+  it('prefills double-progression suggestions when autoProgression is enabled and keeps original behavior when off', () => {
+    const t = makeTrainee({ bodyMetrics: [] });
+    const history = [
+      makeSession(t.id, '2026-11-20', [
+        makeSet({ actual: { reps: 12, load: kg(60), rpe: null } }),
+        makeSet({ actual: { reps: 12, load: kg(60), rpe: null } }),
+      ]),
+    ];
+    const { program, dayId } = programWith([
+      slot('bb_back_squat', [
+        plannedSet({ reps: { min: 5, max: 5 }, load: kg(40) }, 'warmup'),
+        plannedSet({ reps: { min: 8, max: 12 }, load: kg(60) }),
+        plannedSet({ reps: { min: 8, max: 12 }, load: kg(60) }),
+      ]),
+    ]);
+
+    const on = startSession(ctx({ trainee: t, history, autoProgression: true }), program, dayId);
+    expect(on.entries[0]!.sets[0]!.actual).toMatchObject({ load: kg(40), reps: 5 }); // warmup untouched
+    expect(on.entries[0]!.sets[1]!.target).toMatchObject({ load: kg(60), reps: 8 }); // target stays plan's
+    expect(on.entries[0]!.sets[1]!.actual).toMatchObject({ load: kg(62.5), reps: 8 });
+    expect(on.entries[0]!.sets[2]!.actual).toMatchObject({ load: kg(62.5), reps: 8 });
+
+    const off = startSession(ctx({ trainee: t, history, autoProgression: false }), program, dayId);
+    expect(off.entries[0]!.sets[1]!.actual).toMatchObject({ load: kg(60), reps: 8 });
+  });
 });
 
 describe('resolveTargetLoad', () => {

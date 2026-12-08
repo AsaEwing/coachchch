@@ -35,6 +35,7 @@ export function SettingsPage() {
   const settings = useStoredSettings();
   const trainees = useLiveQuery(() => repo.list('trainees'), [repo]);
   const storedSoloId = useLiveQuery(() => repo.getSoloTraineeId(), [repo]);
+  const storedAutoProgression = useLiveQuery(() => repo.getAutoProgression(), [repo]);
   const pwa = usePwa();
   const feedbackConfig = useFeedbackConfig();
   const [ownerDraft, setOwnerDraft] = useState<string | null>(null);
@@ -44,6 +45,7 @@ export function SettingsPage() {
   const currentMode: AppMode = settings.mode ?? 'coach';
   const restAlert = settings.restAlert ?? DEFAULT_REST_ALERT;
   const defaultRestSec = settings.defaultRestSec ?? DEFAULT_REST_SEC;
+  const autoProgression = storedAutoProgression ?? true;
   const ownerValue = ownerDraft ?? settings.ownerName ?? '';
   const liveTrainees = trainees ?? [];
   const activeSolo = resolveSoloTrainee(liveTrainees, storedSoloId);
@@ -341,6 +343,75 @@ export function SettingsPage() {
             {t('session.sound')}
           </label>
         </fieldset>
+
+        {/* M14: Auto-progression toggle & double-progression rules */}
+        <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-sm font-semibold text-[var(--text)]">
+                {t('progression.settings.title')}
+              </div>
+              <p className="text-xs text-[var(--muted)]">{t('progression.settings.subtitle')}</p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoProgression}
+              aria-label={t('progression.settings.title')}
+              onClick={() => void repo.setAutoProgression(!autoProgression)}
+              className={`inline-flex min-h-11 min-w-16 shrink-0 items-center justify-center rounded-full px-4 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                autoProgression
+                  ? 'bg-[var(--accent)] text-[var(--on)]'
+                  : 'border border-[var(--line2)] bg-transparent text-[var(--muted)] hover:bg-[var(--inset)]'
+              }`}
+            >
+              {autoProgression ? t('progression.settings.on') : t('progression.settings.off')}
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2 rounded-xl border border-[var(--line)] bg-[var(--inset)] p-3 text-xs leading-relaxed text-[var(--text)]">
+            <h4 className="text-sm font-semibold text-[var(--text)]">
+              {t('progression.settings.rulesTitle')}
+            </h4>
+            <p className="text-[var(--text2)]">{t('progression.settings.rulesIntro')}</p>
+            <ul className="flex flex-col gap-1">
+              <li>
+                <strong className="font-semibold">{t('progression.settings.rule1Head')}</strong> →{' '}
+                {t('progression.settings.rule1Body')}
+              </li>
+              <li>
+                <strong className="font-semibold">{t('progression.settings.rule2Head')}</strong> →{' '}
+                {t('progression.settings.rule2Body')}
+              </li>
+              <li>
+                <strong className="font-semibold">{t('progression.settings.rule3Head')}</strong> →{' '}
+                {t('progression.settings.rule3Body')}
+              </li>
+            </ul>
+            <p className="text-[var(--muted)]">{t('progression.settings.scopeNote')}</p>
+          </div>
+
+          <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--inset)] p-3 text-xs">
+            <h4 className="text-sm font-semibold text-[var(--text)]">
+              {t('progression.settings.eqTitle')}
+            </h4>
+            <dl className="divide-y divide-[var(--line)]">
+              {(
+                [
+                  ['progression.settings.eqBarbell', 'progression.settings.eqBarbellStep'],
+                  ['progression.settings.eqDumbbell', 'progression.settings.eqDumbbellStep'],
+                  ['progression.settings.eqMachine', 'progression.settings.eqMachineStep'],
+                  ['progression.settings.eqNone', 'progression.settings.eqNoneStep'],
+                ] as const
+              ).map(([k, v]) => (
+                <div key={k} className="flex items-center justify-between gap-2 py-1.5">
+                  <dt className="text-[var(--text)]">{t(k)}</dt>
+                  <dd className="shrink-0 font-medium text-[var(--text2)]">{t(v)}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
       </section>
 
       {/* SE-1: Equipment profiles (§7.4) */}

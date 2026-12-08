@@ -11,10 +11,14 @@ import { useI18n } from '../../i18n';
 const cellInputClass =
   'h-10 w-full min-w-0 rounded-lg border border-[var(--line)] bg-[var(--inset)] px-1.5 text-center text-sm text-[var(--text)] tabular-nums placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none';
 
+const cellHighlightClass =
+  'h-10 w-full min-w-0 rounded-lg border border-[var(--accent)] bg-[var(--accent-dim)] px-1.5 text-center text-sm font-bold text-[var(--text)] tabular-nums placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none';
+
 function CompactNumberInput({
   value,
   onValueChange,
   decimal = false,
+  highlight = false,
   placeholder,
   ariaLabel,
   onFocus,
@@ -22,6 +26,7 @@ function CompactNumberInput({
   value: number | null;
   onValueChange: (value: number | null) => void;
   decimal?: boolean;
+  highlight?: boolean;
   placeholder?: string;
   ariaLabel: string;
   onFocus?: () => void;
@@ -36,6 +41,7 @@ function CompactNumberInput({
       aria-label={ariaLabel}
       placeholder={placeholder}
       value={shown}
+      data-suggested={highlight ? 'true' : undefined}
       onFocus={onFocus}
       onChange={(e) => {
         const raw = e.target.value;
@@ -48,7 +54,7 @@ function CompactNumberInput({
         if (Number.isFinite(n)) onValueChange(n);
       }}
       onBlur={() => setDraft(null)}
-      className={cellInputClass}
+      className={highlight ? cellHighlightClass : cellInputClass}
     />
   );
 }
@@ -68,6 +74,8 @@ export function LoggedSetRow({
   isNext,
   isFocused,
   prs,
+  highlightLoad = false,
+  highlightReps = false,
   onFocusRow,
   onChange,
   onToggle,
@@ -82,6 +90,8 @@ export function LoggedSetRow({
   isNext: boolean;
   isFocused: boolean;
   prs: PrKind[] | undefined;
+  highlightLoad?: boolean;
+  highlightReps?: boolean;
   onFocusRow: () => void;
   onChange: (fn: (set: LoggedSet) => LoggedSet) => void;
   onToggle: () => void;
@@ -166,6 +176,7 @@ export function LoggedSetRow({
           {hasLoad ? (
             <CompactNumberInput
               decimal
+              highlight={highlightLoad}
               ariaLabel={`${loadLabel}（${unit}）`}
               placeholder={loadPlaceholder}
               value={a.load?.value ?? null}
@@ -198,6 +209,7 @@ export function LoggedSetRow({
         <div className={`min-w-0 ${set.completed ? 'opacity-60' : ''}`}>
           {hasReps ? (
             <CompactNumberInput
+              highlight={highlightReps}
               ariaLabel={t('set.reps')}
               placeholder={repsPlaceholder}
               value={a.reps}

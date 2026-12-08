@@ -61,6 +61,7 @@ export function StartSessionDialog({
     e.preventDefault();
     if (busy || !date || date > today) return;
     setBusy(true);
+    const autoProgression = await repo.getAutoProgression();
     const draft = startSession(
       {
         trainee,
@@ -70,6 +71,7 @@ export function StartSessionDialog({
         settings,
         profiles,
         exercise: (id) => byId.get(id),
+        autoProgression,
       },
       program,
       program ? dayId : null,

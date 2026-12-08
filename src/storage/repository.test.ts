@@ -303,4 +303,13 @@ describe('Repository', () => {
     expect(await repo.getUnmatchedImportNames()).toEqual([]);
     expect(await repo.getCustomExerciseOrigins()).toEqual({ ok: 'hevy' });
   });
+
+  it('defaults device-local autoProgression to true and persists false/true toggles in kv', async () => {
+    const { repo } = setup();
+    expect(await repo.getAutoProgression()).toBe(true);
+    await repo.setAutoProgression(false);
+    expect(await repo.getAutoProgression()).toBe(false);
+    await repo.setAutoProgression(true);
+    expect(await repo.getAutoProgression()).toBe(true);
+  });
 });
