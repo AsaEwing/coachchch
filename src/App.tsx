@@ -27,6 +27,16 @@ import { BottomNav } from './ui/BottomNav';
 const ExercisesPage = lazyWithRecovery(() =>
   import('./features/exercises/ExercisesPage').then((m) => ({ default: m.ExercisesPage })),
 );
+const ExerciseDetailPage = lazyWithRecovery(() =>
+  import('./features/exercises/ExerciseDetailPage').then((m) => ({
+    default: m.ExerciseDetailPage,
+  })),
+);
+const MergeCustomExercisePage = lazyWithRecovery(() =>
+  import('./features/exercises/MergeCustomExercisePage').then((m) => ({
+    default: m.MergeCustomExercisePage,
+  })),
+);
 const PrintSchedule = lazyWithRecovery(() =>
   import('./features/export/PrintSchedule').then((m) => ({ default: m.PrintSchedule })),
 );
@@ -213,6 +223,12 @@ function ContentRoutes({
         <Route path="/templates">
           <TemplateList />
         </Route>
+        <Route path="/exercises/:id/merge">
+          {(p) => <MergeCustomExercisePage exerciseId={decodeURIComponent(p.id)} />}
+        </Route>
+        <Route path="/exercises/:id">
+          {(p) => <ExerciseDetailPage exerciseId={decodeURIComponent(p.id)} />}
+        </Route>
         <Route path="/exercises">
           <ExercisesPage />
         </Route>
@@ -246,7 +262,7 @@ function MainLayout({ settings }: { settings: Settings }) {
   const [isTemplates] = useRoute('/templates/*?');
   const [isTools] = useRoute('/tools/*?');
   const [isSettings] = useRoute('/settings/*?');
-  const [isExercises] = useRoute('/exercises');
+  const [isExercises] = useRoute('/exercises/*?');
   const [isPrint] = useRoute('/programs/:id/print/:kind/:target?');
   const showList = coach && !isTemplates && !isTools && !isSettings && !isExercises && !isPrint;
 

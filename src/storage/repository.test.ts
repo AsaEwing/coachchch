@@ -312,4 +312,191 @@ describe('Repository', () => {
     await repo.setAutoProgression(true);
     expect(await repo.getAutoProgression()).toBe(true);
   });
+
+  it('mergeCustomExercise rewrites all tables, cleans kv origins, tombstones custom exercise, and updates updatedAt atomically', async () => {
+    const { db, repo, clock } = setup();
+    const customEx = draftCustomExercise();
+    const customNoOrigin = draftCustomExercise();
+    const targetId = 'cable_single_arm_row';
+
+    const trainee = await repo.save('trainees', {
+      ...draftTrainee(),
+      manual1RM: [
+        { exerciseId: customEx.id, load: { value: 120, unit: 'lb' }, date: '2026-12-01' },
+      ],
+      equipmentOverrides: [{ exerciseId: customEx.id, equipmentProfileId: 'builtin:machine' }],
+    });
+    const draftProgram = (traineeId: string, exerciseId: string) => ({
+      id: uuidv7(),
+      traineeId,
+      isTemplate: false,
+      name: '測試課表',
+      startDate: null,
+      weeks: [
+        {
+          id: uuidv7(),
+          index: 1,
+          note: '',
+          days: [
+            {
+              id: uuidv7(),
+              index: 1,
+              name: 'Day 1',
+              slots: [
+                {
+                  id: uuidv7(),
+                  order: 1,
+                  exerciseId,
+                  supersetGroup: null,
+                  equipmentProfileId: null,
+                  note: '',
+                  sets: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const prog = await repo.save('programs', draftProgram(trainee.id, customEx.id));
+    const alias = await repo.save(
+      'importAliases',
+      makeImportAlias({ source: 'gymwork', externalName: '自訂下拉', exerciseId: customEx.id }),
+    );
+    const sessionDraft = makeSession(
+      trainee.id,
+      '2026-12-01',
+      [makeSet({ actual: { reps: 10, load: { value: 35, unit: 'kg' }, rpe: null } })],
+      {},
+      customEx.id,
+    );
+    await repo.saveImport({
+      newCustomExercises: [customEx],
+      session: sessionDraft,
+      aliasesToSave: [],
+      customOrigin: 'gymwork',
+    });
+    await repo.save('customExercises', customNoOrigin);
+
+    clock.advanceDays(2);
+    const preview = await repo.mergeCustomExercise(customEx.id, targetId);
+    expect(preview).toEqual({
+      sessionCount: 1,
+      programCount: 1,
+      importAliasCount: 1,
+      traineeCount: 1,
+      conflicts: [],
+    });
+
+    // Tombstoned (NOT hard-deleted)
+    expect(await repo.get('customExercises', customEx.id)).toBeUndefined();
+    const rawCustom = await db.customExercises.get(customEx.id);
+    expect(rawCustom?.deletedAt).toBe('2026-12-03T10:00:00.000Z');
+    expect(rawCustom?.updatedAt).toBe('2026-12-03T10:00:00.000Z');
+
+    // All references rewritten & updatedAt stamped
+    const updatedSession = (await repo.get('sessions', sessionDraft.id))!;
+    expect(updatedSession.entries[0]!.exerciseId).toBe(targetId);
+    expect(updatedSession.updatedAt).toBe('2026-12-03T10:00:00.000Z');
+
+    const updatedProgram = (await repo.get('programs', prog.id))!;
+    expect(updatedProgram.weeks[0]!.days[0]!.slots[0]!.exerciseId).toBe(targetId);
+    expect(updatedProgram.updatedAt).toBe('2026-12-03T10:00:00.000Z');
+
+    const updatedAlias = (await repo.get('importAliases', alias.id))!;
+    expect(updatedAlias.exerciseId).toBe(targetId);
+    expect(updatedAlias.updatedAt).toBe('2026-12-03T10:00:00.000Z');
+
+    const updatedTrainee = (await repo.get('trainees', trainee.id))!;
+    expect(updatedTrainee.manual1RM[0]!.exerciseId).toBe(targetId);
+    expect(updatedTrainee.manual1RM[0]!.load).toEqual({ value: 120, unit: 'lb' });
+    expect(updatedTrainee.equipmentOverrides[0]!.exerciseId).toBe(targetId);
+    expect(updatedTrainee.updatedAt).toBe('2026-12-03T10:00:00.000Z');
+
+    // kv customExerciseOrigins cleaned up
+    expect(await repo.getCustomExerciseOrigins()).toEqual({});
+
+    // Also cover merging a custom exercise that has no kv origin entry
+    await repo.mergeCustomExercise(customNoOrigin.id, targetId);
+    expect(await repo.get('customExercises', customNoOrigin.id)).toBeUndefined();
+  });
+
+  it('mergeCustomExercise rolls back all tables cleanly if writing fails mid-transaction', async () => {
+    const { db, repo } = setup();
+    const customEx = draftCustomExercise();
+    const trainee = await repo.save('trainees', draftTrainee());
+    const prog = await repo.save('programs', {
+      id: uuidv7(),
+      traineeId: trainee.id,
+      isTemplate: false,
+      name: '回滾測試課表',
+      startDate: null,
+      weeks: [
+        {
+          id: uuidv7(),
+          index: 1,
+          note: '',
+          days: [
+            {
+              id: uuidv7(),
+              index: 1,
+              name: 'Day 1',
+              slots: [
+                {
+                  id: uuidv7(),
+                  order: 1,
+                  exerciseId: customEx.id,
+                  supersetGroup: null,
+                  equipmentProfileId: null,
+                  note: '',
+                  sets: [],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const alias = await repo.save(
+      'importAliases',
+      makeImportAlias({ source: 'gymwork', externalName: '自訂下拉', exerciseId: customEx.id }),
+    );
+    const session = makeSession(
+      trainee.id,
+      '2026-12-01',
+      [makeSet({ actual: { reps: 8, load: { value: 40, unit: 'kg' }, rpe: null } })],
+      {},
+      customEx.id,
+    );
+    await repo.saveImport({
+      newCustomExercises: [customEx],
+      session,
+      aliasesToSave: [],
+      customOrigin: 'gymwork',
+    });
+
+    // Fail right when tombstoning customExercises (after sessions, programs, importAliases were written)
+    const failTombstone = () => {
+      throw new Error('simulated tombstone write failure');
+    };
+    db.customExercises.hook('updating', failTombstone);
+    try {
+      await expect(repo.mergeCustomExercise(customEx.id, 'cable_single_arm_row')).rejects.toThrow(
+        'simulated tombstone write failure',
+      );
+    } finally {
+      db.customExercises.hook('updating').unsubscribe(failTombstone);
+    }
+
+    // Everything rolled back: zero partial writes across all tables and kv
+    const liveCustom = await repo.get('customExercises', customEx.id);
+    expect(liveCustom).toBeDefined();
+    expect(liveCustom?.deletedAt).toBeUndefined();
+    expect((await repo.get('sessions', session.id))!.entries[0]!.exerciseId).toBe(customEx.id);
+    expect((await repo.get('programs', prog.id))!.weeks[0]!.days[0]!.slots[0]!.exerciseId).toBe(
+      customEx.id,
+    );
+    expect((await repo.get('importAliases', alias.id))!.exerciseId).toBe(customEx.id);
+    expect(await repo.getCustomExerciseOrigins()).toEqual({ [customEx.id]: 'gymwork' });
+  });
 });
