@@ -1,0 +1,45 @@
+{
+  "id": "cable_one_arm_lateral_raise",
+  "tier": "default",
+  "name": {
+    "zh-TW": "單臂繩索側平舉",
+    "en": "Single-Arm Cable Lateral Raise"
+  },
+  "aliases": {
+    "zh-TW": [
+      "單臂滑輪側平舉"
+    ]
+  },
+  "primaryMuscles": [
+    "shoulders"
+  ],
+  "secondaryMuscles": [],
+  "equipment": [
+    "cable"
+  ],
+  "mechanic": "isolation",
+  "force": "push",
+  "level": "beginner",
+  "category": "strength",
+  "loadType": "load",
+  "defaultEquipmentProfileId": "builtin:machine",
+  "unilateral": true,
+  "instructions": {
+    "zh-TW": [
+      "將滑輪調至最低位置或約手腕高度，裝上單手握把並設定適當重量。",
+      "側身站於滑輪機旁，以遠離滑輪機的手握住握把，另一手可扶住機架保持軀幹穩定。",
+      "手肘微彎並固定角度，將手臂往側上方平舉至約與肩同高，避免聳肩或借力擺動。",
+      "在頂點短暫停頓後，有控制地慢慢放回起始位置，完成預定次數後換邊操作。"
+    ],
+    "en": [
+      "Set a cable pulley to the lowest or wrist-height position, attach a single D-handle, and select an appropriate weight.",
+      "Stand sideways to the cable stack and grasp the handle with the far hand, bracing your torso or holding the upright with the near hand.",
+      "Keeping a slight, fixed bend in the elbow, raise the working arm out to the side until it reaches roughly shoulder height without shrugging or swinging.",
+      "Pause briefly at the top, lower the handle slowly under control to the starting position, and switch sides after completing the set."
+    ]
+  },
+  "source": {
+    "name": "coachchch",
+    "license": "CC0-1.0"
+  }
+}

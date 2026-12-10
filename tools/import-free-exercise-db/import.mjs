@@ -39,7 +39,12 @@ try {
   const exercises = convertAll(sources, lock.commit, curations, retired);
 
   mkdirSync(OUT, { recursive: true });
-  for (const f of readdirSync(OUT)) if (f.endsWith('.json')) rmSync(`${OUT}/${f}`);
+  for (const f of readdirSync(OUT)) {
+    if (!f.endsWith('.json')) continue;
+    const existing = JSON.parse(readFileSync(`${OUT}/${f}`, 'utf8'));
+    if (existing?.source?.name === 'coachchch') continue;
+    rmSync(`${OUT}/${f}`);
+  }
   for (const e of exercises)
     writeFileSync(`${OUT}/${e.id}.json`, JSON.stringify(e, null, 2) + '\n');
 

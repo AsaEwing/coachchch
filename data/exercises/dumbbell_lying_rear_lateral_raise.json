@@ -2,7 +2,13 @@
   "id": "dumbbell_lying_rear_lateral_raise",
   "tier": "more",
   "name": {
+    "zh-TW": "俯臥上斜啞鈴後三角飛鳥",
     "en": "Dumbbell Lying Rear Lateral Raise"
+  },
+  "aliases": {
+    "zh-TW": [
+      "靠胸啞鈴後三角飛鳥"
+    ]
   },
   "primaryMuscles": [
     "shoulders"

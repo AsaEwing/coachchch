@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { describe, expect, it } from 'vitest';
-import { exerciseName, normalizeForSearch, searchExercises } from './library';
+import {
+  exerciseName,
+  flattenAliases,
+  normalizeForSearch,
+  searchExercises,
+  validateLibraryAliases,
+} from './library';
 import { LibraryExercise } from './schema/library';
 
 const SHA = 'f00c92c7dcf1216a928a52c3706c7ce8e2f71ed5';
@@ -37,6 +43,7 @@ const bench = ex({
   id: 'db_bench_press',
   tier: 'default',
   name: { 'zh-TW': '啞鈴臥推', en: 'Dumbbell Bench Press' },
+  aliases: { 'zh-TW': ['平躺啞鈴胸推'], en: ['Flat DB Press'] },
   primaryMuscles: ['chest'],
   equipment: ['dumbbell'],
 });
@@ -54,6 +61,19 @@ describe('normalizeForSearch', () => {
   });
 });
 
+describe('flattenAliases', () => {
+  it('handles undefined, flat arrays, and localized maps', () => {
+    expect(flattenAliases(undefined)).toEqual([]);
+    expect(flattenAliases(['機械式臥推'])).toEqual(['機械式臥推']);
+    expect(flattenAliases({ 'zh-TW': ['機械式臥推'] })).toEqual(['機械式臥推']);
+    expect(flattenAliases({ en: ['Chest Press Machine'] })).toEqual(['Chest Press Machine']);
+    expect(flattenAliases({ 'zh-TW': ['機械式臥推'], en: ['Chest Press Machine'] })).toEqual([
+      '機械式臥推',
+      'Chest Press Machine',
+    ]);
+  });
+});
+
 describe('searchExercises', () => {
   it('returns everything, default tier first, for an empty query', () => {
     expect(searchExercises(all, '').map((e) => e.id)).toEqual([
@@ -63,9 +83,11 @@ describe('searchExercises', () => {
       'squat_jump',
     ]);
   });
-  it('matches partial Chinese and English names', () => {
+  it('matches partial Chinese and English names and aliases', () => {
     expect(searchExercises(all, '臥推')).toEqual([bench]);
     expect(searchExercises(all, 'BENCH')).toEqual([bench]);
+    expect(searchExercises(all, '平躺啞鈴胸推')).toEqual([bench]);
+    expect(searchExercises(all, 'flat db')).toEqual([bench]);
     expect(searchExercises(all, 'xyz')).toEqual([]);
   });
   it('ranks prefix matches above substring matches within a tier', () => {
@@ -118,5 +140,58 @@ describe('LibraryExercise schema', () => {
   it('requires a zh-TW name in the default tier', () => {
     expect(LibraryExercise.safeParse({ ...frontSquat, tier: 'default' }).success).toBe(false);
     expect(LibraryExercise.safeParse(squat).success).toBe(true);
+  });
+
+  it('validates aliases and supports coachchch CC0 source with zh-TW instructions', () => {
+    expect(LibraryExercise.safeParse(bench).success).toBe(true);
+    expect(LibraryExercise.safeParse({ ...squat, aliases: { 'zh-TW': [''] } }).success).toBe(false);
+    expect(LibraryExercise.safeParse({ ...squat, aliases: { 'zh-TW': ['   '] } }).success).toBe(
+      false,
+    );
+    expect(
+      LibraryExercise.safeParse({ ...squat, aliases: { 'zh-TW': ['深蹲', '深蹲'] } }).success,
+    ).toBe(false);
+
+    const authored = ex({
+      id: 'cable_one_arm_lateral_raise',
+      tier: 'default',
+      name: { 'zh-TW': '單臂繩索側平舉', en: 'Single-Arm Cable Lateral Raise' },
+      aliases: { 'zh-TW': ['單臂滑輪側平舉'] },
+      instructions: { 'zh-TW': ['步驟一'], en: ['Step 1'] },
+      source: { name: 'coachchch', license: 'CC0-1.0' },
+    });
+    expect(LibraryExercise.safeParse(authored).success).toBe(true);
+  });
+});
+
+describe('validateLibraryAliases', () => {
+  it('passes valid non-colliding aliases and flags empty, duplicate, and colliding entries', () => {
+    expect(validateLibraryAliases([squat, bench, frontSquat])).toEqual([]);
+
+    const errors = validateLibraryAliases([
+      {
+        id: 'ex_1',
+        name: { 'zh-TW': '坐姿胸推機', en: 'Machine Bench Press' },
+        aliases: { 'zh-TW': ['機械式臥推', '機械式 臥推', '', '（）'] },
+      },
+      {
+        id: 'ex_2',
+        name: { en: 'Machine Bench Press' },
+        aliases: { 'zh-TW': ['坐姿胸推機', '機械式臥推'], en: ['Flat DB Press'] },
+      },
+      {
+        id: 'ex_3',
+        name: { 'zh-TW': '啞鈴臥推' },
+        aliases: { en: ['flat db press'] },
+      },
+    ]);
+    expect(errors).toEqual([
+      'ex_1: duplicate zh-TW alias "機械式 臥推"',
+      'ex_1: empty zh-TW alias ""',
+      'ex_1: empty zh-TW alias "（）"',
+      'ex_2: zh-TW alias "坐姿胸推機" collides with official name of ex_1',
+      'ex_2: zh-TW alias "機械式臥推" collides with alias "機械式臥推" of ex_1',
+      'ex_3: en alias "flat db press" collides with alias "Flat DB Press" of ex_2',
+    ]);
   });
 });

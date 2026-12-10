@@ -114,6 +114,21 @@ test('coach mode requires selecting a trainee before Gymwork import and displays
   await page.getByLabel('貼上分享文字…').fill(GYMWORK_SAMPLE);
   await expect(page.getByText('辨識為 Gymwork：3 個動作、9 組')).toBeVisible();
   await page.getByRole('button', { name: '解析' }).click();
+
+  // Library alias matches Gymwork name automatically (單臂滑輪划船 → 單臂坐姿繩索划船)
+  const aliasCard = page.locator('article', { hasText: '單臂滑輪划船' });
+  await expect(aliasCard.getByText('已對應')).toBeVisible();
+  await expect(aliasCard.getByText('單臂坐姿繩索划船')).toBeVisible();
+
+  // Searching by alias inside the mapping picker finds the exercise
+  const secondCard = page.locator('article', { hasText: '高位划船機' });
+  await secondCard.getByRole('button').click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await sheet.getByLabel('搜尋動作庫…').fill('機械式臥推');
+  await expect(sheet.getByRole('button', { name: '坐姿胸推機' })).toBeVisible();
+  await sheet.getByRole('button', { name: '關閉' }).click();
+
   await page.getByRole('button', { name: '下一步' }).click();
 
   // Import button is disabled until a trainee is chosen
