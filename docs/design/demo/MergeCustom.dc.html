@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<title>合併自訂動作到動作庫動作</title>
+<script src="./support.js"></script>
+<script src="./theme.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:var(--bg)}
+button{font:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', system-ui, sans-serif; display: flex; flex-direction: column; position: relative; overflow: hidden">
+
+  <div style="display: flex; gap: 4px; padding: 6px 8px; background: var(--inset); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted); flex-wrap: wrap">
+    <span style="align-self: center">Demo 步驟：</span>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+      <button onClick="{{tb.go}}" style="{{tb.style}}">{{tb.label}}</button>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line)">
+    <button onClick="{{back}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: var(--text); font-size: 20px">‹</button>
+    <div style="flex: 1">
+      <div style="font-size: 17px; font-weight: 700">{{title}}</div>
+      <div style="font-size: 12px; color: var(--muted)">{{subtitle}}</div>
+    </div>
+  </div>
+
+  <div style="flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+
+    <sc-if value="{{isDetail}}">
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; gap: 6px; align-items: center">
+          <span style="font-size: 16px; font-weight: 700">{{custom.name}}</span>
+          <span style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--warn-dim); color: var(--warn)">自訂</span>
+        </div>
+        <div style="font-size: 12px; color: var(--muted)">來源：從 Gymwork 匯入 · 器材：{{custom.eq}}</div>
+        <div style="font-size: 12px; color: var(--text2)">已用在 {{custom.sessions}} 次訓練、{{custom.programs}} 份課表</div>
+      </div>
+      <div style="font-size: 12px; color: var(--text2); background: var(--accent-dim); border-radius: 10px; padding: 8px 12px">動作庫裡其實已經有這個動作。合併後，紀錄會改算到動作庫動作，e1RM 趨勢與上次表現也會接起來。</div>
+      <button onClick="{{goPick}}" style="min-height: 48px; border: 1px solid var(--accent); background: transparent; color: var(--accent-hi); border-radius: 12px; font-weight: 700">合併到動作庫動作…</button>
+      <button style="min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--text2); border-radius: 12px">編輯</button>
+      <div style="font-size: 11px; color: var(--muted2)">按鈕只出現在自訂動作；動作庫動作沒有這個選項。</div>
+      <div style="font-size: 12px; color: var(--muted); margin-top: 6px">切換示範的自訂動作：</div>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap">
+        <sc-for list="{{customTabs}}" as="c" hint-placeholder-count="6">
+          <button onClick="{{c.go}}" style="{{c.style}}">{{c.label}}</button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isPick}}">
+      <div style="height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--inset); display: flex; align-items: center; padding: 0 12px; color: var(--muted); font-size: 14px">🔍 搜尋動作庫（名稱、別名）</div>
+      <div style="font-size: 12px; color: var(--muted)">依名稱相似度建議</div>
+      <sc-for list="{{cands}}" as="o" hint-placeholder-count="3">
+        <button onClick="{{o.pick}}" style="{{o.style}}">
+          <div style="{{o.radio}}"></div>
+          <div style="flex: 1; text-align: left">
+            <div style="display: flex; gap: 6px; align-items: center">
+              <span style="font-size: 15px; font-weight: 700">{{o.name}}</span>
+              <sc-if value="{{o.best}}"><span style="font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--accent-dim); color: var(--accent-hi)">最接近</span></sc-if>
+            </div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px">{{o.meta}}</div>
+          </div>
+        </button>
+      </sc-for>
+    </sc-if>
+
+    <sc-if value="{{isPreview}}">
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="font-size: 14px"><b>{{custom.name}}</b> <span style="color: var(--muted)">→</span> <b style="color: var(--accent-hi)">{{target}}</b></div>
+        <div style="height: 1px; background: var(--line)"></div>
+        <sc-for list="{{changes}}" as="ch" hint-placeholder-count="4">
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: var(--text2)">{{ch.k}}</span><span style="font-weight: 700">{{ch.v}}</span></div>
+        </sc-for>
+      </div>
+      <sc-if value="{{hasConflict}}">
+        <div style="background: var(--warn-dim); border-radius: 12px; padding: 10px 12px; font-size: 12px; color: var(--text); display: flex; flex-direction: column; gap: 4px">
+          <div style="font-weight: 700; color: var(--warn)">有 {{conflicts.length}} 次訓練同時做了兩個動作</div>
+          <sc-for list="{{conflicts}}" as="cf" hint-placeholder-count="2"><div>· {{cf}}</div></sc-for>
+          <div style="color: var(--text2)">合併後兩筆都會保留，在那次訓練裡顯示成兩個相同動作，不會把組數接在一起。</div>
+        </div>
+      </sc-if>
+      <div style="font-size: 12px; color: var(--text2); background: var(--inset); border-radius: 10px; padding: 8px 12px">合併前會先自動下載一份備份。<b>{{custom.name}}</b> 會被刪除（可從備份還原），之後再匯入同名動作會直接對應到 {{target}}。</div>
+      <button onClick="{{doMerge}}" style="min-height: 48px; border: 0; background: var(--accent); color: var(--on); border-radius: 12px; font-weight: 700">下載備份並合併</button>
+      <button onClick="{{goPick}}" style="min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--text2); border-radius: 12px">換一個動作</button>
+    </sc-if>
+
+    <sc-if value="{{isDone}}">
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+        <div style="font-size: 16px; font-weight: 700">{{target}}</div>
+        <div style="font-size: 12px; color: var(--muted)">動作庫 · 器材：{{targetEq}}</div>
+        <div style="font-size: 12px; color: var(--text2)">e1RM 趨勢：{{trend}}</div>
+      </div>
+      <div style="font-size: 12px; color: var(--text2)">合併完成後回到動作庫動作的詳情頁，原本的自訂動作已從清單消失。</div>
+      <button onClick="{{reset}}" style="min-height: 44px; border: 1px solid var(--line); background: transparent; color: var(--text2); border-radius: 12px">重新示範</button>
+    </sc-if>
+  </div>
+
+  <sc-if value="{{isDone}}">
+    <div style="position: absolute; left: 12px; right: 12px; bottom: 16px; background: var(--ok); color: var(--on); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 700">已合併到「{{target}}」，備份已下載</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const CUSTOMS = [
+  { name: '坐姿划船機', eq: '機械', sessions: 14, programs: 2, conflicts: ['2026-11-18 背日'], cands: [['坐姿划船機（器械）', '機械 · 別名：坐姿划船機'], ['坐姿滑輪划船', '機械'], ['單臂繩索划船', '機械']] },
+  { name: '蝴蝶機夾胸', eq: '未設定', sessions: 9, programs: 1, conflicts: [], cands: [['器械夾胸（蝴蝶機）', '機械'], ['繩索夾胸', '機械'], ['啞鈴飛鳥', '啞鈴']] },
+  { name: '史密斯深蹲', eq: '槓鈴', sessions: 11, programs: 2, conflicts: [], cands: [['史密斯機深蹲', '史密斯機'], ['槓鈴背蹲舉', '槓鈴'], ['腿推', '機械']] },
+  { name: '繩索側平舉', eq: '機械', sessions: 6, programs: 1, conflicts: ['2026-11-20 肩日', '2026-12-02 肩日'], cands: [['繩索側平舉', '機械'], ['單臂繩索側平舉', '機械'], ['啞鈴側平舉', '啞鈴']] }
+];
+const STEPS = ['1 詳情', '2 選動作', '3 預覽', '4 完成'];
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, c: 0, sel: 0 }; }
+  renderVals() {
+    const st = this.state;
+    const c = CUSTOMS[st.c];
+    const target = c.cands[st.sel][0];
+    const chip = (on) => 'height: 28px; padding: 0 10px; border-radius: 6px; font-size: 11px; ' + (on ? 'border: 0; background: var(--accent); color: var(--on); font-weight: 700' : 'border: 1px solid var(--line); background: transparent; color: var(--muted)');
+    const titles = [c.name, '合併到哪個動作？', '確認合併', target];
+    const subs = ['自訂動作', '選擇動作庫裡對應的動作', '這些資料會一起改', '動作庫動作'];
+    return {
+      tabs: STEPS.map((l, i) => ({ label: l, go: () => this.setState({ step: i }), style: chip(st.step === i) })),
+      customTabs: CUSTOMS.map((x, i) => ({ label: x.name, go: () => this.setState({ c: i, sel: 0 }), style: chip(st.c === i) + '; height: 36px' })),
+      title: titles[st.step], subtitle: subs[st.step],
+      back: () => this.setState({ step: Math.max(0, st.step - 1) }),
+      isDetail: st.step === 0, isPick: st.step === 1, isPreview: st.step === 2, isDone: st.step === 3,
+      custom: c, target, targetEq: c.cands[st.sel][1].split(' ')[0],
+      goPick: () => this.setState({ step: 1 }),
+      cands: c.cands.map((x, i) => ({
+        name: x[0], meta: x[1], best: i === 0,
+        pick: () => this.setState({ sel: i, step: 2 }),
+        style: 'min-height: 60px; width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); color: var(--text); border-radius: 14px; ' + (st.sel === i ? 'border: 2px solid var(--accent)' : 'border: 1px solid var(--line)'),
+        radio: 'flex: none; width: 22px; height: 22px; border-radius: 999px; box-sizing: border-box; ' + (st.sel === i ? 'border: 7px solid var(--accent)' : 'border: 2px solid var(--line2)')
+      })),
+      changes: [
+        { k: '訓練紀錄', v: c.sessions + ' 次' },
+        { k: '課表', v: c.programs + ' 份' },
+        { k: '已記住的匯入對應', v: '1 筆' },
+        { k: '個人紀錄（e1RM）', v: '重新計算' }
+      ],
+      conflicts: c.conflicts, hasConflict: c.conflicts.length > 0,
+      doMerge: () => this.setState({ step: 3 }),
+      trend: '已併入 ' + c.sessions + ' 次紀錄',
+      reset: () => this.setState({ step: 0, sel: 0 })
+    };
+  }
+}
+</script>
+</body>
+</html>
