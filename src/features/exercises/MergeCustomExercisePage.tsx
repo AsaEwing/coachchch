@@ -149,11 +149,17 @@ export function MergeCustomExercisePage({
     if (!customRecord || !selectedTargetId) return;
     setBusy(true);
     setError('');
-    // Core rule 5: auto-download a backup first; abort without DB writes if backup fails.
+    // Core rule 5: auto-download a backup first; abort without DB writes if cancelled or failed.
+    let outcome: SaveOutcome;
     try {
-      await exportBackup(repo);
+      outcome = await exportBackup(repo);
     } catch {
       setError(t('mergeCustom.error.backupFailed'));
+      setBusy(false);
+      return;
+    }
+    if (outcome === 'cancelled') {
+      setError(t('mergeCustom.error.backupCancelled'));
       setBusy(false);
       return;
     }

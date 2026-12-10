@@ -964,6 +964,7 @@
   "mergeCustom.preview.mergeCta": "Download backup & merge",
   "mergeCustom.preview.merging": "Backing up & merging…",
   "mergeCustom.preview.changeTarget": "Choose another exercise",
+  "mergeCustom.error.backupCancelled": "Backup was cancelled; merge was not performed. Existing data is untouched.",
   "mergeCustom.error.backupFailed": "Backup download failed; merge aborted. Existing data is untouched.",
   "mergeCustom.error.mergeFailed": "Merge failed and was rolled back. Please try again."
 }

@@ -266,4 +266,58 @@ describe('ExerciseDetailPage & MergeCustomExercisePage', () => {
       expect(await repo.get('customExercises', customId)).toBeDefined();
     });
   });
+
+  it('aborts without modifying IndexedDB when pre-merge backup is cancelled by user', async () => {
+    const repo = newRepo();
+    await withSettings(repo);
+    const trainee = await repo.save('trainees', makeTrainee({ nickname: '虛構取消者' }));
+    const customId = `${CUSTOM_PREFIX}${uuidv7()}`;
+    await repo.save('customExercises', {
+      id: customId,
+      name: { 'zh-TW': '機械式臥推' },
+      primaryMuscles: [],
+      secondaryMuscles: [],
+      equipment: ['machine'],
+      mechanic: null,
+      loadType: 'load',
+      defaultEquipmentProfileId: null,
+      unilateral: false,
+      reportedAt: null,
+    });
+    const session = await repo.save(
+      'sessions',
+      makeSession(trainee.id, '2026-11-20', [], {
+        entries: [
+          {
+            id: uuidv7(),
+            slotId: null,
+            exerciseId: customId,
+            substitutedFrom: null,
+            supersetGroup: null,
+            equipmentProfileId: null,
+            sets: [],
+          },
+        ],
+      }),
+    );
+    const exportBackup = vi.fn().mockResolvedValue('cancelled');
+
+    renderWithApp(<MergeCustomExercisePage exerciseId={customId} exportBackup={exportBackup} />, {
+      repo,
+      library: TEST_LIBRARY,
+    });
+
+    fireEvent.click(await screen.findByRole('radio', { name: /坐姿胸推機/ }));
+    const mergeBtn = screen.getByRole('button', { name: '下載備份並合併' });
+    fireEvent.click(mergeBtn);
+
+    expect(
+      await screen.findByText('已取消備份，未進行合併。現有資料未受影響。'),
+    ).toBeInTheDocument();
+    expect(mergeBtn).toBeEnabled();
+    await waitFor(async () => {
+      expect(await repo.get('customExercises', customId)).toBeDefined();
+      expect((await repo.get('sessions', session.id))!.entries[0]!.exerciseId).toBe(customId);
+    });
+  });
 });

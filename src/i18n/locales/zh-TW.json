@@ -964,6 +964,7 @@
   "mergeCustom.preview.mergeCta": "下載備份並合併",
   "mergeCustom.preview.merging": "正在備份並合併…",
   "mergeCustom.preview.changeTarget": "換一個動作",
+  "mergeCustom.error.backupCancelled": "已取消備份，未進行合併。現有資料未受影響。",
   "mergeCustom.error.backupFailed": "備份下載失敗，已中止合併。現有資料未受影響。",
   "mergeCustom.error.mergeFailed": "合併時發生錯誤，已回復原狀，請稍後再試。"
 }
