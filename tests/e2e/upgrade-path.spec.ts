@@ -11,10 +11,10 @@ import { expect, test } from '@playwright/test';
 
 /**
  * Parameterized baseline refs for upgrade-path verification.
- * Default: current production M12 (9ed3549, schema v3, stuck-waiting SW) + M11 (ab37147, schema v2).
- * Override via UPGRADE_BASE_REFS="v0.1.0" once release tags are cut.
+ * Default: v0.1.0 release tag (schema v4, M13 solo/coach onboarding, prompt-mode SW).
+ * Override via UPGRADE_BASE_REFS="v0.1.0,..." to test additional release baselines.
  */
-const UPGRADE_BASE_REFS = (process.env.UPGRADE_BASE_REFS ?? '9ed3549,ab37147')
+const UPGRADE_BASE_REFS = (process.env.UPGRADE_BASE_REFS ?? 'v0.1.0')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -245,17 +245,32 @@ for (const baseRef of UPGRADE_BASE_REFS) {
       });
       const soloOld = await soloCtx.newPage();
       await soloOld.goto(srv.baseUrl);
-      await soloOld.locator('input[value="solo"]').check();
-      await soloOld.getByLabel('你的暱稱').fill('升級小明');
-      await soloOld.getByRole('button', { name: '開始使用' }).click();
-      await expect(soloOld.getByRole('heading', { name: '升級小明', level: 2 })).toBeVisible();
-      await soloOld.getByRole('button', { name: '新增計畫' }).click();
-      await soloOld
-        .getByRole('dialog')
-        .getByRole('button', { name: /從空白開始/ })
-        .click();
-      await soloOld.getByRole('dialog').getByLabel('計畫名稱').fill('升級課表');
-      await soloOld.getByRole('dialog').getByRole('button', { name: '建立' }).click();
+      await expect(soloOld.getByRole('button', { name: '開始使用' })).toBeVisible();
+      const isM13Plus = (await soloOld.getByLabel('怎麼稱呼你').count()) > 0;
+      if (isM13Plus) {
+        await soloOld.getByLabel('怎麼稱呼你').fill('升級小明');
+        await soloOld.getByRole('button', { name: '開始使用' }).click();
+        await expect(soloOld.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
+        await soloOld.getByRole('button', { name: '自己從空白開始' }).click();
+        await soloOld
+          .getByRole('dialog')
+          .getByRole('button', { name: /從空白開始/ })
+          .click();
+        await soloOld.getByRole('dialog').getByLabel('課表名稱').fill('升級課表');
+        await soloOld.getByRole('dialog').getByRole('button', { name: '建立' }).click();
+      } else {
+        await soloOld.locator('input[value="solo"]').check();
+        await soloOld.getByLabel('你的暱稱').fill('升級小明');
+        await soloOld.getByRole('button', { name: '開始使用' }).click();
+        await expect(soloOld.getByRole('heading', { name: '升級小明', level: 2 })).toBeVisible();
+        await soloOld.getByRole('button', { name: '新增計畫' }).click();
+        await soloOld
+          .getByRole('dialog')
+          .getByRole('button', { name: /從空白開始/ })
+          .click();
+        await soloOld.getByRole('dialog').getByLabel('計畫名稱').fill('升級課表');
+        await soloOld.getByRole('dialog').getByRole('button', { name: '建立' }).click();
+      }
       await expect(soloOld.getByRole('button', { name: '＋ 加入動作' })).toBeVisible();
       await soloOld.evaluate(async () => {
         await navigator.serviceWorker.ready;
@@ -267,6 +282,7 @@ for (const baseRef of UPGRADE_BASE_REFS) {
 
       // Deploy current build: old SW downloads new SW into `waiting`, then closing all tabs activates it
       srv.setDir(CURRENT_DIST);
+      srv.setSwSuffix('\n/* upgrade-target */');
       await soloOld.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration();
         await reg?.update();
@@ -284,7 +300,7 @@ for (const baseRef of UPGRADE_BASE_REFS) {
       await soloOld.close();
       const soloNew = await soloCtx.newPage();
       await soloNew.goto(srv.baseUrl);
-      // After upgrading to M13, solo "/" opens the Today home showing the active program
+      // After upgrading, solo "/" opens the Today home showing the active program
       await expect(soloNew.getByRole('heading', { name: '今天', level: 2 })).toBeVisible();
       await expect(soloNew.getByText(/升級課表/)).toBeVisible();
       await soloNew.getByRole('link', { name: '分析', exact: true }).click();
@@ -296,6 +312,7 @@ for (const baseRef of UPGRADE_BASE_REFS) {
 
       // --- 2. Coach mode upgrade ---
       srv.setDir(oldDist);
+      srv.setSwSuffix('');
       const coachCtx = await browser.newContext({ locale: 'zh-TW' });
       await coachCtx.addInitScript(() => {
         Object.defineProperty(navigator, 'languages', { get: () => ['zh-TW'] });
@@ -303,7 +320,13 @@ for (const baseRef of UPGRADE_BASE_REFS) {
       });
       const coachOld = await coachCtx.newPage();
       await coachOld.goto(srv.baseUrl);
-      await coachOld.getByLabel(/你的名字/).fill('升級教練');
+      await expect(coachOld.getByRole('button', { name: '開始使用' })).toBeVisible();
+      if (isM13Plus) {
+        await coachOld.getByRole('button', { name: /我是教練/ }).click();
+        await coachOld.getByLabel(/教練名稱/).fill('升級教練');
+      } else {
+        await coachOld.getByLabel(/你的名字/).fill('升級教練');
+      }
       await coachOld.getByRole('button', { name: '開始使用' }).click();
       await coachOld.getByRole('link', { name: '新增學生' }).click();
       await coachOld.getByLabel('暱稱').fill('升級小芳');
@@ -318,6 +341,7 @@ for (const baseRef of UPGRADE_BASE_REFS) {
         .toBe(true);
 
       srv.setDir(CURRENT_DIST);
+      srv.setSwSuffix('\n/* upgrade-target */');
       await coachOld.evaluate(async () => {
         const reg = await navigator.serviceWorker.getRegistration();
         await reg?.update();
