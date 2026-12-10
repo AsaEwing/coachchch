@@ -5,7 +5,13 @@
 //   and target exercise history continuity.
 // - Same-session conflict warning and preserving both entries independently.
 // Fictional data only.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+async function openExercisesViaNav(page: Page) {
+  await page.getByRole('link', { name: '設定', exact: true }).click();
+  await page.getByRole('link', { name: '瀏覽動作庫與回報動作' }).click();
+  await expect(page.getByRole('heading', { name: '動作庫', level: 2 })).toBeVisible();
+}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -25,8 +31,8 @@ test('merges a custom exercise into a library exercise, triggers backup download
   await page.getByRole('button', { name: '開始使用' }).click();
   await expect(page.getByRole('link', { name: '設定', exact: true })).toBeVisible();
 
-  // Navigate to Exercises library and create a custom exercise
-  await page.goto('/exercises');
+  // Navigate to Exercises library via SPA and create a custom exercise
+  await openExercisesViaNav(page);
   await page.getByRole('button', { name: /新增自訂動作/ }).click();
   await page.getByLabel('中文名稱').fill('機械式臥推');
   await page.getByRole('button', { name: '儲存' }).click();
@@ -39,7 +45,7 @@ test('merges a custom exercise into a library exercise, triggers backup download
   await expect(page.getByRole('link', { name: '合併到動作庫動作…' })).toHaveCount(0);
 
   // Start a freestyle workout and log a completed set with the custom exercise
-  await page.goto('/');
+  await page.getByRole('link', { name: '今天', exact: true }).click();
   await page.getByRole('button', { name: '自由訓練' }).click();
   await expect(page).toHaveURL(/\/sessions\/.+$/);
   await page.getByRole('button', { name: '＋ 加入動作' }).click();
@@ -52,10 +58,16 @@ test('merges a custom exercise into a library exercise, triggers backup download
   await page.getByRole('button', { name: '完成這組' }).first().click();
   await expect(page.getByRole('button', { name: '取消完成' })).toHaveCount(1);
 
-  // Open custom exercise detail page and start merge
-  await page.goto('/exercises');
+  // Finish session via SPA so IndexedDB writes complete without hard page unload
+  await page.getByRole('button', { name: '結束訓練' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: '結束訓練' }).click();
+  await expect(page.getByRole('link', { name: '設定', exact: true })).toBeVisible();
+
+  // Open custom exercise detail page and confirm persisted workout before merging
+  await openExercisesViaNav(page);
   await page.getByRole('link', { name: /機械式臥推/ }).click();
   await expect(page.getByText('已用在 1 次訓練、0 份課表')).toBeVisible();
+  await expect(page.getByText('42.5 kg × 8')).toBeVisible();
   await page.getByRole('link', { name: '合併到動作庫動作…' }).click();
 
   // Step 1: Similarity pick suggests 坐姿胸推機 as 最接近
@@ -81,7 +93,8 @@ test('merges a custom exercise into a library exercise, triggers backup download
   await expect(page.getByText('42.5 kg × 8')).toBeVisible();
 
   // Custom exercise no longer appears in the exercises list
-  await page.goto('/exercises');
+  await page.getByRole('button', { name: '返回' }).click();
+  await expect(page.getByRole('heading', { name: '動作庫', level: 2 })).toBeVisible();
   await page.getByRole('searchbox').fill('機械式臥推');
   // Searching alias still finds 坐姿胸推機, NOT the deleted custom exercise
   await expect(page.getByRole('link', { name: /坐姿胸推機/ })).toBeVisible();
@@ -97,17 +110,17 @@ test('shows conflict warning when a session contains both custom and target exer
   await page.getByRole('button', { name: '開始使用' }).click();
   await expect(page.getByRole('link', { name: '設定', exact: true })).toBeVisible();
 
-  // Create a custom exercise
-  await page.goto('/exercises');
+  // Create a custom exercise and wait for it to appear in the list (persisted in IndexedDB)
+  await openExercisesViaNav(page);
   await page.getByRole('button', { name: /新增自訂動作/ }).click();
   await page.getByLabel('中文名稱').fill('自訂胸推');
   await page.getByRole('button', { name: '儲存' }).click();
+  await expect(page.getByRole('link', { name: /自訂胸推/ })).toBeVisible();
 
   // Start a freestyle session with BOTH the custom exercise and the target library exercise
-  await page.goto('/');
+  await page.getByRole('link', { name: '今天', exact: true }).click();
   await page.getByRole('button', { name: '自由訓練' }).click();
   await expect(page).toHaveURL(/\/sessions\/.+$/);
-  const sessionUrl = page.url();
 
   // Add custom exercise (60 kg x 8)
   await page.getByRole('button', { name: '＋ 加入動作' }).click();
@@ -132,9 +145,15 @@ test('shows conflict warning when a session contains both custom and target exer
   await page.getByRole('button', { name: '完成這組' }).first().click();
   await expect(page.getByRole('button', { name: '取消完成' })).toHaveCount(2);
 
+  // Finish session via SPA so all IndexedDB updates flush cleanly
+  await page.getByRole('button', { name: '結束訓練' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: '結束訓練' }).click();
+  await expect(page.getByRole('link', { name: '設定', exact: true })).toBeVisible();
+
   // Merge custom exercise into 坐姿胸推機
-  await page.goto('/exercises');
+  await openExercisesViaNav(page);
   await page.getByRole('link', { name: /自訂胸推/ }).click();
+  await expect(page.getByText('已用在 1 次訓練、0 份課表')).toBeVisible();
   await page.getByRole('link', { name: '合併到動作庫動作…' }).click();
   await page.getByLabel('搜尋動作庫（名稱、別名）').fill('坐姿胸推機');
   await page
@@ -151,8 +170,8 @@ test('shows conflict warning when a session contains both custom and target exer
   await downloadPromise;
   await expect(page).toHaveURL(/\/exercises\/machine_chest_press\?merged=1$/);
 
-  // Reopen the session and confirm BOTH 坐姿胸推機 entries remain separate with their original weights
-  await page.goto(sessionUrl);
+  // Open the merged session from the target exercise history and confirm BOTH entries remain separate
+  await page.locator('a[href^="/sessions/"]').first().click();
   await expect(page.getByRole('heading', { name: '坐姿胸推機' })).toHaveCount(2);
   await expect(page.locator('input[value="60"]')).toHaveCount(1);
   await expect(page.locator('input[value="50"]')).toHaveCount(1);
