@@ -5,6 +5,12 @@
     "zh-TW": "繩索三頭下壓（繩索）",
     "en": "Triceps Pushdown - Rope Attachment"
   },
+  "aliases": {
+    "zh-TW": [
+      "滑輪繩索下壓",
+      "繩索下壓"
+    ]
+  },
   "primaryMuscles": [
     "triceps"
   ],

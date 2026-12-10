@@ -57,12 +57,38 @@ export type ExerciseCategory = z.infer<typeof ExerciseCategory>;
 export const LibraryTier = z.enum(['default', 'more']);
 export type LibraryTier = z.infer<typeof LibraryTier>;
 
+const AliasList = z
+  .array(z.string().refine((s) => s.trim().length > 0, 'Alias cannot be empty'))
+  .refine((list) => new Set(list).size === list.length, {
+    message: 'Duplicate alias within the same language',
+  });
+
+export const LocalizedAliases = z.object({
+  'zh-TW': AliasList.optional(),
+  en: AliasList.optional(),
+});
+export type LocalizedAliases = z.infer<typeof LocalizedAliases>;
+
+export const LibraryExerciseSource = z.discriminatedUnion('name', [
+  z.object({
+    name: z.literal('free-exercise-db'),
+    id: z.string().min(1),
+    commit: z.string().regex(/^[0-9a-f]{40}$/),
+  }),
+  z.object({
+    name: z.literal('coachchch'),
+    license: z.literal('CC0-1.0'),
+  }),
+]);
+export type LibraryExerciseSource = z.infer<typeof LibraryExerciseSource>;
+
 /** A built-in exercise: one file per exercise in data/exercises (CC0). */
 export const LibraryExercise = z
   .object({
     id: z.string().regex(SNAKE_ID_RE, 'Expected a snake_case id'),
     tier: LibraryTier,
     name: z.object({ 'zh-TW': z.string().min(1).optional(), en: z.string().min(1) }),
+    aliases: LocalizedAliases.optional(),
     primaryMuscles: z.array(Muscle),
     secondaryMuscles: z.array(Muscle),
     equipment: z.array(Equipment),
@@ -74,12 +100,11 @@ export const LibraryExercise = z
     bodyweightFactor: z.number().min(0).max(1.2).optional(),
     defaultEquipmentProfileId: EquipmentProfileId.nullable(),
     unilateral: z.boolean(),
-    instructions: z.object({ en: z.array(z.string()) }),
-    source: z.object({
-      name: z.literal('free-exercise-db'),
-      id: z.string().min(1),
-      commit: z.string().regex(/^[0-9a-f]{40}$/),
+    instructions: z.object({
+      'zh-TW': z.array(z.string()).optional(),
+      en: z.array(z.string()),
     }),
+    source: LibraryExerciseSource,
   })
   .refine((e) => e.tier !== 'default' || e.name['zh-TW'] !== undefined, {
     message: 'Default exercises need a zh-TW name',

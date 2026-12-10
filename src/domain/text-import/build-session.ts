@@ -138,7 +138,7 @@ export function buildTextImportPayload(input: BuildTextImportInput): BuiltTextIm
         exerciseId = `${CUSTOM_PREFIX}${idGen()}`;
         createdCustomIdByNorm.set(norm, exerciseId);
         const cleanName = cleanCustomExerciseName(item.externalName);
-        const eq = inferEquipmentFromHint(item.equipmentHint);
+        const eq = inferEquipmentFromHint(item.equipmentHint, item.externalName);
         newCustomExercises.push({
           id: exerciseId,
           name: input.locale === 'en' ? { en: cleanName } : { 'zh-TW': cleanName },

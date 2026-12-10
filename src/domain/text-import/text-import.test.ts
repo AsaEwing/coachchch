@@ -298,6 +298,12 @@ describe('text-import exercise matching', () => {
     expect(inferEquipmentFromHint(undefined)).toBeNull();
     expect(inferEquipmentFromHint('滑輪機')).toBe('cable');
     expect(inferEquipmentFromHint('未知器材')).toBeNull();
+    expect(inferEquipmentFromHint(undefined, '滑輪繩索下壓')).toBe('cable');
+    expect(inferEquipmentFromHint(undefined, '靠胸啞鈴後三角飛鳥')).toBe('dumbbell');
+    expect(inferEquipmentFromHint(undefined, '機械式臥推')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '臥推')).toBeNull();
+    expect(inferEquipmentFromHint('未知器材', '滑輪繩索下壓')).toBe('cable');
+    expect(inferEquipmentFromHint('啞鈴', '滑輪繩索下壓')).toBe('dumbbell');
   });
 
   it('handles all 4 statuses: remembered, matched, guess (with equipment bonus), and new', () => {
@@ -344,8 +350,9 @@ describe('text-import exercise matching', () => {
     expect(matched.exerciseId).toBe('cable_lat_pulldown');
 
     // 3. guess with equipment bonus (+0.15, capped at 0.99)
-    const guessNoBonus = matchExercise('坐姿滑輪划船', undefined, lib, [], 'hevy');
-    const guessWithBonus = matchExercise('坐姿滑輪划船', '滑輪機', lib, [], 'hevy');
+    // A name without equipment keywords gets the bonus only when a hint is supplied
+    const guessNoBonus = matchExercise('坐姿直握划船', undefined, lib, [], 'hevy');
+    const guessWithBonus = matchExercise('坐姿直握划船', '滑輪機', lib, [], 'hevy');
     expect(guessWithBonus.status).toBe('guess');
     expect(guessWithBonus.exerciseId).toBe('cable_seated_row');
     expect(guessWithBonus.candidates.length).toBeLessThanOrEqual(MAX_CANDIDATES);
@@ -355,11 +362,58 @@ describe('text-import exercise matching', () => {
       expect(c.score).toBeGreaterThanOrEqual(CANDIDATE_THRESHOLD);
     }
 
+    // A name containing an equipment keyword (「滑輪」) automatically gets the same equipment bonus without a hint
+    const inferredFromName = matchExercise('坐姿滑輪划船', undefined, lib, [], 'hevy');
+    const explicitHint = matchExercise('坐姿滑輪划船', '滑輪機', lib, [], 'hevy');
+    expect(inferredFromName.status).toBe('guess');
+    expect(inferredFromName.exerciseId).toBe('cable_seated_row');
+    expect(inferredFromName.candidates[0]!.score).toBe(explicitHint.candidates[0]!.score);
+
     // 4. new (unrecognized name, and empty normalized name)
     const isNew = matchExercise('完全不存在的神秘動作', undefined, lib, [], 'hevy');
     expect(isNew.status).toBe('new');
     expect(isNew.exerciseId).toBeUndefined();
     expect(matchExercise('（）', undefined, lib, []).status).toBe('new');
+  });
+
+  it('supports localized library aliases for exact/fuzzy matching while preserving remembered ImportAlias precedence', () => {
+    const customId = `custom:${uuidv7()}`;
+    const localizedLib: MatchableExercise[] = [
+      {
+        id: 'machine_chest_press',
+        tier: 'default',
+        name: { 'zh-TW': '坐姿胸推機', en: 'Machine Bench Press' },
+        aliases: { 'zh-TW': ['機械式臥推', '機械臥推', '胸推機'] },
+        equipment: ['machine'],
+      },
+      {
+        id: customId,
+        tier: 'default',
+        name: { 'zh-TW': '自訂機械胸推' },
+        equipment: ['machine'],
+      },
+    ];
+
+    // Exact match against localized alias
+    expect(matchExercise('機械式臥推', undefined, localizedLib, [], 'gymwork')).toMatchObject({
+      status: 'matched',
+      exerciseId: 'machine_chest_press',
+    });
+
+    // Fuzzy match scores against aliases too (取正式名稱與別名的最高分)
+    const fuzzyAlias = matchExercise('機械式平躺臥推', undefined, localizedLib, [], 'gymwork');
+    expect(fuzzyAlias.status).toBe('guess');
+    expect(fuzzyAlias.exerciseId).toBe('machine_chest_press');
+
+    // Remembered ImportAlias pointing to a custom exercise still takes precedence over a library alias
+    const userAlias = makeImportAlias({
+      source: 'gymwork',
+      externalName: normalizeExerciseName('機械式臥推'),
+      exerciseId: customId,
+    });
+    const remembered = matchExercise('機械式臥推', undefined, localizedLib, [userAlias], 'gymwork');
+    expect(remembered.status).toBe('remembered');
+    expect(remembered.exerciseId).toBe(customId);
   });
 });
 
@@ -519,6 +573,8 @@ describe('text-import duplicate detection & session building', () => {
     expect(builtGym.session.durationMin).toBe(111);
     expect(builtGym.aliasesToSave).toEqual([]);
     expect(builtGym.newCustomExercises[0]!.name).toEqual({ en: '單臂滑輪划船' });
+    expect(builtGym.newCustomExercises[0]!.equipment).toEqual(['cable']);
+    expect(builtGym.newCustomExercises[1]!.equipment).toEqual([]);
 
     // Both startTime AND durationMin -> computes endedAt, plus negative tz offset formatting
     const builtBoth = buildTextImportPayload({

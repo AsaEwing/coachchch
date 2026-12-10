@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
-import type { SearchableExercise } from '../library';
+import {
+  flattenAliases,
+  normalizeExerciseName,
+  type ExerciseAliases,
+  type SearchableExercise,
+} from '../library';
 import type { ImportAlias, ImportSource } from '../schema/import-alias';
 import type { ExerciseMatch, MatchCandidate } from './types';
+
+export { normalizeExerciseName };
 
 export const GUESS_THRESHOLD = 0.45;
 export const CANDIDATE_THRESHOLD = 0.3;
 export const EQUIPMENT_BONUS = 0.15;
 export const MAX_FUZZY_SCORE = 0.99;
 export const MAX_CANDIDATES = 3;
-
-const PAREN_CONTENT_RE = /[（(][^）)]*[）)]/g;
-const SEPARATORS_RE = /[\s\-–—_·・/,.:：]+/g;
 
 const EQUIPMENT_HINT_MAP: readonly (readonly [RegExp, string])[] = [
   [/滑輪|纜繩|繩索|cable/i, 'cable'],
@@ -26,25 +30,23 @@ const EQUIPMENT_HINT_MAP: readonly (readonly [RegExp, string])[] = [
 
 export interface MatchableExercise extends Pick<SearchableExercise, 'id' | 'name' | 'equipment'> {
   tier?: 'default' | 'more';
-  aliases?: readonly string[];
+  aliases?: ExerciseAliases;
 }
 
-/** Normalize an exercise name: NFKC, lowercase, strip parenthetical content and separators. */
-export function normalizeExerciseName(text: string): string {
-  return text
-    .normalize('NFKC')
-    .toLowerCase()
-    .replace(PAREN_CONTENT_RE, '')
-    .replace(SEPARATORS_RE, '');
-}
-
-/** Map an external equipment hint (e.g. 「滑輪機」, "Machine") to a library equipment tag. */
-export function inferEquipmentFromHint(hint?: string): string | null {
-  if (!hint) return null;
+function matchEquipmentTag(text?: string): string | null {
+  if (!text) return null;
   for (const [pattern, tag] of EQUIPMENT_HINT_MAP) {
-    if (pattern.test(hint)) return tag;
+    if (pattern.test(text)) return tag;
   }
   return null;
+}
+
+/**
+ * Map an external equipment hint (e.g. 「滑輪機」, "Machine") to a library equipment tag.
+ * When the hint is absent or unrecognized, falls back to inferring from the full external name.
+ */
+export function inferEquipmentFromHint(hint?: string, fallbackName?: string): string | null {
+  return matchEquipmentTag(hint) ?? matchEquipmentTag(fallbackName);
 }
 
 function charBigrams(s: string): string[] {
@@ -104,7 +106,7 @@ export function matchExercise(
   );
 
   // Compute fuzzy candidates so the mapping sheet can still show alternatives
-  const equipmentTag = inferEquipmentFromHint(equipmentHint);
+  const equipmentTag = inferEquipmentFromHint(equipmentHint, externalName);
   const scored: {
     exerciseId: string;
     score: number;
@@ -117,7 +119,7 @@ export function matchExercise(
     const names = [
       exercise.name['zh-TW'] ?? '',
       exercise.name.en ?? '',
-      ...(exercise.aliases ?? []),
+      ...flattenAliases(exercise.aliases),
     ]
       .map(normalizeExerciseName)
       .filter(Boolean);

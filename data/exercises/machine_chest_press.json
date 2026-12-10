@@ -5,6 +5,13 @@
     "zh-TW": "坐姿胸推機",
     "en": "Machine Bench Press"
   },
+  "aliases": {
+    "zh-TW": [
+      "機械式臥推",
+      "機械臥推",
+      "胸推機"
+    ]
+  },
   "primaryMuscles": [
     "chest"
   ],

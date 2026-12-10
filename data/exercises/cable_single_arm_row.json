@@ -5,6 +5,11 @@
     "zh-TW": "單臂坐姿繩索划船",
     "en": "Seated One-arm Cable Pulley Rows"
   },
+  "aliases": {
+    "zh-TW": [
+      "單臂滑輪划船"
+    ]
+  },
   "primaryMuscles": [
     "middle back"
   ],
