@@ -88,16 +88,18 @@ export function renderWithApp(
     pwaEnv,
     persist = () => Promise.resolve('granted' as PersistResult),
     feedbackConfig = FEEDBACK_CONFIG,
+    library = TEST_LIBRARY,
   }: {
     repo?: Repository;
     path?: string;
     pwaEnv?: PlatformEnv;
     persist?: () => Promise<PersistResult>;
     feedbackConfig?: FeedbackConfig;
+    library?: LibraryExercise[];
   } = {},
 ) {
   const location = memoryLocation({ path, record: true });
-  const load = () => Promise.resolve(TEST_LIBRARY);
+  const load = () => Promise.resolve(library);
   const result = render(
     <RepoProvider repo={repo}>
       <SettingsI18nProvider defaultLocale="zh-TW">

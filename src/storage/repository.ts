@@ -4,6 +4,10 @@ import type { z } from 'zod';
 import { daysBetween } from '../domain/dates';
 import { mergeUnmatchedRecords, type UnmatchedImportRecord } from '../domain/exercise-report';
 import { TOMBSTONE_RETENTION_DAYS } from '../domain/merge';
+import {
+  planMergeCustomExercise,
+  type MergeCustomExercisePreview,
+} from '../domain/merge-custom-exercise';
 import { EquipmentProfile } from '../domain/schema/equipment';
 import { Exercise } from '../domain/schema/exercise';
 import { ImportAlias, type ImportSource } from '../domain/schema/import-alias';
@@ -152,6 +156,88 @@ export class Repository {
         }
         await markChanged(this.db, changedIds, now);
         return savedSession;
+      },
+    );
+  }
+
+  /**
+   * Atomically merge a custom exercise into a built-in library exercise in one transaction:
+   * rewrites references in sessions, programs, importAliases, and trainees, cleans up
+   * customExerciseOrigins in kv, and tombstones the custom exercise (never hard-deletes).
+   */
+  async mergeCustomExercise(
+    customExerciseId: string,
+    targetExerciseId: string,
+  ): Promise<MergeCustomExercisePreview> {
+    const now = this.clock.now();
+    const iso = now.toISOString();
+    return this.db.transaction(
+      'rw',
+      [
+        this.db.customExercises,
+        this.db.sessions,
+        this.db.programs,
+        this.db.importAliases,
+        this.db.trainees,
+        this.db.kv,
+      ],
+      async () => {
+        const [customExercises, sessions, programs, importAliases, trainees, originsRow] =
+          await Promise.all([
+            this.db.customExercises.toArray(),
+            this.db.sessions.toArray(),
+            this.db.programs.toArray(),
+            this.db.importAliases.toArray(),
+            this.db.trainees.toArray(),
+            this.db.kv.get(CUSTOM_EXERCISE_ORIGINS_KEY),
+          ]);
+
+        const plan = planMergeCustomExercise({
+          customExerciseId,
+          targetExerciseId,
+          customExercises,
+          sessions,
+          programs,
+          importAliases,
+          trainees,
+          customExerciseOrigins: parseOriginMap(originsRow?.value),
+        });
+
+        const changedIds: string[] = [];
+        for (const s of plan.sessionsToUpdate) {
+          await this.putInTx('sessions', s, iso);
+          changedIds.push(`sessions:${s.id}`);
+        }
+        for (const p of plan.programsToUpdate) {
+          await this.putInTx('programs', p, iso);
+          changedIds.push(`programs:${p.id}`);
+        }
+        for (const a of plan.importAliasesToUpdate) {
+          await this.putInTx('importAliases', a, iso);
+          changedIds.push(`importAliases:${a.id}`);
+        }
+        for (const t of plan.traineesToUpdate) {
+          await this.putInTx('trainees', t, iso);
+          changedIds.push(`trainees:${t.id}`);
+        }
+
+        const tombstoned = Exercise.parse({
+          ...plan.customExerciseToTombstone,
+          deletedAt: iso,
+          updatedAt: iso,
+        });
+        await this.db.customExercises.put(tombstoned);
+        changedIds.push(`customExercises:${tombstoned.id}`);
+
+        if (plan.nextCustomExerciseOrigins !== null) {
+          await this.db.kv.put({
+            key: CUSTOM_EXERCISE_ORIGINS_KEY,
+            value: plan.nextCustomExerciseOrigins,
+          });
+        }
+
+        await markChanged(this.db, changedIds, now);
+        return plan.preview;
       },
     );
   }

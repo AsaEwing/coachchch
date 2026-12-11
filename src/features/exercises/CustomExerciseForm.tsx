@@ -53,35 +53,47 @@ function Chips<T extends string>({
   );
 }
 
-/** Create a coach-defined exercise with a `custom:<uuidv7>` id (§5.2 EX-3). */
+/** Create or edit a coach-defined exercise with a `custom:<uuidv7>` id (§5.2 EX-3). */
 export function CustomExerciseForm({
   initialName = '',
+  existing,
   onCancel,
   onCreated,
 }: {
   initialName?: string;
+  existing?: Exercise;
   onCancel: () => void;
   onCreated: (exercise: PickerExercise) => void;
 }) {
   const { t, locale } = useI18n();
   const repo = useRepo();
   const profiles = useEquipmentProfiles();
-  const [zh, setZh] = useState(locale === 'zh-TW' ? initialName : '');
-  const [en, setEn] = useState(locale === 'en' ? initialName : '');
-  const [primary, setPrimary] = useState<Muscle[]>([]);
-  const [secondary, setSecondary] = useState<Muscle[]>([]);
-  const [equipment, setEquipment] = useState<Equipment[]>([]);
-  const [mechanic, setMechanic] = useState<Exercise['mechanic']>(null);
-  const [loadType, setLoadType] = useState<LoadType>('load');
-  const [unilateral, setUnilateral] = useState(false);
-  const [profileId, setProfileId] = useState('');
+  const [zh, setZh] = useState(
+    existing ? (existing.name['zh-TW'] ?? '') : locale === 'zh-TW' ? initialName : '',
+  );
+  const [en, setEn] = useState(
+    existing ? (existing.name.en ?? '') : locale === 'en' ? initialName : '',
+  );
+  const [primary, setPrimary] = useState<Muscle[]>(
+    existing ? (existing.primaryMuscles as Muscle[]) : [],
+  );
+  const [secondary, setSecondary] = useState<Muscle[]>(
+    existing ? (existing.secondaryMuscles as Muscle[]) : [],
+  );
+  const [equipment, setEquipment] = useState<Equipment[]>(
+    existing ? (existing.equipment as Equipment[]) : [],
+  );
+  const [mechanic, setMechanic] = useState<Exercise['mechanic']>(existing?.mechanic ?? null);
+  const [loadType, setLoadType] = useState<LoadType>(existing?.loadType ?? 'load');
+  const [unilateral, setUnilateral] = useState(existing?.unilateral ?? false);
+  const [profileId, setProfileId] = useState(existing?.defaultEquipmentProfileId ?? '');
   const hasName = zh.trim() !== '' || en.trim() !== '';
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!hasName) return;
     const draft: Draft<Exercise> = {
-      id: `${CUSTOM_PREFIX}${uuidv7()}`,
+      id: existing?.id ?? `${CUSTOM_PREFIX}${uuidv7()}`,
       name: {
         ...(zh.trim() ? { 'zh-TW': zh.trim() } : {}),
         ...(en.trim() ? { en: en.trim() } : {}),
@@ -93,7 +105,7 @@ export function CustomExerciseForm({
       loadType,
       defaultEquipmentProfileId: profileId || null,
       unilateral,
-      reportedAt: null,
+      reportedAt: existing?.reportedAt ?? null,
     };
     const saved = await repo.save('customExercises', draft);
     onCreated(customToPicker(saved));

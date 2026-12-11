@@ -79,6 +79,35 @@ export function diceBigramSimilarity(a: string, b: string): number {
   return (2 * hits) / (bigramsA.length + bigramsB.length);
 }
 
+/** Score a normalized query name and optional equipment tags against an exercise's names and aliases. */
+export function scoreExerciseSimilarity(
+  normalizedQuery: string,
+  equipmentTags: readonly string[],
+  exercise: MatchableExercise,
+): { score: number; exact: boolean } {
+  if (!normalizedQuery) return { score: 0, exact: false };
+  const names = [
+    exercise.name['zh-TW'] ?? '',
+    exercise.name.en ?? '',
+    ...flattenAliases(exercise.aliases),
+  ]
+    .map(normalizeExerciseName)
+    .filter(Boolean);
+
+  const exact = names.includes(normalizedQuery);
+  if (exact) return { score: 1, exact: true };
+
+  let score = 0;
+  for (const n of names) {
+    const s = diceBigramSimilarity(normalizedQuery, n);
+    if (s > score) score = s;
+  }
+  if (equipmentTags.some((tag) => exercise.equipment.includes(tag))) {
+    score = Math.min(score + EQUIPMENT_BONUS, MAX_FUZZY_SCORE);
+  }
+  return { score, exact: false };
+}
+
 /**
  * Match an external exercise name against remembered project aliases and the exercise library.
  * - 'remembered': exact normalized match in live aliases whose target exercise still exists.
@@ -107,6 +136,7 @@ export function matchExercise(
 
   // Compute fuzzy candidates so the mapping sheet can still show alternatives
   const equipmentTag = inferEquipmentFromHint(equipmentHint, externalName);
+  const equipmentTags = equipmentTag ? [equipmentTag] : [];
   const scored: {
     exerciseId: string;
     score: number;
@@ -116,26 +146,7 @@ export function matchExercise(
   }[] = [];
 
   library.forEach((exercise, idx) => {
-    const names = [
-      exercise.name['zh-TW'] ?? '',
-      exercise.name.en ?? '',
-      ...flattenAliases(exercise.aliases),
-    ]
-      .map(normalizeExerciseName)
-      .filter(Boolean);
-
-    const exact = norm.length > 0 && names.includes(norm);
-    let score = exact ? 1 : 0;
-    if (!exact && norm.length > 0) {
-      for (const n of names) {
-        const s = diceBigramSimilarity(norm, n);
-        if (s > score) score = s;
-      }
-      if (equipmentTag && exercise.equipment.includes(equipmentTag)) {
-        score = Math.min(score + EQUIPMENT_BONUS, MAX_FUZZY_SCORE);
-      }
-    }
-
+    const { score, exact } = scoreExerciseSimilarity(norm, equipmentTags, exercise);
     scored.push({
       exerciseId: exercise.id,
       score,

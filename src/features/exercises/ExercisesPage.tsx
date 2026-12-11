@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Kuo Shu-Hui and coachchch contributors
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
+import { Link } from 'wouter';
 import { buildExerciseFeedbackUrl, exerciseToFeedbackPayload } from '../../domain/feedback';
 import { exerciseName, searchExercises } from '../../domain/library';
 import { Equipment, Muscle, type LibraryTier } from '../../domain/schema/library';
@@ -146,9 +147,12 @@ export function ExercisesPage() {
           return (
             <li
               key={e.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-800/40 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-800/40 px-3 py-1"
             >
-              <div className="flex min-w-0 flex-1 flex-col">
+              <Link
+                href={`/exercises/${encodeURIComponent(e.id)}`}
+                className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg py-1 hover:text-[var(--accent-hi)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+              >
                 <span className="flex flex-wrap items-center gap-2 font-medium">
                   {main}
                   {e.custom && (
@@ -158,7 +162,7 @@ export function ExercisesPage() {
                   )}
                 </span>
                 {other && other !== main && <span className="text-xs text-slate-400">{other}</span>}
-              </div>
+              </Link>
               {e.custom && (
                 <FeedbackLink
                   url={reportUrl}

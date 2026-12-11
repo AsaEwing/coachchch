@@ -12,6 +12,7 @@ export interface PickerExercise extends SearchableExercise {
   bodyweightFactor?: number;
   defaultEquipmentProfileId: string | null;
   unilateral: boolean;
+  instructions?: LibraryExercise['instructions'];
   custom: boolean;
 }
 
