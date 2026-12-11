@@ -2,6 +2,7 @@
   "id": "cable_shoulder_press",
   "tier": "more",
   "name": {
+    "zh-TW": "繩索肩推",
     "en": "Cable Shoulder Press"
   },
   "primaryMuscles": [

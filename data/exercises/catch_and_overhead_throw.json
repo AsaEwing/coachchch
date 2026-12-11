@@ -2,6 +2,7 @@
   "id": "catch_and_overhead_throw",
   "tier": "more",
   "name": {
+    "zh-TW": "藥球接球過頭拋",
     "en": "Catch and Overhead Throw"
   },
   "primaryMuscles": [

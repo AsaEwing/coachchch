@@ -2,6 +2,7 @@
   "id": "alternate_incline_dumbbell_curl",
   "tier": "more",
   "name": {
+    "zh-TW": "啞鈴上斜交替彎舉",
     "en": "Alternate Incline Dumbbell Curl"
   },
   "primaryMuscles": [

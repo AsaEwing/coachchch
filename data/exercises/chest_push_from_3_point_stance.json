@@ -2,6 +2,7 @@
   "id": "chest_push_from_3_point_stance",
   "tier": "more",
   "name": {
+    "zh-TW": "藥球三點起跑姿勢胸推拋",
     "en": "Chest Push from 3 point stance"
   },
   "primaryMuscles": [

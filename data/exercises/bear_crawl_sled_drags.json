@@ -2,6 +2,7 @@
   "id": "bear_crawl_sled_drags",
   "tier": "more",
   "name": {
+    "zh-TW": "熊爬拖雪橇",
     "en": "Bear Crawl Sled Drags"
   },
   "primaryMuscles": [

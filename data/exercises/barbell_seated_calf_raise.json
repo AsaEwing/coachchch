@@ -2,6 +2,7 @@
   "id": "barbell_seated_calf_raise",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴坐姿提踵",
     "en": "Barbell Seated Calf Raise"
   },
   "primaryMuscles": [

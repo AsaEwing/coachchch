@@ -2,6 +2,7 @@
   "id": "alternate_leg_diagonal_bound",
   "tier": "more",
   "name": {
+    "zh-TW": "單腳交替斜向跨跳",
     "en": "Alternate Leg Diagonal Bound"
   },
   "primaryMuscles": [

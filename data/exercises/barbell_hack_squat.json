@@ -2,6 +2,7 @@
   "id": "barbell_hack_squat",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴哈克深蹲",
     "en": "Barbell Hack Squat"
   },
   "primaryMuscles": [

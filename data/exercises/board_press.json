@@ -2,6 +2,7 @@
   "id": "board_press",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴墊板臥推",
     "en": "Board Press"
   },
   "primaryMuscles": [

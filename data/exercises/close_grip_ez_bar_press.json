@@ -2,6 +2,7 @@
   "id": "close_grip_ez_bar_press",
   "tier": "more",
   "name": {
+    "zh-TW": "EZ 槓窄握臥推",
     "en": "Close-Grip EZ-Bar Press"
   },
   "primaryMuscles": [

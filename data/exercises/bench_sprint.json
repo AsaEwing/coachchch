@@ -2,6 +2,7 @@
   "id": "bench_sprint",
   "tier": "more",
   "name": {
+    "zh-TW": "長凳交替登階衝刺",
     "en": "Bench Sprint"
   },
   "primaryMuscles": [

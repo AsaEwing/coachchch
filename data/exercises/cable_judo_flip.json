@@ -2,6 +2,7 @@
   "id": "cable_judo_flip",
   "tier": "more",
   "name": {
+    "zh-TW": "繩索柔道過肩摔轉體",
     "en": "Cable Judo Flip"
   },
   "primaryMuscles": [

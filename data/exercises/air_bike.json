@@ -2,6 +2,7 @@
   "id": "air_bike",
   "tier": "more",
   "name": {
+    "zh-TW": "空中腳踏車捲腹",
     "en": "Air Bike"
   },
   "primaryMuscles": [

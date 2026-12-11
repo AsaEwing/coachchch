@@ -2,6 +2,7 @@
   "id": "cable_wrist_curl",
   "tier": "more",
   "name": {
+    "zh-TW": "繩索腕彎舉",
     "en": "Cable Wrist Curl"
   },
   "primaryMuscles": [

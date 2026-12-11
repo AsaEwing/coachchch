@@ -2,6 +2,7 @@
   "id": "bent_arm_dumbbell_pullover",
   "tier": "more",
   "name": {
+    "zh-TW": "屈臂啞鈴仰臥拉舉",
     "en": "Bent-Arm Dumbbell Pullover"
   },
   "primaryMuscles": [

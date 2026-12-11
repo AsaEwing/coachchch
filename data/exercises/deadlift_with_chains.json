@@ -2,6 +2,7 @@
   "id": "deadlift_with_chains",
   "tier": "more",
   "name": {
+    "zh-TW": "鐵鍊槓鈴硬舉",
     "en": "Deadlift with Chains"
   },
   "primaryMuscles": [

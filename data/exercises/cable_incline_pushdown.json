@@ -2,6 +2,7 @@
   "id": "cable_incline_pushdown",
   "tier": "more",
   "name": {
+    "zh-TW": "上斜繩索直臂下壓",
     "en": "Cable Incline Pushdown"
   },
   "primaryMuscles": [

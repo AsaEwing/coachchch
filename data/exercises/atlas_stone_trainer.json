@@ -2,6 +2,7 @@
   "id": "atlas_stone_trainer",
   "tier": "more",
   "name": {
+    "zh-TW": "阿特拉斯石訓練器舉石",
     "en": "Atlas Stone Trainer"
   },
   "primaryMuscles": [

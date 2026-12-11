@@ -2,6 +2,7 @@
   "id": "ankle_circles",
   "tier": "more",
   "name": {
+    "zh-TW": "腳踝繞環",
     "en": "Ankle Circles"
   },
   "primaryMuscles": [

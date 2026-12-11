@@ -2,6 +2,7 @@
   "id": "barbell_side_split_squat",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴側向分腿蹲",
     "en": "Barbell Side Split Squat"
   },
   "primaryMuscles": [

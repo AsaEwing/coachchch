@@ -2,6 +2,7 @@
   "id": "box_jump_multiple_response",
   "tier": "more",
   "name": {
+    "zh-TW": "連續跳箱",
     "en": "Box Jump (Multiple Response)"
   },
   "primaryMuscles": [

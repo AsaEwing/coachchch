@@ -19,7 +19,10 @@ export const MAX_CANDIDATES = 3;
 
 const EQUIPMENT_HINT_MAP: readonly (readonly [RegExp, string])[] = [
   [/滑輪|纜繩|繩索|cable/i, 'cable'],
-  [/訓練機|機械|機器|史密斯|machine|smith/i, 'machine'],
+  [
+    /訓練機|器械|機械|機器|史密斯|推機|划船機|夾胸機|蝴蝶機|飛鳥機|彎舉機|伸展機|撐體機|勾腿機|伸腿機|踢腿機|蹬腿機|夾腿機|開腿機|外展機|內收機|提踵機|舉踵機|深蹲機|捲腹機|側平舉機|下拉機|machine|smith/i,
+    'machine',
+  ],
   [/啞鈴|dumbbell|\bdb\b/i, 'dumbbell'],
   [/槓鈴|barbell|\bbb\b/i, 'barbell'],
   [/壺鈴|kettlebell|\bkb\b/i, 'kettlebells'],

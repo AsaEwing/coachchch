@@ -2,6 +2,7 @@
   "id": "clean_deadlift",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴上搏式硬舉",
     "en": "Clean Deadlift"
   },
   "primaryMuscles": [
