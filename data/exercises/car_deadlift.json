@@ -2,6 +2,7 @@
   "id": "car_deadlift",
   "tier": "more",
   "name": {
+    "zh-TW": "大力士汽車硬舉",
     "en": "Car Deadlift"
   },
   "primaryMuscles": [

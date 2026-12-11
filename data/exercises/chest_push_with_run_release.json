@@ -2,6 +2,7 @@
   "id": "chest_push_with_run_release",
   "tier": "more",
   "name": {
+    "zh-TW": "藥球助跑胸前推拋",
     "en": "Chest Push with Run Release"
   },
   "primaryMuscles": [

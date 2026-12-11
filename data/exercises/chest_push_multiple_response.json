@@ -2,6 +2,7 @@
   "id": "chest_push_multiple_response",
   "tier": "more",
   "name": {
+    "zh-TW": "藥球連續胸前推拋",
     "en": "Chest Push (multiple response)"
   },
   "primaryMuscles": [

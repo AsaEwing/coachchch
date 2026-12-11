@@ -2,6 +2,7 @@
   "id": "chain_press",
   "tier": "more",
   "name": {
+    "zh-TW": "鐵鍊握把臥推",
     "en": "Chain Press"
   },
   "primaryMuscles": [

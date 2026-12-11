@@ -2,6 +2,7 @@
   "id": "backward_drag",
   "tier": "more",
   "name": {
+    "zh-TW": "倒退拖雪橇",
     "en": "Backward Drag"
   },
   "primaryMuscles": [

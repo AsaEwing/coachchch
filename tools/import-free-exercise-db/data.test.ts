@@ -132,4 +132,28 @@ describe('data/exercises', () => {
       ).toBe(true);
     }
   });
+  it('zh-TW names are unique across all exercises', () => {
+    const zhNames = parsed.map((p) => p.ex.name['zh-TW']).filter((n): n is string => Boolean(n));
+    expect(new Set(zhNames).size).toBe(zhNames.length);
+  });
+  it('Bulgarian split squat zh-TW and en aliases match and search default-tier db_split_squat', () => {
+    const realLib = parsed.map((p) => p.ex);
+    const target = realLib.find((e) => e.id === 'db_split_squat');
+    expect(target?.tier).toBe('default');
+    for (const query of [
+      '保加利亞分腿蹲',
+      '後腳抬高分腿蹲',
+      'Bulgarian Split Squat',
+      'Rear Foot Elevated Split Squat',
+    ]) {
+      const matched = matchExercise(query, undefined, realLib, []);
+      expect(matched.status, query).toBe('matched');
+      expect(matched.exerciseId, query).toBe('db_split_squat');
+      const found = searchExercises(realLib, query, { tier: 'default' });
+      expect(
+        found.some((e) => e.id === 'db_split_squat'),
+        `search:${query}`,
+      ).toBe(true);
+    }
+  });
 });

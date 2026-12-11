@@ -2,6 +2,7 @@
   "id": "barbell_shrug_behind_the_back",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴背後聳肩",
     "en": "Barbell Shrug Behind The Back"
   },
   "primaryMuscles": [

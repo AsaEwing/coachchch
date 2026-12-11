@@ -299,9 +299,25 @@ describe('text-import exercise matching', () => {
     expect(inferEquipmentFromHint('滑輪機')).toBe('cable');
     expect(inferEquipmentFromHint('未知器材')).toBeNull();
     expect(inferEquipmentFromHint(undefined, '滑輪繩索下壓')).toBe('cable');
+    expect(inferEquipmentFromHint(undefined, '滑輪下拉機')).toBe('cable');
     expect(inferEquipmentFromHint(undefined, '靠胸啞鈴後三角飛鳥')).toBe('dumbbell');
     expect(inferEquipmentFromHint(undefined, '機械式臥推')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '下斜胸推機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '坐姿推機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '腿推機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '高位划船機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '夾胸機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '蝴蝶機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '二頭彎舉機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '腿伸展機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '坐姿提踵機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '哈克深蹲機')).toBe('machine');
+    expect(inferEquipmentFromHint(undefined, '史密斯機')).toBe('machine');
     expect(inferEquipmentFromHint(undefined, '臥推')).toBeNull();
+    expect(inferEquipmentFromHint(undefined, '深蹲')).toBeNull();
+    expect(inferEquipmentFromHint(undefined, '伏地挺身')).toBeNull();
+    expect(inferEquipmentFromHint(undefined, '紙飛機伸展')).toBeNull();
+    expect(inferEquipmentFromHint(undefined, '手機架')).toBeNull();
     expect(inferEquipmentFromHint('未知器材', '滑輪繩索下壓')).toBe('cable');
     expect(inferEquipmentFromHint('啞鈴', '滑輪繩索下壓')).toBe('dumbbell');
   });
@@ -574,7 +590,30 @@ describe('text-import duplicate detection & session building', () => {
     expect(builtGym.aliasesToSave).toEqual([]);
     expect(builtGym.newCustomExercises[0]!.name).toEqual({ en: '單臂滑輪划船' });
     expect(builtGym.newCustomExercises[0]!.equipment).toEqual(['cable']);
-    expect(builtGym.newCustomExercises[1]!.equipment).toEqual([]);
+    expect(builtGym.newCustomExercises[1]!.equipment).toEqual(['machine']);
+    expect(builtGym.newCustomExercises[2]!.equipment).toEqual(['machine']);
+
+    // Custom exercise whose name has no equipment keyword gets empty equipment array
+    const builtNoEq = buildTextImportPayload({
+      parsed: {
+        ...parsedGym,
+        exercises: [{ externalName: '臥推', sets: parsedGym.exercises[0]!.sets }],
+      },
+      items: [
+        {
+          externalName: '臥推',
+          match: { status: 'new', candidates: [] },
+          choice: { kind: 'new' },
+          userChanged: false,
+        },
+      ],
+      traineeId,
+      resolvedDate: '2026-12-06',
+      locale: 'zh-TW',
+      rememberAliases: false,
+      existingAliases: [],
+    });
+    expect(builtNoEq.newCustomExercises[0]!.equipment).toEqual([]);
 
     // Both startTime AND durationMin -> computes endedAt, plus negative tz offset formatting
     const builtBoth = buildTextImportPayload({

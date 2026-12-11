@@ -2,6 +2,7 @@
   "id": "chest_push_single_response",
   "tier": "more",
   "name": {
+    "zh-TW": "藥球單次胸前推拋",
     "en": "Chest Push (single response)"
   },
   "primaryMuscles": [

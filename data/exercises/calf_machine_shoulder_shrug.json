@@ -2,6 +2,7 @@
   "id": "calf_machine_shoulder_shrug",
   "tier": "more",
   "name": {
+    "zh-TW": "站姿提踵機聳肩",
     "en": "Calf-Machine Shoulder Shrug"
   },
   "primaryMuscles": [

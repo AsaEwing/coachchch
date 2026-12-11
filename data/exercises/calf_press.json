@@ -2,6 +2,7 @@
   "id": "calf_press",
   "tier": "more",
   "name": {
+    "zh-TW": "器械坐姿推蹬提踵",
     "en": "Calf Press"
   },
   "primaryMuscles": [

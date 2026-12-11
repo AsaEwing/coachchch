@@ -2,6 +2,7 @@
   "id": "chair_upper_body_stretch",
   "tier": "more",
   "name": {
+    "zh-TW": "坐椅上肢伸展",
     "en": "Chair Upper Body Stretch"
   },
   "primaryMuscles": [

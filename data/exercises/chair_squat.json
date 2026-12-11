@@ -2,6 +2,7 @@
   "id": "chair_squat",
   "tier": "more",
   "name": {
+    "zh-TW": "器械坐椅深蹲",
     "en": "Chair Squat"
   },
   "primaryMuscles": [

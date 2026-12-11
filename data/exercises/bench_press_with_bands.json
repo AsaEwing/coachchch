@@ -2,6 +2,7 @@
   "id": "bench_press_with_bands",
   "tier": "more",
   "name": {
+    "zh-TW": "彈力帶輔助槓鈴臥推",
     "en": "Bench Press - With Bands"
   },
   "primaryMuscles": [

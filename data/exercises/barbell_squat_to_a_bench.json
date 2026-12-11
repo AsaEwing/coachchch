@@ -2,6 +2,7 @@
   "id": "barbell_squat_to_a_bench",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴坐椅深蹲",
     "en": "Barbell Squat To A Bench"
   },
   "primaryMuscles": [

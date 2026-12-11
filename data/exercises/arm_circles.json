@@ -2,6 +2,7 @@
   "id": "arm_circles",
   "tier": "more",
   "name": {
+    "zh-TW": "手臂繞環",
     "en": "Arm Circles"
   },
   "primaryMuscles": [

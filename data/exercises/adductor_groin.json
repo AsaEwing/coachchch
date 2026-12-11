@@ -2,6 +2,7 @@
   "id": "adductor_groin",
   "tier": "more",
   "name": {
+    "zh-TW": "大腿內收肌與鼠蹊部伸展",
     "en": "Adductor/Groin"
   },
   "primaryMuscles": [

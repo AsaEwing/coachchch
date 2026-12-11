@@ -2,6 +2,7 @@
   "id": "car_drivers",
   "tier": "more",
   "name": {
+    "zh-TW": "槓片方向盤轉動",
     "en": "Car Drivers"
   },
   "primaryMuscles": [

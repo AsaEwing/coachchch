@@ -2,6 +2,7 @@
   "id": "barbell_rear_delt_row",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴後三角划船",
     "en": "Barbell Rear Delt Row"
   },
   "primaryMuscles": [

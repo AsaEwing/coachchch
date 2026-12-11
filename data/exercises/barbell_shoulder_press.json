@@ -2,6 +2,7 @@
   "id": "barbell_shoulder_press",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴肩推",
     "en": "Barbell Shoulder Press"
   },
   "primaryMuscles": [

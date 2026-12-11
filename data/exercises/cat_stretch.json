@@ -2,6 +2,7 @@
   "id": "cat_stretch",
   "tier": "more",
   "name": {
+    "zh-TW": "貓式伸展",
     "en": "Cat Stretch"
   },
   "primaryMuscles": [

@@ -2,6 +2,7 @@
   "id": "deadlift_with_bands",
   "tier": "more",
   "name": {
+    "zh-TW": "彈力帶槓鈴硬舉",
     "en": "Deadlift with Bands"
   },
   "primaryMuscles": [

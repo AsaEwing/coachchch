@@ -2,6 +2,7 @@
   "id": "ball_leg_curl",
   "tier": "more",
   "name": {
+    "zh-TW": "抗力球仰臥腿彎舉",
     "en": "Ball Leg Curl"
   },
   "primaryMuscles": [

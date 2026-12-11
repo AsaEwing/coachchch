@@ -2,6 +2,7 @@
   "id": "backward_medicine_ball_throw",
   "tier": "more",
   "name": {
+    "zh-TW": "藥球過頭後拋",
     "en": "Backward Medicine Ball Throw"
   },
   "primaryMuscles": [

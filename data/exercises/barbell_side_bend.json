@@ -2,6 +2,7 @@
   "id": "barbell_side_bend",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴側彎",
     "en": "Barbell Side Bend"
   },
   "primaryMuscles": [

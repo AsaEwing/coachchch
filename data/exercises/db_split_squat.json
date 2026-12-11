@@ -5,6 +5,17 @@
     "zh-TW": "啞鈴分腿蹲",
     "en": "Split Squat with Dumbbells"
   },
+  "aliases": {
+    "zh-TW": [
+      "保加利亞分腿蹲",
+      "後腳抬高分腿蹲",
+      "啞鈴保加利亞分腿蹲"
+    ],
+    "en": [
+      "Bulgarian Split Squat",
+      "Rear Foot Elevated Split Squat"
+    ]
+  },
   "primaryMuscles": [
     "quadriceps"
   ],

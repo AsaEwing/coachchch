@@ -2,6 +2,7 @@
   "id": "barbell_guillotine_bench_press",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴斷頭台臥推",
     "en": "Barbell Guillotine Bench Press"
   },
   "primaryMuscles": [

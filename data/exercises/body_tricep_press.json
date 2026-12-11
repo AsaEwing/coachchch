@@ -2,6 +2,7 @@
   "id": "body_tricep_press",
   "tier": "more",
   "name": {
+    "zh-TW": "徒手三頭臂屈伸",
     "en": "Body Tricep Press"
   },
   "primaryMuscles": [

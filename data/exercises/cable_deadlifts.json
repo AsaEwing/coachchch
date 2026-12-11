@@ -2,6 +2,7 @@
   "id": "cable_deadlifts",
   "tier": "more",
   "name": {
+    "zh-TW": "繩索硬舉",
     "en": "Cable Deadlifts"
   },
   "primaryMuscles": [

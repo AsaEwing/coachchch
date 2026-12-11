@@ -2,6 +2,7 @@
   "id": "barbell_full_squat",
   "tier": "more",
   "name": {
+    "zh-TW": "槓鈴全蹲",
     "en": "Barbell Full Squat"
   },
   "primaryMuscles": [
